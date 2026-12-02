@@ -2,6 +2,8 @@
 
 ## inequality 0.2.1
 
+CRAN release: 2026-11-01
+
 Patch release. One fix, to a side effect rather than to any returned
 value.
 

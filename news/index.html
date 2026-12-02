@@ -33,7 +33,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.2.1" id="inequality-021">inequality 0.2.1<a class="anchor" aria-label="anchor" href="#inequality-021"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.2.1" id="inequality-021">inequality 0.2.1<a class="anchor" aria-label="anchor" href="#inequality-021"></a></h2><p class="text-muted">CRAN release: 2026-11-01</p>
 <p>Patch release. One fix, to a side effect rather than to any returned value.</p>
 <p><code><a href="../reference/iq_sample_data.html">iq_sample_data()</a></code> called <code>set.seed(42L)</code> and did not restore the previous state, so calling it reseeded the caller’s random stream. Anyone who ran <code><a href="../reference/iq_sample_data.html">iq_sample_data()</a></code> to get a demonstration data frame found every subsequent random draw in their session silently reset to a fixed sequence, which quietly breaks reproducibility for the analysis around it. The seed now applies for the duration of the call only and <code>.Random.seed</code> is restored on exit.</p>
 <p>The generated data is unchanged: a given <code>type</code> still returns exactly the same values, and now does so regardless of the caller’s own seed. No inequality measure returns a different number as a result of this release.</p>
