@@ -225,7 +225,7 @@ plot(gic)
 | [hmrc](https://github.com/charlescoverdale/hmrc) | UK income tax data (Income Tax by income range) |
 | [ato](https://github.com/charlescoverdale/ato) | Australian Taxation Office (income distributions) |
 | [ons](https://github.com/charlescoverdale/ons) | UK Office for National Statistics data (household income, ASHE) |
-| [ukhousing](https://github.com/charlescoverdale/ukhousing) | UK Land Registry, EPC, and planning data (housing wealth) |
+| [ukhousing](https://github.com/charlescoverdale/ukhousing) | UK Land Registry and planning data (housing wealth) |
 | [ivcheck](https://github.com/charlescoverdale/ivcheck) | IV diagnostics (for distributional treatment effects) |
 | [inflationkit](https://github.com/charlescoverdale/inflationkit) | Inflation analysis (real-terms incomes) |
 
