@@ -11,7 +11,7 @@ share); a negative value indicates regressivity. Zero means proportional."></hea
 
     <a class="navbar-brand me-2" href="../index.html">inequality</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -80,7 +80,8 @@ Positive values are taxes paid; negative values are transfers received.</p></dd>
 
 <dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
 <dd><p>Logical. Compute bootstrap confidence intervals on the
-Kakwani and Reynolds-Smolensky indices? Default <code>FALSE</code>.</p></dd>
+Kakwani index, the Reynolds-Smolensky index and the redistributive
+effect? Default <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-r">R<a class="anchor" aria-label="anchor" href="#arg-r"></a></dt>
@@ -108,8 +109,21 @@ pre-tax incomes; <code>"keep"</code> permits them.</p></dd>
 <dd><p>Numeric. The concentration coefficient of taxes.</p></dd>
 
 <dt>reynolds_smolensky</dt>
-<dd><p>Numeric. The Reynolds-Smolensky index
-(pre-tax Gini minus post-tax Gini).</p></dd>
+<dd><p>Numeric. The Reynolds-Smolensky index: pre-tax
+Gini minus the concentration coefficient of post-tax income ranked by
+pre-tax income.</p></dd>
+
+<dt>redistributive_effect</dt>
+<dd><p>Numeric. Pre-tax Gini minus post-tax Gini.</p></dd>
+
+<dt>reranking</dt>
+<dd><p>Numeric. The Atkinson-Plotnick reranking term: post-tax
+Gini minus the concentration coefficient of post-tax income ranked by
+pre-tax income.</p></dd>
+
+<dt>concentration_post</dt>
+<dd><p>Numeric. The concentration coefficient of
+post-tax income ranked by pre-tax income.</p></dd>
 
 <dt>gini_post</dt>
 <dd><p>Numeric. The post-tax Gini coefficient.</p></dd>
@@ -120,8 +134,10 @@ pre-tax incomes; <code>"keep"</code> permits them.</p></dd>
 <dt>n</dt>
 <dd><p>Integer. Number of observations.</p></dd>
 
-<dt>kakwani_ci, rs_ci</dt>
-<dd><p>Lists with <code>lower</code> and <code>upper</code> (or <code>NULL</code>).</p></dd>
+<dt>kakwani_ci, rs_ci, re_ci</dt>
+<dd><p>Lists with <code>lower</code> and <code>upper</code> (or
+<code>NULL</code>) for the Kakwani index, the Reynolds-Smolensky index and the
+redistributive effect.</p></dd>
 
 
 </dl></div>
@@ -129,6 +145,14 @@ pre-tax incomes; <code>"keep"</code> permits them.</p></dd>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The Kakwani index equals the concentration coefficient of the tax minus
 the pre-tax Gini coefficient: K = C_T - G_pre.</p>
+<p>The Reynolds-Smolensky index is the pre-tax Gini minus the concentration
+coefficient of post-tax income, ranked by pre-tax income:
+RS = G_pre - C_post = t K / (1 - t), where t is the average tax rate. The
+redistributive effect is the pre-tax Gini minus the post-tax Gini, with
+post-tax income ranked by itself. The two differ by the Atkinson-Plotnick
+reranking term, G_post - C_post, which is zero when the tax leaves the
+income ranking unchanged and positive otherwise:
+redistributive effect = RS - reranking.</p>
 <p>The post-tax Gini is computed on <code>pre_tax - tax</code> directly. Households
 whose post-tax income is negative are kept as-is, so the post-tax Gini
 may exceed 1 in distributions with extreme tax burdens. Pass
@@ -140,6 +164,8 @@ may exceed 1 in distributions with extreme tax burdens. Pass
 International Comparison." <em>The Economic Journal</em>, 87(345), 71–80.</p>
 <p>Reynolds, M. and Smolensky, E. (1977). <em>Public Expenditures, Taxes,
 and the Distribution of Income</em>. New York: Academic Press.</p>
+<p>Lambert, P. J. (2001). <em>The Distribution and Redistribution of
+Income</em>, 3rd edition. Manchester: Manchester University Press.</p>
     </div>
 
     <div class="section level2">
@@ -153,6 +179,7 @@ and the Distribution of Income</em>. New York: Academic Press.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Fiscal Progressivity (Progressive)</span> <span style="color: #00BBBB;">──────────────────────────────────────────</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Kakwani index: <span style="color: #0000BB;">0.0646</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Reynolds-Smolensky index: <span style="color: #0000BB;">0.0092</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Redistributive effect: <span style="color: #0000BB;">0.0092</span> (reranking <span style="color: #0000BB;">0</span>)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Pre-tax Gini: <span style="color: #0000BB;">0.43</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Post-tax Gini: <span style="color: #0000BB;">0.4208</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Tax concentration coefficient: <span style="color: #0000BB;">0.4946</span></span>
@@ -165,6 +192,7 @@ and the Distribution of Income</em>. New York: Academic Press.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Fiscal Progressivity (Progressive)</span> <span style="color: #00BBBB;">──────────────────────────────────────────</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Kakwani index: <span style="color: #0000BB;">0.0646</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Reynolds-Smolensky index: <span style="color: #0000BB;">0.0092</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Redistributive effect: <span style="color: #0000BB;">0.0092</span> (reranking <span style="color: #0000BB;">0</span>)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Pre-tax Gini: <span style="color: #0000BB;">0.43</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Post-tax Gini: <span style="color: #0000BB;">0.4208</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Tax concentration coefficient: <span style="color: #0000BB;">0.4946</span></span>
@@ -173,6 +201,7 @@ and the Distribution of Income</em>. New York: Academic Press.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Bootstrap 95% CIs:</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Kakwani: [0.0521, 0.0802]</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   Reynolds-Smolensky: [0.0072, 0.012]</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   Redistributive effect: [0.0072, 0.012]</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

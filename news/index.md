@@ -1,5 +1,30 @@
 # Changelog
 
+## inequality (development version)
+
+### `iq_kakwani()` now returns the Reynolds-Smolensky index it names
+
+`reynolds_smolensky` was computed as the pre-tax Gini minus the post-tax
+Gini. That is the redistributive effect, not the Reynolds-Smolensky
+index, which is the pre-tax Gini minus the concentration coefficient of
+post-tax income ranked by pre-tax income, and equals `t K / (1 - t)`.
+The two differ by the Atkinson-Plotnick reranking term. They coincide
+when the tax leaves the income ranking unchanged, which covers most
+smooth progressive schedules. Where the tax reorders households, earlier
+versions understated the Reynolds-Smolensky index by the amount of
+reranking.
+
+`reynolds_smolensky` now holds the index proper. Three new elements
+report the decomposition: `redistributive_effect` (pre-tax Gini minus
+post-tax Gini, the value the old field held), `reranking`, and
+`concentration_post`. `ci = TRUE` adds `re_ci`, an interval on the
+redistributive effect, beside `rs_ci`. Code that wanted the Gini
+difference should switch to `redistributive_effect`.
+
+When taxes and transfers net to zero the Kakwani index is undefined and
+stays `NA`, but the Reynolds-Smolensky index is now computed rather than
+reported as zero.
+
 ## inequality 0.2.1
 
 CRAN release: 2026-11-01

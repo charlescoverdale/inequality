@@ -41,8 +41,9 @@ iq_kakwani(
 
 - ci:
 
-  Logical. Compute bootstrap confidence intervals on the Kakwani and
-  Reynolds-Smolensky indices? Default `FALSE`.
+  Logical. Compute bootstrap confidence intervals on the Kakwani index,
+  the Reynolds-Smolensky index and the redistributive effect? Default
+  `FALSE`.
 
 - R:
 
@@ -75,8 +76,22 @@ An S3 object of class `"iq_kakwani"` with elements:
 
 - reynolds_smolensky:
 
-  Numeric. The Reynolds-Smolensky index (pre-tax Gini minus post-tax
-  Gini).
+  Numeric. The Reynolds-Smolensky index: pre-tax Gini minus the
+  concentration coefficient of post-tax income ranked by pre-tax income.
+
+- redistributive_effect:
+
+  Numeric. Pre-tax Gini minus post-tax Gini.
+
+- reranking:
+
+  Numeric. The Atkinson-Plotnick reranking term: post-tax Gini minus the
+  concentration coefficient of post-tax income ranked by pre-tax income.
+
+- concentration_post:
+
+  Numeric. The concentration coefficient of post-tax income ranked by
+  pre-tax income.
 
 - gini_post:
 
@@ -90,14 +105,24 @@ An S3 object of class `"iq_kakwani"` with elements:
 
   Integer. Number of observations.
 
-- kakwani_ci, rs_ci:
+- kakwani_ci, rs_ci, re_ci:
 
-  Lists with `lower` and `upper` (or `NULL`).
+  Lists with `lower` and `upper` (or `NULL`) for the Kakwani index, the
+  Reynolds-Smolensky index and the redistributive effect.
 
 ## Details
 
 The Kakwani index equals the concentration coefficient of the tax minus
 the pre-tax Gini coefficient: K = C_T - G_pre.
+
+The Reynolds-Smolensky index is the pre-tax Gini minus the concentration
+coefficient of post-tax income, ranked by pre-tax income: RS = G_pre -
+C_post = t K / (1 - t), where t is the average tax rate. The
+redistributive effect is the pre-tax Gini minus the post-tax Gini, with
+post-tax income ranked by itself. The two differ by the
+Atkinson-Plotnick reranking term, G_post - C_post, which is zero when
+the tax leaves the income ranking unchanged and positive otherwise:
+redistributive effect = RS - reranking.
 
 The post-tax Gini is computed on `pre_tax - tax` directly. Households
 whose post-tax income is negative are kept as-is, so the post-tax Gini
@@ -112,6 +137,9 @@ International Comparison." *The Economic Journal*, 87(345), 71–80.
 Reynolds, M. and Smolensky, E. (1977). *Public Expenditures, Taxes, and
 the Distribution of Income*. New York: Academic Press.
 
+Lambert, P. J. (2001). *The Distribution and Redistribution of Income*,
+3rd edition. Manchester: Manchester University Press.
+
 ## Examples
 
 ``` r
@@ -124,6 +152,7 @@ iq_kakwani(pre, tax)
 #> ── Fiscal Progressivity (Progressive) ──────────────────────────────────────────
 #> • Kakwani index: 0.0646
 #> • Reynolds-Smolensky index: 0.0092
+#> • Redistributive effect: 0.0092 (reranking 0)
 #> • Pre-tax Gini: 0.43
 #> • Post-tax Gini: 0.4208
 #> • Tax concentration coefficient: 0.4946
@@ -136,6 +165,7 @@ iq_kakwani(pre, tax, ci = TRUE, R = 200)
 #> ── Fiscal Progressivity (Progressive) ──────────────────────────────────────────
 #> • Kakwani index: 0.0646
 #> • Reynolds-Smolensky index: 0.0092
+#> • Redistributive effect: 0.0092 (reranking 0)
 #> • Pre-tax Gini: 0.43
 #> • Post-tax Gini: 0.4208
 #> • Tax concentration coefficient: 0.4946
@@ -144,4 +174,5 @@ iq_kakwani(pre, tax, ci = TRUE, R = 200)
 #> • Bootstrap 95% CIs:
 #>   Kakwani: [0.0521, 0.0802]
 #>   Reynolds-Smolensky: [0.0072, 0.012]
+#>   Redistributive effect: [0.0072, 0.012]
 ```
