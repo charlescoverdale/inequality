@@ -1,6 +1,6 @@
 # Changelog
 
-## inequality (development version)
+## inequality 0.2.2
 
 ### `iq_kakwani()` now returns the Reynolds-Smolensky index it names
 

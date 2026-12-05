@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">inequality</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,10 +33,10 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="inequality-development-version">inequality (development version)<a class="anchor" aria-label="anchor" href="#inequality-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.2.2" id="inequality-022">inequality 0.2.2<a class="anchor" aria-label="anchor" href="#inequality-022"></a></h2>
 <div class="section level3">
-<h3 id="iq_kakwani-now-returns-the-reynolds-smolensky-index-it-names-development-version">
-<code>iq_kakwani()</code> now returns the Reynolds-Smolensky index it names<a class="anchor" aria-label="anchor" href="#iq_kakwani-now-returns-the-reynolds-smolensky-index-it-names-development-version"></a></h3>
+<h3 id="iq_kakwani-now-returns-the-reynolds-smolensky-index-it-names-0-2-2">
+<code>iq_kakwani()</code> now returns the Reynolds-Smolensky index it names<a class="anchor" aria-label="anchor" href="#iq_kakwani-now-returns-the-reynolds-smolensky-index-it-names-0-2-2"></a></h3>
 <p><code>reynolds_smolensky</code> was computed as the pre-tax Gini minus the post-tax Gini. That is the redistributive effect, not the Reynolds-Smolensky index, which is the pre-tax Gini minus the concentration coefficient of post-tax income ranked by pre-tax income, and equals <code>t K / (1 - t)</code>. The two differ by the Atkinson-Plotnick reranking term. They coincide when the tax leaves the income ranking unchanged, which covers most smooth progressive schedules. Where the tax reorders households, earlier versions understated the Reynolds-Smolensky index by the amount of reranking.</p>
 <p><code>reynolds_smolensky</code> now holds the index proper. Three new elements report the decomposition: <code>redistributive_effect</code> (pre-tax Gini minus post-tax Gini, the value the old field held), <code>reranking</code>, and <code>concentration_post</code>. <code>ci = TRUE</code> adds <code>re_ci</code>, an interval on the redistributive effect, beside <code>rs_ci</code>. Code that wanted the Gini difference should switch to <code>redistributive_effect</code>.</p>
 <p>When taxes and transfers net to zero the Kakwani index is undefined and stays <code>NA</code>, but the Reynolds-Smolensky index is now computed rather than reported as zero.</p>
