@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2026.8.8)  5 DEC 2026 16:48
+This is pdfTeX, Version 3.141592653-2.6-1.40.26 (TeX Live 2024) (preloaded format=pdflatex 2026.8.8)  5 DEC 2026 17:05
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -814,7 +814,7 @@ pdfTeX warning: pdflatex (file ./figures/fig2_gini_ci.pdf): PDF inclusion: found
 <figures/fig2_gini_ci.pdf, id=145, 397.485pt x 230.8625pt>
 File: figures/fig2_gini_ci.pdf Graphic file (type pdf)
 <use figures/fig2_gini_ci.pdf>
-Package pdftex.def Info: figures/fig2_gini_ci.pdf  used on input line 229.
+Package pdftex.def Info: figures/fig2_gini_ci.pdf  used on input line 230.
 (pdftex.def)             Requested size: 398.33858pt x 231.36566pt.
 
 
@@ -824,7 +824,7 @@ pdfTeX warning: pdflatex (file ./figures/fig3_decompose.pdf): PDF inclusion: fou
 <figures/fig3_decompose.pdf, id=155, 397.485pt x 230.8625pt>
 File: figures/fig3_decompose.pdf Graphic file (type pdf)
 <use figures/fig3_decompose.pdf>
-Package pdftex.def Info: figures/fig3_decompose.pdf  used on input line 257.
+Package pdftex.def Info: figures/fig3_decompose.pdf  used on input line 258.
 (pdftex.def)             Requested size: 398.33858pt x 231.36566pt.
 
 
@@ -834,10 +834,10 @@ pdfTeX warning: pdflatex (file ./figures/fig4_gic.pdf): PDF inclusion: found PDF
 <figures/fig4_gic.pdf, id=165, 397.485pt x 230.8625pt>
 File: figures/fig4_gic.pdf Graphic file (type pdf)
 <use figures/fig4_gic.pdf>
-Package pdftex.def Info: figures/fig4_gic.pdf  used on input line 298.
+Package pdftex.def Info: figures/fig4_gic.pdf  used on input line 299.
 (pdftex.def)             Requested size: 398.33858pt x 231.36566pt.
 
-Underfull \hbox (badness 1590) in paragraph at lines 302--302
+Underfull \hbox (badness 1590) in paragraph at lines 303--303
 []\T1/ppl/b/n/9 (+20) Figure 4: |\T1/ppl/m/n/9 (+20) Growth in-ci-dence curve on the pack-age's syn-thetic panel dataset. Data from
  []
 
@@ -849,23 +849,23 @@ pdfTeX warning: pdflatex (file ./figures/fig5_atkinson.pdf): PDF inclusion: foun
 <figures/fig5_atkinson.pdf, id=174, 397.485pt x 230.8625pt>
 File: figures/fig5_atkinson.pdf Graphic file (type pdf)
 <use figures/fig5_atkinson.pdf>
-Package pdftex.def Info: figures/fig5_atkinson.pdf  used on input line 341.
+Package pdftex.def Info: figures/fig5_atkinson.pdf  used on input line 347.
 (pdftex.def)             Requested size: 398.33858pt x 231.36566pt.
 
 
 [6 <./figures/fig4_gic.pdf>]
 LaTeX Font Info:    Font shape `U/msa/m/n' will be
-(Font)              scaled to size 10.42007pt on input line 365.
+(Font)              scaled to size 10.42007pt on input line 371.
 LaTeX Font Info:    Font shape `U/msa/m/n' will be
-(Font)              scaled to size 7.91925pt on input line 365.
+(Font)              scaled to size 7.91925pt on input line 371.
 LaTeX Font Info:    Font shape `U/msa/m/n' will be
-(Font)              scaled to size 6.25204pt on input line 365.
+(Font)              scaled to size 6.25204pt on input line 371.
 LaTeX Font Info:    Font shape `U/msb/m/n' will be
-(Font)              scaled to size 10.42007pt on input line 365.
+(Font)              scaled to size 10.42007pt on input line 371.
 LaTeX Font Info:    Font shape `U/msb/m/n' will be
-(Font)              scaled to size 7.91925pt on input line 365.
+(Font)              scaled to size 7.91925pt on input line 371.
 LaTeX Font Info:    Font shape `U/msb/m/n' will be
-(Font)              scaled to size 6.25204pt on input line 365.
+(Font)              scaled to size 6.25204pt on input line 371.
 
 
 [7 <./figures/fig5_atkinson.pdf>]
@@ -887,15 +887,15 @@ Package rerunfilecheck Info: File `RJwrapper.brf' has not changed.
 (rerunfilecheck)             Checksum: AA8ABE03B881CB9239D333FE830427B1;1059.
  ) 
 Here is how much of TeX's memory you used:
- 27244 strings out of 475172
- 501236 string characters out of 5764230
- 906113 words of memory out of 5000000
+ 27247 strings out of 475172
+ 501257 string characters out of 5764230
+ 906087 words of memory out of 5000000
  49445 multiletter control sequences out of 15000+600000
- 601403 words of font info for 269 fonts, out of 8000000 for 9000
+ 601552 words of font info for 271 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
  117i,11n,131p,1125b,669s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </Users/charlescoverdale/Library/TinyTeX/texmf-dist/fonts/type1/public/inconsolata/Inconsolata-zi4r.pfb></Users/charlescoverdale/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></Users/charlescoverdale/Library/TinyTeX/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></Users/charlescoverdale/Library/TinyTeX/texmf-dist/fonts/type1/public/mathpazo/fplmri.pfb></Users/charlescoverdale/Library/TinyTeX/texmf-dist/fonts/type1/urw/palatino/uplb8a.pfb></Users/charlescoverdale/Library/TinyTeX/texmf-dist/fonts/type1/urw/palatino/uplr8a.pfb></Users/charlescoverdale/Library/TinyTeX/texmf-dist/fonts/type1/urw/palatino/uplri8a.pfb>
-Output written on RJwrapper.pdf (9 pages, 508674 bytes).
+Output written on RJwrapper.pdf (9 pages, 504657 bytes).
 PDF statistics:
  276 PDF objects out of 1000 (max. 8388607)
  243 compressed objects within 3 object streams

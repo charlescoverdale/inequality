@@ -112,7 +112,7 @@ cat(sprintf("fig1: Ginis = %.3f / %.3f / %.3f\n",
             L_low$gini, L_mid$gini, L_hi$gini))
 
 # -----------------------------------------------------------------------------
-# Figure 2: Gini with Davidson 95% CI across sample sizes.
+# Figure 2: width of the percentile-bootstrap 95% CI for the Gini by sample size.
 # -----------------------------------------------------------------------------
 set.seed(20260418)
 ns <- c(100, 250, 500, 1000, 2500, 5000)
@@ -139,7 +139,7 @@ p2 <- ggplot(df_sum2, aes(x = n, y = width)) +
   scale_y_continuous(limits = c(0, max(df_sum2$width) * 1.15),
                      expand = c(0, 0)) +
   labs(x = "Sample size (log scale)",
-       y = "Mean 95% CI width (Davidson bootstrap)") +
+       y = "Mean width of 95% CI (bootstrap)") +
   theme_wp(base_size = 10)
 
 ggsave(file.path(fig_dir, "fig2_gini_ci.pdf"),

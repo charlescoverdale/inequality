@@ -218,19 +218,20 @@ the area between each curve and the 45-degree line is half the Gini.
 \caption{Lorenz curves for three synthetic income distributions with low, medium, and high inequality. Each series is a lognormal sample of 2000 observations. Distributions share the same geometric mean and differ only in dispersion. Dashed diagonal is the line of perfect equality. Each Gini is twice the area between its curve and the diagonal.}\label{fig:lorenz}
 \end{figure}
 
-Figure \ref{fig:gini-ci} shows how the Davidson bootstrap confidence
-interval width shrinks with sample size. At 100 observations the
-half-width is over 0.05 Gini points, which is often larger than the
-substantive effect an applied economist is trying to detect. At 5000
-observations the interval collapses to under 0.02 Gini points.
+Figure \ref{fig:gini-ci} shows how the width of the bootstrap
+confidence interval shrinks with sample size. At 100 observations the
+95 per cent interval is about 0.12 Gini points wide (a half-width near
+0.06), which is often larger than the substantive effect an applied
+economist is trying to detect. At 5000 observations the whole interval
+is under 0.02 Gini points wide.
 
 \begin{figure}[H]
 
-{\centering \includegraphics[width=1\linewidth,alt={A chart of confidence interval half-width on the vertical axis against sample size on a logarithmic horizontal axis. Values fall from above 0.05 at a sample size of 100 to below 0.02 at a sample size of 5000. The curve is smoothly decreasing and approximately linear in log space.},]{figures/fig2_gini_ci} 
+{\centering \includegraphics[width=1\linewidth,alt={A chart of mean confidence interval width on the vertical axis against sample size on a logarithmic horizontal axis. Values fall from about 0.12 at a sample size of 100 to below 0.02 at a sample size of 5000. The curve is smoothly decreasing and approximately linear in log space.},]{figures/fig2_gini_ci} 
 
 }
 
-\caption{Mean 95 per cent Davidson bootstrap CI width for the Gini coefficient as a function of sample size. At each sample size the CI is computed on 40 independent lognormal draws (mu = 10.5, sigma = 0.8), each with 400 bootstrap replications. Sample sizes on the log scale. CI half-width falls by a factor of roughly six between n = 100 and n = 5000.}\label{fig:gini-ci}
+\caption{Mean width of the 95 per cent percentile bootstrap confidence interval for the Gini coefficient as a function of sample size. At each sample size the interval is computed on 40 independent lognormal draws (mu = 10.5, sigma = 0.8), each with 400 bootstrap replications. Sample sizes on the log scale. The width falls from 0.12 at n = 100 to 0.018 at n = 5000, a factor of about six and a half.}\label{fig:gini-ci}
 \end{figure}
 
 \code{iq\_theil()} returns either Theil T (GE(1)) or Theil L
@@ -262,8 +263,8 @@ varying the spread of group means.
 \end{figure}
 
 \code{iq\_shares(x, weights)} returns the income share held by the
-bottom 50 per cent, the middle 40 per cent, the top 10 per cent, and
-the top 1 per cent. This mirrors the tabulation style of the World
+bottom 50 per cent, the middle 40 per cent (P50 to P90), the next
+9 per cent (P90 to P99), and the top 1 per cent. This mirrors the tabulation style of the World
 Inequality Database and Distributional National Accounts.
 
 \code{iq\_concentration()} computes the concentration index of a
@@ -322,27 +323,32 @@ middle''.
 
 A common pitfall in distributional analysis is treating a single
 index as synonymous with ``inequality''. Different indices weight
-different parts of the distribution, so the ordinal ranking of two
-populations can flip depending on the index chosen. Figure
-\ref{fig:atkinson} makes this concrete: two distributions are scored
-by the Atkinson index over a grid of inequality-aversion parameters
-\(\varepsilon \in [0.1, 2.5]\). A lognormal distribution scores
-consistently lower than a heavy-tailed mixture (85 per cent
-moderate-variance plus 15 per cent high-variance top tail) throughout
-the range, but the gap between them widens sharply with
-\(\varepsilon\). Higher inequality aversion puts more weight on the
-lowest incomes, and the high-variance component of the mixture
-stretches the bottom of the distribution as well as the top. A
-reversal of the ranking would require Lorenz curves that cross;
-where they do, the choice of index decides the verdict.
+different parts of the distribution, so the same pair of populations
+can be far apart on one index and close on another, and when their
+Lorenz curves cross, the ranking itself can flip. Figure
+\ref{fig:atkinson} scores two distributions by the Atkinson index
+over a grid of inequality-aversion parameters
+\(\varepsilon \in [0.1, 2.5]\): a lognormal sample (Gini 0.41) and a
+mixture of 85 per cent moderate-variance lognormal with a 15 per cent
+high-mean, high-variance tail (Gini 0.56). The lognormal's Lorenz
+curve lies above the mixture's at every population share, so every
+Atkinson index, and every other index that respects the Lorenz
+ordering, ranks the mixture as more unequal. The size of the gap is
+another matter. At \(\varepsilon = 0.5\) the mixture's index is 2.1
+times the lognormal's; at \(\varepsilon = 2\) it is 1.3 times. Much of
+the mixture's extra inequality sits in its upper tail (its top 1 per
+cent holds 17.6 per cent of income, against 5.8 per cent in the
+lognormal), while higher aversion shifts weight towards the bottom of
+the distribution, where the two differ less (the bottom half holds
+17.0 and 22.5 per cent of income respectively).
 
 \begin{figure}[H]
 
-{\centering \includegraphics[width=1\linewidth,alt={A line chart with the inequality-aversion parameter epsilon on the horizontal axis from 0.1 to 2.5 and the Atkinson index value on the vertical axis. A solid blue line corresponds to a lognormal sample and rises gently. A dashed red line corresponds to a heavy-tailed mixture and rises much more steeply, reaching roughly double the blue line by epsilon equals 2.},]{figures/fig5_atkinson} 
+{\centering \includegraphics[width=1\linewidth,alt={A line chart with the inequality-aversion parameter epsilon on the horizontal axis from 0.1 to 2.5 and the Atkinson index value on the vertical axis. A solid blue line for a lognormal sample rises steadily from near zero to about 0.5. A dashed red line for a heavy-tailed mixture lies above it throughout, rising steeply at low epsilon to about 0.6. The vertical gap between the lines is widest near epsilon equals 1 and narrows at higher values.},]{figures/fig5_atkinson} 
 
 }
 
-\caption{Atkinson index as a function of inequality-aversion parameter epsilon for two distributions. Blue solid: a single lognormal sample, n = 3000. Red dashed: a mixture, 85 per cent moderate lognormal plus 15 per cent high-mean high-variance lognormal, total n = 3000. At epsilon = 0.5 the two distributions score similarly; at epsilon = 2 the mixture distribution scores more than double the lognormal, reflecting the wider spread of the mixture, which stretches the bottom of the distribution as well as the top. The two distributions have Gini coefficients 0.41 and 0.56 respectively.}\label{fig:atkinson}
+\caption{Atkinson index as a function of inequality-aversion parameter epsilon for two distributions. Blue solid: a single lognormal sample, n = 3000. Red dashed: a mixture, 85 per cent moderate lognormal plus 15 per cent high-mean high-variance lognormal, total n = 3000. The mixture scores higher at every epsilon, because the lognormal Lorenz-dominates it, but the ratio between the two falls from 2.1 at epsilon = 0.5 to 1.3 at epsilon = 2. The two distributions have Gini coefficients 0.41 and 0.56 respectively.}\label{fig:atkinson}
 \end{figure}
 
 The practical implication is that any claim of the form ``population A
