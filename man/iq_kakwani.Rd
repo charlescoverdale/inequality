@@ -26,7 +26,8 @@ Positive values are taxes paid; negative values are transfers received.}
 \item{na.rm}{Logical. Remove \code{NA} values? Default \code{FALSE}.}
 
 \item{ci}{Logical. Compute bootstrap confidence intervals on the
-Kakwani and Reynolds-Smolensky indices? Default \code{FALSE}.}
+Kakwani index, the Reynolds-Smolensky index and the redistributive
+effect? Default \code{FALSE}.}
 
 \item{R}{Integer. Number of bootstrap replicates. Default \code{1000}.}
 
@@ -41,12 +42,21 @@ An S3 object of class \code{"iq_kakwani"} with elements:
 \item{kakwani}{Numeric. The Kakwani index (-1 to 1).}
 \item{gini_pre}{Numeric. The pre-tax Gini coefficient.}
 \item{concentration_tax}{Numeric. The concentration coefficient of taxes.}
-\item{reynolds_smolensky}{Numeric. The Reynolds-Smolensky index
-(pre-tax Gini minus post-tax Gini).}
+\item{reynolds_smolensky}{Numeric. The Reynolds-Smolensky index: pre-tax
+Gini minus the concentration coefficient of post-tax income ranked by
+pre-tax income.}
+\item{redistributive_effect}{Numeric. Pre-tax Gini minus post-tax Gini.}
+\item{reranking}{Numeric. The Atkinson-Plotnick reranking term: post-tax
+Gini minus the concentration coefficient of post-tax income ranked by
+pre-tax income.}
+\item{concentration_post}{Numeric. The concentration coefficient of
+post-tax income ranked by pre-tax income.}
 \item{gini_post}{Numeric. The post-tax Gini coefficient.}
 \item{avg_tax_rate}{Numeric. Average effective tax rate.}
 \item{n}{Integer. Number of observations.}
-\item{kakwani_ci, rs_ci}{Lists with \code{lower} and \code{upper} (or \code{NULL}).}
+\item{kakwani_ci, rs_ci, re_ci}{Lists with \code{lower} and \code{upper} (or
+\code{NULL}) for the Kakwani index, the Reynolds-Smolensky index and the
+redistributive effect.}
 }
 }
 \description{
@@ -57,6 +67,15 @@ share); a negative value indicates regressivity. Zero means proportional.
 \details{
 The Kakwani index equals the concentration coefficient of the tax minus
 the pre-tax Gini coefficient: K = C_T - G_pre.
+
+The Reynolds-Smolensky index is the pre-tax Gini minus the concentration
+coefficient of post-tax income, ranked by pre-tax income:
+RS = G_pre - C_post = t K / (1 - t), where t is the average tax rate. The
+redistributive effect is the pre-tax Gini minus the post-tax Gini, with
+post-tax income ranked by itself. The two differ by the Atkinson-Plotnick
+reranking term, G_post - C_post, which is zero when the tax leaves the
+income ranking unchanged and positive otherwise:
+redistributive effect = RS - reranking.
 
 The post-tax Gini is computed on \code{pre_tax - tax} directly. Households
 whose post-tax income is negative are kept as-is, so the post-tax Gini
@@ -79,4 +98,7 @@ International Comparison." \emph{The Economic Journal}, 87(345), 71--80.
 
 Reynolds, M. and Smolensky, E. (1977). \emph{Public Expenditures, Taxes,
 and the Distribution of Income}. New York: Academic Press.
+
+Lambert, P. J. (2001). \emph{The Distribution and Redistribution of
+Income}, 3rd edition. Manchester: Manchester University Press.
 }

@@ -7,6 +7,15 @@
 #' The Kakwani index equals the concentration coefficient of the tax minus
 #' the pre-tax Gini coefficient: K = C_T - G_pre.
 #'
+#' The Reynolds-Smolensky index is the pre-tax Gini minus the concentration
+#' coefficient of post-tax income, ranked by pre-tax income:
+#' RS = G_pre - C_post = t K / (1 - t), where t is the average tax rate. The
+#' redistributive effect is the pre-tax Gini minus the post-tax Gini, with
+#' post-tax income ranked by itself. The two differ by the Atkinson-Plotnick
+#' reranking term, G_post - C_post, which is zero when the tax leaves the
+#' income ranking unchanged and positive otherwise:
+#' redistributive effect = RS - reranking.
+#'
 #' The post-tax Gini is computed on `pre_tax - tax` directly. Households
 #' whose post-tax income is negative are kept as-is, so the post-tax Gini
 #' may exceed 1 in distributions with extreme tax burdens. Pass
@@ -18,7 +27,8 @@
 #' @param weights Optional numeric vector of survey weights.
 #' @param na.rm Logical. Remove `NA` values? Default `FALSE`.
 #' @param ci Logical. Compute bootstrap confidence intervals on the
-#'   Kakwani and Reynolds-Smolensky indices? Default `FALSE`.
+#'   Kakwani index, the Reynolds-Smolensky index and the redistributive
+#'   effect? Default `FALSE`.
 #' @param R Integer. Number of bootstrap replicates. Default `1000`.
 #' @param level Numeric. Confidence level. Default `0.95`.
 #' @param negatives Character. `"error"` (default) aborts on negative
@@ -29,12 +39,21 @@
 #'   \item{kakwani}{Numeric. The Kakwani index (-1 to 1).}
 #'   \item{gini_pre}{Numeric. The pre-tax Gini coefficient.}
 #'   \item{concentration_tax}{Numeric. The concentration coefficient of taxes.}
-#'   \item{reynolds_smolensky}{Numeric. The Reynolds-Smolensky index
-#'     (pre-tax Gini minus post-tax Gini).}
+#'   \item{reynolds_smolensky}{Numeric. The Reynolds-Smolensky index: pre-tax
+#'     Gini minus the concentration coefficient of post-tax income ranked by
+#'     pre-tax income.}
+#'   \item{redistributive_effect}{Numeric. Pre-tax Gini minus post-tax Gini.}
+#'   \item{reranking}{Numeric. The Atkinson-Plotnick reranking term: post-tax
+#'     Gini minus the concentration coefficient of post-tax income ranked by
+#'     pre-tax income.}
+#'   \item{concentration_post}{Numeric. The concentration coefficient of
+#'     post-tax income ranked by pre-tax income.}
 #'   \item{gini_post}{Numeric. The post-tax Gini coefficient.}
 #'   \item{avg_tax_rate}{Numeric. Average effective tax rate.}
 #'   \item{n}{Integer. Number of observations.}
-#'   \item{kakwani_ci, rs_ci}{Lists with `lower` and `upper` (or `NULL`).}
+#'   \item{kakwani_ci, rs_ci, re_ci}{Lists with `lower` and `upper` (or
+#'     `NULL`) for the Kakwani index, the Reynolds-Smolensky index and the
+#'     redistributive effect.}
 #' }
 #'
 #' @references
@@ -43,6 +62,9 @@
 #'
 #' Reynolds, M. and Smolensky, E. (1977). \emph{Public Expenditures, Taxes,
 #' and the Distribution of Income}. New York: Academic Press.
+#'
+#' Lambert, P. J. (2001). \emph{The Distribution and Redistribution of
+#' Income}, 3rd edition. Manchester: Manchester University Press.
 #'
 #' @export
 #' @examples
@@ -88,38 +110,39 @@ iq_kakwani <- function(pre_tax, tax, weights = NULL, na.rm = FALSE,
 
   res <- .kakwani_components(pre, tax, w)
 
-  ci_block <- list(kakwani = NULL, rs = NULL)
+  ci_block <- list(kakwani = NULL, rs = NULL, re = NULL)
   if (ci) {
     n <- length(pre)
     alpha_lvl <- (1 - level) / 2
     boot <- replicate(R, {
       idx <- sample.int(n, size = n, replace = TRUE, prob = w)
       r <- .kakwani_components(pre[idx], tax[idx], rep(1 / n, n))
-      c(r$kakwani, r$reynolds_smolensky)
+      c(r$kakwani, r$reynolds_smolensky, r$redistributive_effect)
     })
-    k_vals <- boot[1, ]
-    k_vals <- k_vals[is.finite(k_vals)]
-    rs_vals <- boot[2, ]
-    rs_vals <- rs_vals[is.finite(rs_vals)]
-    if (length(k_vals) >= 10L) {
-      ci_block$kakwani <- list(lower = unname(quantile(k_vals, alpha_lvl)),
-                               upper = unname(quantile(k_vals, 1 - alpha_lvl)))
+    pct_ci <- function(vals) {
+      vals <- vals[is.finite(vals)]
+      if (length(vals) < 10L) return(NULL)
+      list(lower = unname(quantile(vals, alpha_lvl)),
+           upper = unname(quantile(vals, 1 - alpha_lvl)))
     }
-    if (length(rs_vals) >= 10L) {
-      ci_block$rs <- list(lower = unname(quantile(rs_vals, alpha_lvl)),
-                          upper = unname(quantile(rs_vals, 1 - alpha_lvl)))
-    }
+    ci_block$kakwani <- pct_ci(boot[1, ])
+    ci_block$rs <- pct_ci(boot[2, ])
+    ci_block$re <- pct_ci(boot[3, ])
   }
 
   structure(
     list(kakwani = res$kakwani, gini_pre = res$gini_pre,
          concentration_tax = res$concentration_tax,
          reynolds_smolensky = res$reynolds_smolensky,
+         redistributive_effect = res$redistributive_effect,
+         reranking = res$reranking,
+         concentration_post = res$concentration_post,
          gini_post = res$gini_post,
          avg_tax_rate = res$avg_tax_rate,
          n = length(pre),
          kakwani_ci = ci_block$kakwani,
          rs_ci = ci_block$rs,
+         re_ci = ci_block$re,
          level = if (ci) level else NULL),
     class = "iq_kakwani"
   )
@@ -127,6 +150,7 @@ iq_kakwani <- function(pre_tax, tax, weights = NULL, na.rm = FALSE,
 
 #' @noRd
 .kakwani_components <- function(pre, tax, w) {
+  w <- w / sum(w)
   post <- pre - tax
   gini_pre <- .gini_weighted(pre, w)
   # Use the raw post-tax income, not abs(post). For households pushed below
@@ -134,26 +158,31 @@ iq_kakwani <- function(pre_tax, tax, weights = NULL, na.rm = FALSE,
   # may exceed 1.
   gini_post <- .gini_weighted(post, w)
 
+  # Concentration coefficients of tax and of post-tax income, both ranked by
+  # pre-tax income. Ties in pre-tax income leave both unchanged because tied
+  # households share a pre-tax value.
   ord <- order(pre)
-  tax_sorted <- tax[ord]
   w_sorted <- w[ord]
-  mu_tax <- sum(w_sorted * tax_sorted)
-
-  if (mu_tax == 0) {
-    return(list(kakwani = NA_real_, gini_pre = gini_pre,
-                concentration_tax = NA_real_, reynolds_smolensky = 0,
-                gini_post = gini_post, avg_tax_rate = 0))
+  frac_rank <- cumsum(w_sorted) - w_sorted / 2
+  conc <- function(v) {
+    mu <- sum(w_sorted * v)
+    if (mu == 0) return(NA_real_)
+    2 / mu * sum(w_sorted * v * frac_rank) - 1
   }
-
-  cum_w <- cumsum(w_sorted)
-  frac_rank <- cum_w - w_sorted / 2
-  conc_tax <- 2 / mu_tax * sum(w_sorted * tax_sorted * frac_rank) - 1
+  mu_tax <- sum(w * tax)
+  conc_tax <- conc(tax[ord])
+  # Post-tax income with a non-positive mean has no meaningful concentration
+  # coefficient, so the Reynolds-Smolensky index and reranking are undefined.
+  conc_post <- if (sum(w * post) > 0) conc(post[ord]) else NA_real_
 
   list(
     kakwani = conc_tax - gini_pre,
     gini_pre = gini_pre,
     concentration_tax = conc_tax,
-    reynolds_smolensky = gini_pre - gini_post,
+    reynolds_smolensky = gini_pre - conc_post,
+    redistributive_effect = gini_pre - gini_post,
+    reranking = gini_post - conc_post,
+    concentration_post = conc_post,
     gini_post = gini_post,
     avg_tax_rate = mu_tax / sum(w * pre)
   )
@@ -166,18 +195,22 @@ print.iq_kakwani <- function(x, ...) {
   cli_bullets(c(
     "*" = "Kakwani index: {.val {round(x$kakwani, 4)}}",
     "*" = "Reynolds-Smolensky index: {.val {round(x$reynolds_smolensky, 4)}}",
+    "*" = "Redistributive effect: {.val {round(x$redistributive_effect, 4)}} (reranking {.val {round(x$reranking, 4)}})",
     "*" = "Pre-tax Gini: {.val {round(x$gini_pre, 4)}}",
     "*" = "Post-tax Gini: {.val {round(x$gini_post, 4)}}",
     "*" = "Tax concentration coefficient: {.val {round(x$concentration_tax, 4)}}",
     "*" = "Average tax rate: {.val {round(x$avg_tax_rate * 100, 1)}}%",
     "*" = "Observations: {.val {x$n}}"
   ))
-  if (!is.null(x$kakwani_ci)) {
-    cli_bullets(c(
-      "*" = "Bootstrap {round(x$level * 100)}% CIs:",
-      " " = "Kakwani: [{round(x$kakwani_ci$lower, 4)}, {round(x$kakwani_ci$upper, 4)}]",
-      " " = "Reynolds-Smolensky: [{round(x$rs_ci$lower, 4)}, {round(x$rs_ci$upper, 4)}]"
-    ))
+  ci_line <- function(label, b) {
+    if (is.null(b)) return(NULL)
+    c(" " = paste0(label, ": [", round(b$lower, 4), ", ", round(b$upper, 4), "]"))
+  }
+  ci_lines <- c(ci_line("Kakwani", x$kakwani_ci),
+                ci_line("Reynolds-Smolensky", x$rs_ci),
+                ci_line("Redistributive effect", x$re_ci))
+  if (length(ci_lines)) {
+    cli_bullets(c("*" = "Bootstrap {round(x$level * 100)}% CIs:", ci_lines))
   }
   invisible(x)
 }
