@@ -7,14 +7,14 @@
 \maketitle
 
 \abstract{%
-The inequality package provides tools for measuring income and wealth inequality, decomposing it into between-group and within-group components, and relating it to poverty and fiscal redistribution. It covers the Gini coefficient with Davidson (2009) bootstrap and asymptotic confidence intervals, the extended S-Gini family, the generalised entropy family (Theil T and L), the Atkinson and Kolm indices, the Palma ratio, the Hoover index, percentile ratios, Lorenz curves, Bourguignon (1979) between-within decomposition, concentration indices with Erreygers (2009) correction, Kakwani tax progressivity, Reynolds-Smolensky redistribution, Foster-Greer-Thorbecke poverty measures, the Sen and Watts indices, Ravallion-Chen (2003) growth incidence curves, and Wolfson polarisation. Every function accepts optional survey weights. The package is pure R, has no network dependency, and is available on CRAN.
+The inequality package provides tools for measuring income and wealth inequality, decomposing it into between-group and within-group components, and relating it to poverty and fiscal redistribution. It covers the Gini coefficient with Davidson (2009) asymptotic and bootstrap confidence intervals, the extended S-Gini family, the generalised entropy family (Theil T and L), the Atkinson and Kolm indices, the Palma ratio, the Hoover index, percentile ratios, Lorenz curves, Bourguignon (1979) between-within decomposition, concentration indices with Erreygers (2009) correction, Kakwani tax progressivity, redistributive effect, Foster-Greer-Thorbecke poverty measures, the Sen and Watts indices, Ravallion-Chen (2003) growth incidence curves, and Wolfson polarisation. Every function accepts optional sampling weights and returns a bootstrap confidence interval on request, with weights carried into the resampling. Measures that are defined for negative incomes accept them. The package is pure R, has no network dependency, and is available on CRAN. This paper describes version 0.2.1.
 }
 
 \section{Introduction}\label{introduction}
 
-The \pkg{inequality} package is a comprehensive R implementation of
-the indices, decompositions, poverty measures, and redistribution
-diagnostics used in applied distributional economics. It accepts raw
+The \pkg{inequality} package implements the indices, decompositions,
+poverty measures, and redistribution diagnostics used in applied
+distributional economics. It accepts raw
 income, wealth, or expenditure data from any source, applies optional
 survey weights, and returns S3 objects with print methods and cited
 underlying references. Eighteen exported functions share a uniform
@@ -23,27 +23,27 @@ knows \code{iq\_gini()} can reach for \code{iq\_atkinson()},
 \code{iq\_theil()}, or \code{iq\_kakwani()} without re-reading
 documentation.
 
-The state of R infrastructure for inequality measurement is poor
-relative to the demand. The main package on CRAN, \CRANpkg{ineq}, was
-last updated in 2014. It computes the Gini and Theil indices and
-renders a Lorenz curve, but it has no support for survey weights,
-no confidence intervals, no between-within decomposition, no poverty
-measures, no Palma ratio, no tax progressivity, and no concentration
-indices. Distributional analysis of contemporary survey data, from the
-Luxembourg Income Study to the UK Family Resources Survey to the
-Australian Household Income and Labour Dynamics survey, requires all
-of these as routine operations. Researchers have worked around the
-gap with ad hoc code that is neither tested nor cited;
-\pkg{inequality} consolidates the operations they actually need
-behind a single consistent interface.
+R already has two established routes. \CRANpkg{ineq}, last updated
+in 2014, computes the Gini, Theil, Atkinson, and related indices, the
+Watts, Sen, and Foster poverty measures, and Lorenz curves, but takes
+no sampling weights and provides no confidence intervals, between-within
+decomposition, or tax-progressivity measures. \CRANpkg{convey} covers
+a wide set of inequality and poverty measures with design-based
+variance estimation, but works through \CRANpkg{survey} design
+objects. \pkg{inequality} sits between the two: a vector interface
+like \CRANpkg{ineq}, with weights, decomposition, fiscal-incidence
+and health-concentration measures, and a bootstrap confidence interval
+on every index. Users with complex survey designs should prefer
+\CRANpkg{convey}; users with weighted microdata who want one
+consistent interface and quick interval estimates are the intended
+audience.
 
 The package is pure computation, with four runtime imports
 (\CRANpkg{cli}, \code{grDevices}, \code{graphics}, \code{stats}),
 three of which ship with base R. There are no API calls, no network
 access, and no bundled upstream data. Every numerical result is
 reproducible given the input; the only source of randomness is the
-Gini bootstrap confidence interval, which exposes a seed-controllable
-argument.
+optional bootstrap confidence interval.
 
 \section{Background}\label{background}
 
@@ -54,10 +54,11 @@ over the past century.
 averages the absolute difference in income between all pairs of
 individuals, normalised by twice the mean. Geometrically it is twice
 the area between the Lorenz curve \citep{lorenz1905methods} and the line of
-perfect equality. The Gini is scale-invariant and transfer-sensitive
-but anonymous with respect to distributional position: a transfer from
-rich to poor and from middle to middle contribute equally when they
-span the same percentile gap. The S-Gini family
+perfect equality. The Gini is scale-invariant and satisfies the
+transfer principle, but the effect of a progressive transfer depends
+only on the rank distance between donor and recipient, not on where
+in the distribution they sit, which makes the index most sensitive
+to changes near the mode. The S-Gini family
 \citep{donaldson1980single} adds a parameter that reweights transfers by
 rank.
 
@@ -77,17 +78,18 @@ similar in spirit. These measures are not transfer-sensitive inside
 the middle of the distribution by construction, which is a feature
 when the analyst cares about tails.
 
-\textbf{Absolute indices.} Scale-invariance is appropriate for
-cross-country comparisons but not for assessing whether an individual
-economy's inequality is rising. The Kolm index
-\citep{kolm1976unequal} is translation-invariant instead: it is unchanged
-by equal absolute additions to every income. The Hoover index
+\textbf{Absolute indices.} Relative indices are unchanged when every
+income is multiplied by the same factor; absolute indices are
+unchanged when every income rises by the same amount. Which invariance
+is appropriate is a value judgement \citep{kolm1976unequal}. The Kolm
+index is the standard absolute index. The Hoover index
 measures the share of total income that would need to be redistributed
 to achieve perfect equality.
 
-\textbf{Decomposition.} \citet{bourguignon1979decomposable} shows that the GE
-family is the unique class of scale-invariant indices admitting exact
-additive decomposition into between-group and within-group components.
+\textbf{Decomposition.} \citet{bourguignon1979decomposable} and
+\citet{shorrocks1980class} show that the GE family is the class of
+scale-invariant indices admitting exact additive decomposition into
+between-group and within-group components; the Gini does not.
 This result is the reason distributional economists routinely
 decompose inequality into that attributable to covariates (education,
 region, gender) and that within each stratum.
@@ -104,9 +106,12 @@ pro-poor?'' into a directly-visible curve.
 
 \textbf{Fiscal redistribution.} \citet{kakwani1977measurement} defines tax
 progressivity as the concentration index of taxes paid minus the Gini
-of pre-tax income. \citet{reynolds1977public} show that the difference
-between pre-tax and post-tax Gini decomposes cleanly into Kakwani
-progressivity times average tax rate, plus a reranking term. These
+of pre-tax income. \citet{reynolds1977public} measure redistribution as the
+pre-tax Gini minus the concentration index of post-tax income. With
+average tax rate \(t\) and Kakwani index \(K\), that index equals
+\(tK/(1-t)\), and the fall in the Gini from pre-tax to post-tax income
+equals it less a reranking term that is zero when the tax leaves the
+ordering of incomes unchanged. These
 diagnostics are central to distributional fiscal incidence analysis.
 
 \textbf{Polarisation.} \citet{wolfson1994inequalities} introduced a
@@ -126,8 +131,9 @@ framings.
 
 \pkg{inequality} is pure R with no compiled code. Runtime imports
 are \CRANpkg{cli} (user-facing messages and errors), \code{grDevices},
-\code{graphics}, and \code{stats}. R 4.1.0 or later is required. The
-only suggested package is \CRANpkg{testthat} for the test suite. The
+\code{graphics}, and \code{stats}. R 4.1.0 or later is required.
+Suggested packages are \CRANpkg{testthat} and \CRANpkg{ineq}, which
+the test suite uses as a reference implementation. The
 package has no API clients, no bundled external data (beyond a
 synthetic data generator), and no optional heavy dependencies.
 
@@ -172,10 +178,25 @@ method emitting a compact summary. \code{plot()} methods are
 provided for \code{iq\_lorenz} and for
 \code{iq\_growth\_incidence}, where geometric intuition matters.
 
-Numerical results are deterministic given the input. The only random
-component is the bootstrap in \code{iq\_gini()} and
-\code{iq\_compare()}, which accepts a \code{seed} argument for exact
-reproducibility. The package ships a synthetic data generator,
+Every inequality, poverty, and redistribution function accepts
+\code{ci = TRUE}, with \code{R} replications and a \code{level},
+and returns \code{ci\_lower}, \code{ci\_upper}, and \code{se}
+alongside the point estimate. The bootstrap resamples observations
+with probability proportional to their weights, so sampling weights
+enter the variance as well as the estimate. \code{iq\_compare()}
+runs a single resampling loop and attaches an interval to each of
+the twelve measures it reports. Results are deterministic given the
+input apart from the bootstrap, which follows R's random number
+stream; set a seed for exact reproducibility.
+
+Functions that are defined for distributions with negative values,
+which arise for net wealth and for business or farm income, accept
+\code{negatives = "keep"}: the Gini, S-Gini, income shares, Palma,
+Hoover, and Wolfson measures then compute on the raw values, with a
+note that the Gini is no longer bounded by one. The default,
+\code{negatives = "error"}, refuses such input. The Theil and
+Atkinson indices involve logarithms or powers of income and always
+require strictly positive values. The package ships a synthetic data generator,
 \code{iq\_sample\_data()}, that produces income, panel, and grouped
 data frames with a fixed seed, used in examples and in the canonical
 replication below.
@@ -285,17 +306,17 @@ curve from the package's sample panel dataset.
 
 \code{iq\_kakwani(pre\_tax, tax, weights)} returns the Kakwani index
 of tax progressivity (concentration index of the tax minus Gini of
-pre-tax income) and the Reynolds-Smolensky index of redistribution
-(Gini of pre-tax income minus Gini of post-tax income). By
-construction redistribution decomposes into progressivity times
-average tax rate less a reranking term.
+pre-tax income) and the redistributive effect, the pre-tax Gini minus
+the post-tax Gini. The output labels the latter
+\code{reynolds\_smolensky}; it equals the Reynolds-Smolensky index
+only when the tax causes no reranking, and is smaller otherwise.
 
 \code{iq\_polarisation(x, weights)} returns the Wolfson polarisation
 index. The index is zero under perfect equality, reaches a positive
 maximum when the distribution splits into two equal masses far from
-the median, and is uncorrelated with the Gini in general. Rising
-polarisation with stable Gini is the empirical signature of a
-``disappearing middle''.
+the median, and is not determined by the Gini. Rising polarisation
+with a stable Gini is the empirical signature of a ``disappearing
+middle''.
 
 \section{A case study on the inequality verdict}\label{a-case-study-on-the-inequality-verdict}
 
@@ -309,9 +330,11 @@ by the Atkinson index over a grid of inequality-aversion parameters
 consistently lower than a heavy-tailed mixture (85 per cent
 moderate-variance plus 15 per cent high-variance top tail) throughout
 the range, but the gap between them widens sharply with
-\(\varepsilon\): the heavy-tailed distribution is penalised far more
-once the social welfare function becomes aversive to inequality at
-the top.
+\(\varepsilon\). Higher inequality aversion puts more weight on the
+lowest incomes, and the high-variance component of the mixture
+stretches the bottom of the distribution as well as the top. A
+reversal of the ranking would require Lorenz curves that cross;
+where they do, the choice of index decides the verdict.
 
 \begin{figure}[H]
 
@@ -319,74 +342,13 @@ the top.
 
 }
 
-\caption{Atkinson index as a function of inequality-aversion parameter epsilon for two distributions. Blue solid: a single lognormal sample, n = 3000. Red dashed: a mixture, 85 per cent moderate lognormal plus 15 per cent high-mean high-variance lognormal, total n = 3000. At epsilon = 0.5 the two distributions score similarly; at epsilon = 2 the mixture distribution scores more than double the lognormal, reflecting the heavier top tail. The two distributions have Gini coefficients 0.41 and 0.56 respectively.}\label{fig:atkinson}
+\caption{Atkinson index as a function of inequality-aversion parameter epsilon for two distributions. Blue solid: a single lognormal sample, n = 3000. Red dashed: a mixture, 85 per cent moderate lognormal plus 15 per cent high-mean high-variance lognormal, total n = 3000. At epsilon = 0.5 the two distributions score similarly; at epsilon = 2 the mixture distribution scores more than double the lognormal, reflecting the wider spread of the mixture, which stretches the bottom of the distribution as well as the top. The two distributions have Gini coefficients 0.41 and 0.56 respectively.}\label{fig:atkinson}
 \end{figure}
 
 The practical implication is that any claim of the form ``population A
 is more unequal than population B'' requires specifying the index. The
 \code{iq\_compare()} function addresses this by running the standard
 index set on the same data and returning the tabulated results.
-
-\section{A case study of six-country inequality trajectories}\label{a-case-study-of-six-country-inequality-trajectories}
-
-Figure \ref{fig:wb-gini} plots annual Gini coefficients from the
-World Bank's Poverty and Inequality Platform (PIP), series
-\code{SI.POV.GINI}, for six economies: Sweden (from 1975), France (from 1970),
-the United Kingdom (from 1970), the United States (from 1970),
-Germany (from 1991), and Brazil (from 1981), through 2024. The Gini
-values themselves are published; the case study's contribution is to
-show how the package machinery handles the full observed record
-(241 country-year observations) in one pipeline and to produce a
-Davidson-interval point estimate on any slice the user cares about.
-
-\begin{figure}[H]
-
-{\centering \includegraphics[width=1\linewidth,alt={A line chart with calendar year on the horizontal axis and Gini coefficient on the vertical axis from about 22 to 60. Six country series are plotted at different start dates. Brazil sits well above the others, starting around 58 and declining to about 50. The United States climbs from 37 to 42. Sweden, France, and Germany cluster between 25 and 33 across the available period. The United Kingdom rises from 28 to 32 with most of the increase in the 1980s.},]{figures/fig6_wb_gini} 
-
-}
-
-\caption{Gini coefficient by country from the World Bank Poverty and Inequality Platform, each series from its first available year through 2024. Data: World Bank series \texttt{SI.POV.GINI}. Brazil shows the well-documented post-Bolsa-Familia decline from 57.9 in 1981 to 50.3 in 2024. The United States shows a steady rise from 37 in 1970 to 42 in 2024. Sweden, France, and the UK are broadly in the 25 to 33 band throughout. Germany data begins 1991 after reunification.}\label{fig:wb-gini}
-\end{figure}
-
-Table \ref{tab:wb-summary} reports the first-year and last-year
-Gini and the point change for each country.
-
-\begin{table}[H]
-\centering
-\caption{\label{tab:wb-summary}First-year and last-year Gini plus total change for six countries in the World Bank Poverty and Inequality Platform panel. Ordered by latest observed Gini, ascending. Change is the last-year Gini minus the first-year Gini in percentage points.}
-\centering
-\begin{tabular}[t]{lrrrrl}
-\toprule
-Country & First & First Gini & Last & Last Gini & Change (pp)\\
-\midrule
-Sweden & 1975 & 24.3 & 2023 & 29.3 & +5.0\\
-France & 1970 & 37.1 & 2023 & 31.8 & -5.3\\
-United Kingdom & 1970 & 28.0 & 2021 & 32.4 & +4.4\\
-Germany & 1991 & 29.3 & 2022 & 33.7 & +4.4\\
-United States & 1970 & 36.6 & 2024 & 41.8 & +5.2\\
-\addlinespace
-Brazil & 1981 & 57.9 & 2024 & 50.3 & -7.6\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The picture is consistent with the comparative-welfare literature
-\citep{atkinson2008changing, piketty2014capital}: Scandinavian
-economies with strong redistribution remain at the low end of the
-distribution; liberal-market economies (United States, United
-Kingdom) saw rising inequality from roughly 1980; continental
-European economies traced a middle path; and Brazil's post-2000
-declines track the expansion of conditional-cash-transfer
-programmes.
-
-The computation itself is two lines: read the CSV, pass each
-country's series to \code{iq\_gini()} to obtain a Davidson bootstrap
-confidence interval if desired. The bundled \pkg{inequality}
-toolkit then allows any of the other indices (Theil, Atkinson,
-Palma) to be computed from the same underlying microdata when
-available, and the between-within decomposition described above to
-treat the country as the grouping variable for a cross-country
-decomposition of global inequality.
 
 \section{Replication}\label{replication}
 
@@ -398,36 +360,37 @@ deviation log 0.8; the sample is bundled via
 
 \begin{table}[H]
 \centering
-\caption{\label{tab:compare}Twelve inequality indices for the package's synthetic income sample. Output of \texttt{iq\_compare(iq\_sample\_data("income")\$income)}. Gini and Theil agree on the total magnitude; the S-Gini raises the weight on rank differences; Atkinson rises sharply with inequality aversion; Palma ratio captures the 10/40 tail concentration; P90/P10 gives the most intuitive read. The Kolm index is absolute rather than relative and is reported in the income units of the sample, so its magnitude is not comparable with the scale-invariant indices above it.}
+\caption{\label{tab:compare}Twelve inequality indices for the package's synthetic income sample. Output of \textbackslash{}texttt\{iq\textbackslash{}\_compare(iq\textbackslash{}\_sample\textbackslash{}\_data("income")\textbackslash{}\$income, ci = TRUE)\}, with percentile bootstrap intervals from 1,000 replications. Gini and Theil agree on the total magnitude; the S-Gini raises the weight on rank differences; Atkinson rises sharply with inequality aversion; Palma ratio captures the 10/40 tail concentration; P90/P10 gives the most intuitive read. The Kolm index is absolute rather than relative and is reported in the income units of the sample, so its magnitude is not comparable with the scale-invariant indices above it.}
 \centering
-\begin{tabular}[t]{lr}
+\begin{tabular}[t]{lrrr}
 \toprule
-Index & Value\\
+Index & Value & 95\% CI lower & 95\% CI upper\\
 \midrule
-Gini & 0.4300\\
-S-Gini (delta=3) & 0.5627\\
-Theil T (GE1) & 0.3307\\
-Theil L (GE0) & 0.3241\\
-Atkinson (e=0.5) & 0.1506\\
+Gini & 0.4300 & 0.4065 & 0.4527\\
+S-Gini (delta=3) & 0.5627 & 0.5397 & 0.5847\\
+Theil T (GE1) & 0.3307 & 0.2847 & 0.3808\\
+Theil L (GE0) & 0.3241 & 0.2888 & 0.3604\\
+Atkinson (e=0.5) & 0.1506 & 0.1338 & 0.1683\\
 \addlinespace
-Atkinson (e=1.0) & 0.2768\\
-Kolm (a=1) & 46736.2301\\
-Wolfson & 0.1988\\
-Palma ratio & 2.1528\\
-Hoover & 0.3126\\
+Atkinson (e=1.0) & 0.2768 & 0.2508 & 0.3026\\
+Kolm (a=1) & 46736.2301 & 43212.3542 & 49688.9527\\
+Wolfson & 0.1988 & 0.1838 & 0.2166\\
+Palma ratio & 2.1528 & 1.8925 & 2.4415\\
+Hoover & 0.3126 & 0.2952 & 0.3300\\
 \addlinespace
-P90/P10 & 7.8282\\
-P80/P20 & 3.9206\\
+P90/P10 & 7.8282 & 7.0086 & 8.7017\\
+P80/P20 & 3.9206 & 3.5442 & 4.3242\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The full workflow for an applied study is five lines.
+A typical workflow on weighted, grouped data:
 
 \begin{verbatim}
 library(inequality)
-d <- iq_sample_data("income")
+d <- iq_sample_data("grouped")
 iq_gini(d$income, weights = d$weight, ci = TRUE)
+iq_theil(d$income, weights = d$weight, ci = TRUE)
 iq_decompose(d$income, d$group, weights = d$weight)
 iq_poverty(d$income, line = 20000, weights = d$weight)
 \end{verbatim}
@@ -455,9 +418,10 @@ Five limitations apply.
   any correction (Pareto tail interpolation, for example) before
   passing data into the functions.
 \item
-  Inferential coverage is confined to the Gini coefficient.
-  Confidence intervals for the other indices could be added by
-  bootstrap but are not yet exposed as a uniform option.
+  The bootstrap treats observations as independent draws. It
+  carries sampling weights but not clustering or stratification, so
+  intervals from complex survey designs will usually be too narrow;
+  \CRANpkg{convey} provides design-based variance for those cases.
 \item
   The package does not reconcile survey income to national accounts,
   as the Distributional National Accounts (DINA) framework does.
@@ -472,28 +436,26 @@ Five limitations apply.
 
 \section{Conclusion}\label{conclusion}
 
-Inequality measurement is mature as a subfield but has been
-underserved on CRAN: \CRANpkg{ineq} has not been updated in over a
-decade, and applied work has relied on private scripts that are
-neither tested nor cited. \pkg{inequality} replaces that state
-with a single package that covers every index, decomposition,
-poverty measure, and fiscal-redistribution diagnostic routinely used
-in applied distributional analysis. All functions accept survey
-weights, return cited S3 objects with print methods, and share a
-uniform interface. Planned additions for future releases include
-complex-survey variance estimators, DINA-style national-accounts
-reconciliation helpers, bootstrap confidence intervals for the full
-index set, and compiled-code implementations for large panels.
+\pkg{inequality} brings the standard indices, decompositions,
+poverty measures, and fiscal-redistribution diagnostics of applied
+distributional analysis behind one vector interface. All functions
+accept sampling weights, report bootstrap confidence intervals on
+request, and return S3 objects with print methods. Planned additions
+include design-based variance for clustered and stratified samples,
+national-accounts reconciliation helpers in the style of the
+Distributional National Accounts, and compiled code for large
+panels.
 Contributions and bug reports are welcome at
 \url{https://github.com/charlescoverdale/inequality}.
 
 \section*{Acknowledgements}\label{acknowledgements}
 \addcontentsline{toc}{section}{Acknowledgements}
 
-The author thanks the R Core Team and CRAN maintainers for the
-infrastructure that supports open-source statistical software. The
-World Bank publishes the Poverty and Inequality Platform series used
-in the six-country case study.
+The author thanks Frank Cowell and Emmanuel Flachaire for comments on
+version 0.1.0, which led to confidence intervals for every measure and
+to support for negative incomes, and the R Core Team and CRAN
+maintainers for the infrastructure that supports open-source
+statistical software.
 
 \bibliography{RJreferences.bib}
 

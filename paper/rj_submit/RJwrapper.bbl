@@ -1,4 +1,4 @@
-\begin{thebibliography}{20}
+\begin{thebibliography}{18}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -10,12 +10,6 @@ A.~B. Atkinson.
 \newblock On the measurement of inequality.
 \newblock \emph{Journal of Economic Theory}, 2\penalty0 (3):\penalty0 244--263, 1970.
 \newblock \doi{10.1016/0022-0531(70)90039-6}.
-
-\bibitem[Atkinson(2008)]{atkinson2008changing}
-A.~B. Atkinson.
-\newblock \emph{The Changing Distribution of Earnings in {OECD} Countries}.
-\newblock Oxford University Press, Oxford, 2008.
-\newblock \doi{10.1093/acprof:oso/9780199532438.001.0001}.
 
 \bibitem[Bourguignon(1979)]{bourguignon1979decomposable}
 F.~Bourguignon.
@@ -81,12 +75,6 @@ J.~G. Palma.
 \newblock Homogeneous middles vs. heterogeneous tails, and the end of the `inverted-u': It's all about the share of the rich.
 \newblock \emph{Development and Change}, 42\penalty0 (1):\penalty0 87--153, 2011.
 \newblock \doi{10.1111/j.1467-7660.2011.01694.x}.
-
-\bibitem[Piketty(2014)]{piketty2014capital}
-T.~Piketty.
-\newblock \emph{Capital in the Twenty-First Century}.
-\newblock Harvard University Press, Cambridge, MA, 2014.
-\newblock \doi{10.4159/9780674369542}.
 
 \bibitem[Ravallion and Chen(2003)]{ravallion2003measuring}
 M.~Ravallion and S.~Chen.

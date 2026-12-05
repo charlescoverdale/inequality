@@ -23,43 +23,24 @@ knitr::include_graphics("figures/fig3_decompose.pdf")
 knitr::include_graphics("figures/fig4_gic.pdf")
 
 
-## ----atkinson, fig.cap = "Atkinson index as a function of inequality-aversion parameter epsilon for two distributions. Blue solid: a single lognormal sample, n = 3000. Red dashed: a mixture, 85 per cent moderate lognormal plus 15 per cent high-mean high-variance lognormal, total n = 3000. At epsilon = 0.5 the two distributions score similarly; at epsilon = 2 the mixture distribution scores more than double the lognormal, reflecting the heavier top tail. The two distributions have Gini coefficients 0.41 and 0.56 respectively.", fig.alt = "A line chart with the inequality-aversion parameter epsilon on the horizontal axis from 0.1 to 2.5 and the Atkinson index value on the vertical axis. A solid blue line corresponds to a lognormal sample and rises gently. A dashed red line corresponds to a heavy-tailed mixture and rises much more steeply, reaching roughly double the blue line by epsilon equals 2."----
+## ----atkinson, fig.cap = "Atkinson index as a function of inequality-aversion parameter epsilon for two distributions. Blue solid: a single lognormal sample, n = 3000. Red dashed: a mixture, 85 per cent moderate lognormal plus 15 per cent high-mean high-variance lognormal, total n = 3000. At epsilon = 0.5 the two distributions score similarly; at epsilon = 2 the mixture distribution scores more than double the lognormal, reflecting the wider spread of the mixture, which stretches the bottom of the distribution as well as the top. The two distributions have Gini coefficients 0.41 and 0.56 respectively.", fig.alt = "A line chart with the inequality-aversion parameter epsilon on the horizontal axis from 0.1 to 2.5 and the Atkinson index value on the vertical axis. A solid blue line corresponds to a lognormal sample and rises gently. A dashed red line corresponds to a heavy-tailed mixture and rises much more steeply, reaching roughly double the blue line by epsilon equals 2."----
 knitr::include_graphics("figures/fig5_atkinson.pdf")
 
 
-## ----wb-gini, fig.cap = "Gini coefficient by country from the World Bank Poverty and Inequality Platform, each series from its first available year through 2024. Data: World Bank series \\texttt{SI.POV.GINI}. Brazil shows the well-documented post-Bolsa-Familia decline from 57.9 in 1981 to 50.3 in 2024. The United States shows a steady rise from 37 in 1970 to 42 in 2024. Sweden, France, and the UK are broadly in the 25 to 33 band throughout. Germany data begins 1991 after reunification.", fig.alt = "A line chart with calendar year on the horizontal axis and Gini coefficient on the vertical axis from about 22 to 60. Six country series are plotted at different start dates. Brazil sits well above the others, starting around 58 and declining to about 50. The United States climbs from 37 to 42. Sweden, France, and Germany cluster between 25 and 33 across the available period. The United Kingdom rises from 28 to 32 with most of the increase in the 1980s."----
-knitr::include_graphics("figures/fig6_wb_gini.pdf")
-
-
-## ----wb-summary---------------------------------------------------------------
-wb_summary <- data.frame(
-  Country = c("Sweden", "France", "United Kingdom", "Germany",
-              "United States", "Brazil"),
-  First = c(1975, 1970, 1970, 1991, 1970, 1981),
-  `First Gini` = c(24.3, 37.1, 28.0, 29.3, 36.6, 57.9),
-  Last = c(2023, 2023, 2021, 2022, 2024, 2024),
-  `Last Gini` = c(29.3, 31.8, 32.4, 33.7, 41.8, 50.3),
-  `Change (pp)` = c("+5.0", "-5.3", "+4.4", "+4.4", "+5.2", "-7.6"),
-  check.names = FALSE
-)
-k <- knitr::kable(
-  wb_summary,
-  caption = "First-year and last-year Gini plus total change for six countries in the World Bank Poverty and Inequality Platform panel. Ordered by latest observed Gini, ascending. Change is the last-year Gini minus the first-year Gini in percentage points.",
-  booktabs = TRUE, format = "latex"
-)
-kableExtra::kable_styling(k, latex_options = c("HOLD_position"))
-
-
 ## ----compare------------------------------------------------------------------
+set.seed(2026)
 cmp <- inequality::iq_compare(
-  inequality::iq_sample_data("income")$income)
+  inequality::iq_sample_data("income")$income, ci = TRUE, R = 1000)
 compare_tbl <- data.frame(
   Index = cmp$table$measure,
-  Value = cmp$table$value
+  Value = cmp$table$value,
+  `95% CI lower` = cmp$table$ci_lower,
+  `95% CI upper` = cmp$table$ci_upper,
+  check.names = FALSE
 )
 k2 <- knitr::kable(
   compare_tbl,
-  caption = "Twelve inequality indices for the package's synthetic income sample. Output of \\texttt{iq\\_compare(iq\\_sample\\_data(\"income\")\\$income)}. Gini and Theil agree on the total magnitude; the S-Gini raises the weight on rank differences; Atkinson rises sharply with inequality aversion; Palma ratio captures the 10/40 tail concentration; P90/P10 gives the most intuitive read. The Kolm index is absolute rather than relative and is reported in the income units of the sample, so its magnitude is not comparable with the scale-invariant indices above it.",
+  caption = "Twelve inequality indices for the package's synthetic income sample. Output of \\texttt{iq\\_compare(iq\\_sample\\_data(\"income\")\\$income, ci = TRUE)}, with percentile bootstrap intervals from 1,000 replications. Gini and Theil agree on the total magnitude; the S-Gini raises the weight on rank differences; Atkinson rises sharply with inequality aversion; Palma ratio captures the 10/40 tail concentration; P90/P10 gives the most intuitive read. The Kolm index is absolute rather than relative and is reported in the income units of the sample, so its magnitude is not comparable with the scale-invariant indices above it.",
   booktabs = TRUE, digits = 4, format = "latex"
 )
 kableExtra::kable_styling(k2, latex_options = c("HOLD_position"))
