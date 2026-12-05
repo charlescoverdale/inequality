@@ -1,33 +1,34 @@
-# CRAN submission comments: inequality 0.2.1
+# CRAN submission comments: inequality 0.2.2
 
 ## Reason for this submission
 
-A patch to 0.2.0 fixing one side effect. No returned value changes.
+A correctness fix to one returned value, so this follows 0.2.1
+(published 2026-11-01) sooner than usual.
 
-`iq_sample_data()` called `set.seed(42L)` without restoring the previous
-state, so a call to it reseeded the user's global random stream. Anyone
-who used it to obtain a demonstration data frame had every later random
-draw in their session silently reset, which breaks reproducibility for
-the surrounding analysis without any indication.
+`iq_kakwani()` returned an element named `reynolds_smolensky` that held
+the pre-tax Gini minus the post-tax Gini. That quantity is the
+redistributive effect, not the Reynolds-Smolensky index, which ranks
+post-tax income by pre-tax income: the pre-tax Gini minus the
+concentration coefficient of post-tax income, equal to t K / (1 - t).
+The two differ by the Atkinson-Plotnick reranking term, so for any tax
+that reorders households 0.2.1 reported an understated value under the
+index's name.
 
-The seed now applies for the duration of the call only, and the user's
-`.Random.seed` is restored on exit. The helper touches `globalenv()`
-because `.Random.seed` lives there by definition; it preserves the
-caller's state rather than adding to it.
+`reynolds_smolensky` now holds the index. The old quantity keeps its own
+element, `redistributive_effect`, alongside new `reranking` and
+`concentration_post` elements, and `ci = TRUE` adds an interval on the
+redistributive effect. Tests check the t K / (1 - t) identity, equality
+with the redistributive effect when there is no reranking, and a
+hand-computed example with reranking.
 
-Verified: the caller's stream is unchanged across a call, `.Random.seed`
-is restored, the generated data is still deterministic and now
-independent of the caller's seed, and no stray `.Random.seed` is left
-behind when none existed beforehand.
+No other function changes.
 
 ## R CMD check results
 
 0 errors | 0 warnings | 0 notes
 
-Local check: macOS (aarch64), R 4.5.2, `devtools::check(cran = TRUE)`.
-The local run emits "checking for future file timestamps: unable to
-verify current time", which is the checking machine being unable to
-reach worldclockapi.com rather than a package fault.
+Local check: macOS (arm64), R 4.5.2, `R CMD check --as-cran
+--run-donttest` with the remote incoming checks enabled.
 
 ## Downstream dependencies
 
