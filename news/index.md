@@ -2,6 +2,8 @@
 
 ## inequality 0.2.2
 
+CRAN release: 2026-12-05
+
 ### `iq_kakwani()` now returns the Reynolds-Smolensky index it names
 
 `reynolds_smolensky` was computed as the pre-tax Gini minus the post-tax
