@@ -9,3 +9,4 @@
 ^llms\.txt$
 ^llms-full\.txt$
 ^paper$
+^\.[^/]+$
