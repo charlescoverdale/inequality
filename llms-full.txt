@@ -2,7 +2,7 @@
 
 > Tools for measuring income and wealth inequality.
 
-- Version: 0.2.1
+- Version: 0.2.2
 - Install: `install.packages("inequality")`
 - CRAN: https://CRAN.R-project.org/package=inequality
 - GitHub: https://github.com/charlescoverdale/inequality
@@ -45,7 +45,14 @@ iq_atkinson(
 
 **Returns**
 
-An S3 object of class `"iq_atkinson"` with elements: valueNumeric. The Atkinson index (0 to 1). epsilonNumeric. The inequality aversion parameter used. edeNumeric. The equally distributed equivalent income. mean_incomeNumeric. The mean income. nInteger. Number of observations. se, ci_lower, ci_upper, levelBootstrap CI fields, `NULL` unless `ci = TRUE`.
+An S3 object of class `"iq_atkinson"` with elements:
+
+- `value`: Numeric. The Atkinson index (0 to 1).
+- `epsilon`: Numeric. The inequality aversion parameter used.
+- `ede`: Numeric. The equally distributed equivalent income.
+- `mean_income`: Numeric. The mean income.
+- `n`: Integer. Number of observations.
+- `se, ci_lower, ci_upper, level`: Bootstrap CI fields, `NULL` unless `ci = TRUE`.
 
 **Example**
 
@@ -99,7 +106,11 @@ iq_compare(
 
 **Returns**
 
-An S3 object of class `"iq_comparison"` with elements: tabledata.frame with columns `measure`, `value`, and (when `ci = TRUE`) `ci_lower` and `ci_upper`. nInteger. Number of observations. levelNumeric or `NULL`. Confidence level.
+An S3 object of class `"iq_comparison"` with elements:
+
+- `table`: data.frame with columns `measure`, `value`, and (when `ci = TRUE`) `ci_lower` and `ci_upper`.
+- `n`: Integer. Number of observations.
+- `level`: Numeric or `NULL`. Confidence level.
 
 **Example**
 
@@ -153,7 +164,12 @@ iq_concentration(
 
 **Returns**
 
-An S3 object of class `"iq_concentration"` with elements: valueNumeric. The concentration index. correctionCharacter. The correction applied. nInteger. Number of observations. se, ci_lower, ci_upper, levelBootstrap CI fields, `NULL` unless `ci = TRUE`.
+An S3 object of class `"iq_concentration"` with elements:
+
+- `value`: Numeric. The concentration index.
+- `correction`: Character. The correction applied.
+- `n`: Integer. Number of observations.
+- `se, ci_lower, ci_upper, level`: Bootstrap CI fields, `NULL` unless `ci = TRUE`.
 
 **Example**
 
@@ -196,7 +212,13 @@ iq_decompose(x, group, weights = NULL, index = "T", na.rm = FALSE)
 
 **Returns**
 
-An S3 object of class `"iq_decomposition"` with elements: totalNumeric. The total GE index. betweenNumeric. The between-group component. withinNumeric. The within-group component. groupsdata.frame with columns `group`, `n`, `mean_income`, `pop_share`, `income_share`, `within_ge`. index_nameCharacter. Name of the index used.
+An S3 object of class `"iq_decomposition"` with elements:
+
+- `total`: Numeric. The total GE index.
+- `between`: Numeric. The between-group component.
+- `within`: Numeric. The within-group component.
+- `groups`: data.frame with columns `group`, `n`, `mean_income`, `pop_share`, `income_share`, `within_ge`.
+- `index_name`: Character. Name of the index used.
 
 **Example**
 
@@ -243,7 +265,17 @@ iq_gini(
 
 **Returns**
 
-An S3 object of class `"iq_gini"` with elements: giniNumeric. The Gini coefficient (or `NA` when undefined). nInteger. Number of observations. seNumeric or `NULL`. Standard error. ci_lowerNumeric or `NULL`. Lower bound of the CI. ci_upperNumeric or `NULL`. Upper bound of the CI. levelNumeric or `NULL`. Confidence level. methodCharacter or `NULL`. CI method used. has_negativesLogical. Whether the input contained negatives. normalisedLogical. Whether the Raffinetti et al. normalisation was applied.
+An S3 object of class `"iq_gini"` with elements:
+
+- `gini`: Numeric. The Gini coefficient (or `NA` when undefined).
+- `n`: Integer. Number of observations.
+- `se`: Numeric or `NULL`. Standard error.
+- `ci_lower`: Numeric or `NULL`. Lower bound of the CI.
+- `ci_upper`: Numeric or `NULL`. Upper bound of the CI.
+- `level`: Numeric or `NULL`. Confidence level.
+- `method`: Character or `NULL`. CI method used.
+- `has_negatives`: Logical. Whether the input contained negatives.
+- `normalised`: Logical. Whether the Raffinetti et al. normalisation was applied.
 
 **Example**
 
@@ -300,7 +332,12 @@ iq_growth_incidence(
 
 **Returns**
 
-An S3 object of class `"iq_growth_incidence"` with elements: gicdata.frame with columns `quantile` (midpoint), `growth` (proportional growth rate at that quantile). mean_growthNumeric. Mean growth across all quantiles. median_growthNumeric. Median growth rate. n_quantilesInteger.
+An S3 object of class `"iq_growth_incidence"` with elements:
+
+- `gic`: data.frame with columns `quantile` (midpoint), `growth` (proportional growth rate at that quantile).
+- `mean_growth`: Numeric. Mean growth across all quantiles.
+- `median_growth`: Numeric. Median growth rate.
+- `n_quantiles`: Integer.
 
 **Example**
 
@@ -344,7 +381,11 @@ iq_hoover(
 
 **Returns**
 
-An S3 object of class `"iq_hoover"` with elements: valueNumeric. The Hoover index (0 to 1 with non-negative input). nInteger. Number of observations. se, ci_lower, ci_upper, levelBootstrap CI fields, `NULL` unless `ci = TRUE`.
+An S3 object of class `"iq_hoover"` with elements:
+
+- `value`: Numeric. The Hoover index (0 to 1 with non-negative input).
+- `n`: Integer. Number of observations.
+- `se, ci_lower, ci_upper, level`: Bootstrap CI fields, `NULL` unless `ci = TRUE`.
 
 **Example**
 
@@ -388,14 +429,26 @@ iq_kakwani(
 - `tax`: Numeric vector of tax payments (same length as `pre_tax`). Positive values are taxes paid; negative values are transfers received.
 - `weights`: Optional numeric vector of survey weights.
 - `na.rm`: Logical. Remove `NA` values? Default `FALSE`.
-- `ci`: Logical. Compute bootstrap confidence intervals on the Kakwani and Reynolds-Smolensky indices? Default `FALSE`.
+- `ci`: Logical. Compute bootstrap confidence intervals on the Kakwani index, the Reynolds-Smolensky index and the redistributive effect? Default `FALSE`.
 - `R`: Integer. Number of bootstrap replicates. Default `1000`.
 - `level`: Numeric. Confidence level. Default `0.95`.
 - `negatives`: Character. `"error"` (default) aborts on negative pre-tax incomes; `"keep"` permits them.
 
 **Returns**
 
-An S3 object of class `"iq_kakwani"` with elements: kakwaniNumeric. The Kakwani index (-1 to 1). gini_preNumeric. The pre-tax Gini coefficient. concentration_taxNumeric. The concentration coefficient of taxes. reynolds_smolenskyNumeric. The Reynolds-Smolensky index (pre-tax Gini minus post-tax Gini). gini_postNumeric. The post-tax Gini coefficient. avg_tax_rateNumeric. Average effective tax rate. nInteger. Number of observations. kakwani_ci, rs_ciLists with `lower` and `upper` (or `NULL`).
+An S3 object of class `"iq_kakwani"` with elements:
+
+- `kakwani`: Numeric. The Kakwani index (-1 to 1).
+- `gini_pre`: Numeric. The pre-tax Gini coefficient.
+- `concentration_tax`: Numeric. The concentration coefficient of taxes.
+- `reynolds_smolensky`: Numeric. The Reynolds-Smolensky index: pre-tax Gini minus the concentration coefficient of post-tax income ranked by pre-tax income.
+- `redistributive_effect`: Numeric. Pre-tax Gini minus post-tax Gini.
+- `reranking`: Numeric. The Atkinson-Plotnick reranking term: post-tax Gini minus the concentration coefficient of post-tax income ranked by pre-tax income.
+- `concentration_post`: Numeric. The concentration coefficient of post-tax income ranked by pre-tax income.
+- `gini_post`: Numeric. The post-tax Gini coefficient.
+- `avg_tax_rate`: Numeric. Average effective tax rate.
+- `n`: Integer. Number of observations.
+- `kakwani_ci, rs_ci, re_ci`: Lists with `lower` and `upper` (or `NULL`) for the Kakwani index, the Reynolds-Smolensky index and the redistributive effect.
 
 **Example**
 
@@ -444,7 +497,12 @@ iq_kolm(
 
 **Returns**
 
-An S3 object of class `"iq_kolm"` with elements: valueNumeric. The Kolm index. alphaNumeric. The inequality aversion parameter used. nInteger. Number of observations. se, ci_lower, ci_upper, levelBootstrap CI fields, `NULL` unless `ci = TRUE`.
+An S3 object of class `"iq_kolm"` with elements:
+
+- `value`: Numeric. The Kolm index.
+- `alpha`: Numeric. The inequality aversion parameter used.
+- `n`: Integer. Number of observations.
+- `se, ci_lower, ci_upper, level`: Bootstrap CI fields, `NULL` unless `ci = TRUE`.
 
 **Example**
 
@@ -481,7 +539,11 @@ iq_lorenz(x, weights = NULL, na.rm = FALSE)
 
 **Returns**
 
-An S3 object of class `"iq_lorenz"` with elements: curvedata.frame with columns `cum_pop` and `cum_income` (both 0 to 1). Starts at (0, 0) and ends at (1, 1). giniNumeric. The Gini coefficient (twice the area between the curve and the diagonal). nInteger. Number of observations.
+An S3 object of class `"iq_lorenz"` with elements:
+
+- `curve`: data.frame with columns `cum_pop` and `cum_income` (both 0 to 1). Starts at (0, 0) and ends at (1, 1).
+- `gini`: Numeric. The Gini coefficient (twice the area between the curve and the diagonal).
+- `n`: Integer. Number of observations.
 
 **Example**
 
@@ -525,7 +587,13 @@ iq_palma(
 
 **Returns**
 
-An S3 object of class `"iq_palma"` with elements: palmaNumeric. The Palma ratio. top10_shareNumeric. Share of income held by the top 10 percent. bottom40_shareNumeric. Share of income held by the bottom 40 percent. nInteger. Number of observations. se, ci_lower, ci_upper, levelBootstrap CI fields, `NULL` unless `ci = TRUE`.
+An S3 object of class `"iq_palma"` with elements:
+
+- `palma`: Numeric. The Palma ratio.
+- `top10_share`: Numeric. Share of income held by the top 10 percent.
+- `bottom40_share`: Numeric. Share of income held by the bottom 40 percent.
+- `n`: Integer. Number of observations.
+- `se, ci_lower, ci_upper, level`: Bootstrap CI fields, `NULL` unless `ci = TRUE`.
 
 **Example**
 
@@ -576,7 +644,15 @@ iq_percentile_ratio(
 
 **Returns**
 
-An S3 object of class `"iq_percentile_ratio"` with elements: ratioNumeric. The percentile ratio. upper_valueNumeric. The value at the upper percentile. lower_valueNumeric. The value at the lower percentile. upperNumeric. The upper percentile used. lowerNumeric. The lower percentile used. nInteger. Number of observations. se, ci_lower, ci_upper, levelBootstrap CI fields, `NULL` unless `ci = TRUE`.
+An S3 object of class `"iq_percentile_ratio"` with elements:
+
+- `ratio`: Numeric. The percentile ratio.
+- `upper_value`: Numeric. The value at the upper percentile.
+- `lower_value`: Numeric. The value at the lower percentile.
+- `upper`: Numeric. The upper percentile used.
+- `lower`: Numeric. The lower percentile used.
+- `n`: Integer. Number of observations.
+- `se, ci_lower, ci_upper, level`: Bootstrap CI fields, `NULL` unless `ci = TRUE`.
 
 **Example**
 
@@ -627,7 +703,14 @@ iq_polarisation(
 
 **Returns**
 
-An S3 object of class `"iq_polarisation"` with elements: wolfsonNumeric. The Wolfson polarisation index. giniNumeric. The Gini coefficient. medianNumeric. The weighted median income. meanNumeric. The weighted mean income. nInteger. Number of observations. se, ci_lower, ci_upper, levelBootstrap CI fields, `NULL` unless `ci = TRUE`.
+An S3 object of class `"iq_polarisation"` with elements:
+
+- `wolfson`: Numeric. The Wolfson polarisation index.
+- `gini`: Numeric. The Gini coefficient.
+- `median`: Numeric. The weighted median income.
+- `mean`: Numeric. The weighted mean income.
+- `n`: Integer. Number of observations.
+- `se, ci_lower, ci_upper, level`: Bootstrap CI fields, `NULL` unless `ci = TRUE`.
 
 **Example**
 
@@ -673,7 +756,18 @@ iq_poverty(
 
 **Returns**
 
-An S3 object of class `"iq_poverty"` with elements: headcountNumeric. FGT(0): proportion below the poverty line. gapNumeric. FGT(1): average normalised gap. severityNumeric. FGT(2): average squared normalised gap. senNumeric. Sen index. wattsNumeric. Watts index. lineNumeric. The poverty line used. nInteger. Number of observations. n_poorInteger. Number of observations below the line. ciOptional list of bootstrap CIs for the four standard FGT/Sen measures (each a list with `lower` and `upper`). levelNumeric or `NULL`. Confidence level.
+An S3 object of class `"iq_poverty"` with elements:
+
+- `headcount`: Numeric. FGT(0): proportion below the poverty line.
+- `gap`: Numeric. FGT(1): average normalised gap.
+- `severity`: Numeric. FGT(2): average squared normalised gap.
+- `sen`: Numeric. Sen index.
+- `watts`: Numeric. Watts index.
+- `line`: Numeric. The poverty line used.
+- `n`: Integer. Number of observations.
+- `n_poor`: Integer. Number of observations below the line.
+- `ci`: Optional list of bootstrap CIs for the four standard FGT/Sen measures (each a list with `lower` and `upper`).
+- `level`: Numeric or `NULL`. Confidence level.
 
 **Example**
 
@@ -707,7 +801,11 @@ iq_sample_data(type = c("income", "panel", "grouped"))
 
 **Returns**
 
-A data.frame. `"income"`1000 rows with columns `income` and `weight`. Drawn from a lognormal distribution (mean log 10.5, sd log 0.8), producing realistic income-like data centred around 40,000. `"panel"`1000 rows with columns `income_t0`, `income_t1`, `weight`. Two periods with heterogeneous growth (bottom grows slower than top, mimicking rising inequality). `"grouped"`1000 rows with columns `income`, `group`, `weight`. Three groups (A, B, C) with different mean incomes for between/within decomposition.
+A data.frame.
+
+- `"income"`: 1000 rows with columns `income` and `weight`. Drawn from a lognormal distribution (mean log 10.5, sd log 0.8), producing realistic income-like data centred around 40,000.
+- `"panel"`: 1000 rows with columns `income_t0`, `income_t1`, `weight`. Two periods with heterogeneous growth (bottom grows slower than top, mimicking rising inequality).
+- `"grouped"`: 1000 rows with columns `income`, `group`, `weight`. Three groups (A, B, C) with different mean incomes for between/within decomposition.
 
 **Example**
 
@@ -758,7 +856,13 @@ iq_sgini(
 
 **Returns**
 
-An S3 object of class `"iq_sgini"` with elements: valueNumeric. The S-Gini coefficient. deltaNumeric. The inequality aversion parameter used. nInteger. Number of observations. se, ci_lower, ci_upper, levelBootstrap CI fields, `NULL` unless `ci = TRUE`. has_negativesLogical. Whether the input contained negatives.
+An S3 object of class `"iq_sgini"` with elements:
+
+- `value`: Numeric. The S-Gini coefficient.
+- `delta`: Numeric. The inequality aversion parameter used.
+- `n`: Integer. Number of observations.
+- `se, ci_lower, ci_upper, level`: Bootstrap CI fields, `NULL` unless `ci = TRUE`.
+- `has_negatives`: Logical. Whether the input contained negatives.
 
 **Example**
 
@@ -811,7 +915,12 @@ iq_shares(
 
 **Returns**
 
-An S3 object of class `"iq_shares"` with elements: sharesdata.frame with columns `segment`, `pop_share`, `income_share`, and (when `ci = TRUE`) `ci_lower` and `ci_upper`. nInteger. Number of observations. levelNumeric or `NULL`. Confidence level. has_negativesLogical. Whether the input contained negatives.
+An S3 object of class `"iq_shares"` with elements:
+
+- `shares`: data.frame with columns `segment`, `pop_share`, `income_share`, and (when `ci = TRUE`) `ci_lower` and `ci_upper`.
+- `n`: Integer. Number of observations.
+- `level`: Numeric or `NULL`. Confidence level.
+- `has_negatives`: Logical. Whether the input contained negatives.
 
 **Example**
 
@@ -864,7 +973,16 @@ iq_theil(
 
 **Returns**
 
-An S3 object of class `"iq_theil"` with elements: valueNumeric. The index value. alphaNumeric. The alpha parameter used. index_nameCharacter. Human-readable name of the index. nInteger. Number of observations. seNumeric or `NULL`. Bootstrap standard error. ci_lowerNumeric or `NULL`. Lower bound of the CI. ci_upperNumeric or `NULL`. Upper bound of the CI. levelNumeric or `NULL`. Confidence level.
+An S3 object of class `"iq_theil"` with elements:
+
+- `value`: Numeric. The index value.
+- `alpha`: Numeric. The alpha parameter used.
+- `index_name`: Character. Human-readable name of the index.
+- `n`: Integer. Number of observations.
+- `se`: Numeric or `NULL`. Bootstrap standard error.
+- `ci_lower`: Numeric or `NULL`. Lower bound of the CI.
+- `ci_upper`: Numeric or `NULL`. Upper bound of the CI.
+- `level`: Numeric or `NULL`. Confidence level.
 
 **Example**
 
