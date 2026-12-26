@@ -53,9 +53,7 @@
 #' }
 #'
 #' @references
-#' Gini, C. (1912). "Variabilita e mutabilita." Reprinted in
-#' \emph{Memorie di metodologica statistica} (Ed. Pizetti E, Salvemini, T).
-#' Rome: Libreria Eredi Virgilio Veschi.
+#' Gini, C. (1912). \emph{Variabilita e mutabilita}. Bologna: C. Cuppini.
 #'
 #' Davidson, R. (2009). "Reliable Inference for the Gini Index."
 #' \emph{Journal of Econometrics}, 150(1), 30--40.
