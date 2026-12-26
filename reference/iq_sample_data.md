@@ -1,6 +1,6 @@
 # Generate sample inequality data
 
-Creates synthetic data for testing and demonstrating inequalitykit
+Creates synthetic data for testing and demonstrating the package's
 functions. Three types are available: individual incomes, a two-period
 panel for growth incidence analysis, and grouped incomes for
 decomposition.
@@ -40,11 +40,13 @@ A data.frame.
 
 ## Details
 
-The data is generated from a fixed seed, so a given `type` always
-returns the same values. The seed applies for the duration of the call
-only: your own random stream is restored on exit, so calling this
-function does not affect the reproducibility of anything you do
-afterwards.
+The data is generated from a fixed seed, so a given `type` returns the
+same values every time under R's default random number generator.
+Another generator (see
+[`RNGkind()`](https://rdrr.io/r/base/Random.html)) gives other values.
+The seed applies for the duration of the call only: your own random
+stream is restored on exit, so calling this function does not affect the
+reproducibility of anything you do afterwards.
 
 ## Examples
 

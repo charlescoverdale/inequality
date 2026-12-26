@@ -3,7 +3,9 @@
 Computes the Hoover index, also known as the Robin Hood index or the
 Schutz coefficient. It equals the maximum proportion of total income
 that would need to be redistributed to achieve perfect equality, or
-equivalently, half the mean absolute deviation divided by the mean.
+equivalently, half the mean absolute deviation divided by the mean. It
+is undefined when the mean is zero or below, and the function then
+returns `NA` with a warning.
 
 ## Usage
 
@@ -36,6 +38,9 @@ iq_hoover(
 - ci:
 
   Logical. Compute bootstrap confidence intervals? Default `FALSE`.
+  People are resampled with equal probability and keep their weight, so
+  `weights` are treated as sampling weights. Strata and clusters are not
+  accounted for.
 
 - R:
 

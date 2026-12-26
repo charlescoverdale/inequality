@@ -11,7 +11,7 @@ share); a negative value indicates regressivity. Zero means proportional."></hea
 
     <a class="navbar-brand me-2" href="../index.html">inequality</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -81,7 +81,9 @@ Positive values are taxes paid; negative values are transfers received.</p></dd>
 <dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
 <dd><p>Logical. Compute bootstrap confidence intervals on the
 Kakwani index, the Reynolds-Smolensky index and the redistributive
-effect? Default <code>FALSE</code>.</p></dd>
+effect? Default <code>FALSE</code>. People are
+resampled with equal probability and keep their weight, so <code>weights</code> are
+treated as sampling weights. Strata and clusters are not accounted for.</p></dd>
 
 
 <dt id="arg-r">R<a class="anchor" aria-label="anchor" href="#arg-r"></a></dt>
@@ -153,6 +155,8 @@ post-tax income ranked by itself. The two differ by the Atkinson-Plotnick
 reranking term, G_post - C_post, which is zero when the tax leaves the
 income ranking unchanged and positive otherwise:
 redistributive effect = RS - reranking.</p>
+<p>Households with the same pre-tax income share their weighted average rank, so
+the order of the rows does not matter.</p>
 <p>The post-tax Gini is computed on <code>pre_tax - tax</code> directly. Households
 whose post-tax income is negative are kept as-is, so the post-tax Gini
 may exceed 1 in distributions with extreme tax burdens. Pass

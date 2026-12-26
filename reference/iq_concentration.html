@@ -11,7 +11,7 @@ coefficient, the ranking variable and the outcome variable are different."></hea
 
     <a class="navbar-brand me-2" href="../index.html">inequality</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,8 +83,8 @@ same length as <code>x</code>.</p></dd>
 
 <dt id="arg-bounds">bounds<a class="anchor" aria-label="anchor" href="#arg-bounds"></a></dt>
 <dd><p>Numeric vector of length 2 giving the lower and upper bounds
-of <code>x</code>. Required when <code>correction = "erreygers"</code>. Default <code>c(0, 1)</code>
-(suitable for binary or proportion variables).</p></dd>
+of <code>x</code>. Used by both corrections, which stop if any <code>x</code> lies outside them.
+Default <code>c(0, 1)</code> (suitable for binary or proportion variables).</p></dd>
 
 
 <dt id="arg-na-rm">na.rm<a class="anchor" aria-label="anchor" href="#arg-na-rm"></a></dt>
@@ -92,7 +92,9 @@ of <code>x</code>. Required when <code>correction = "erreygers"</code>. Default 
 
 
 <dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
-<dd><p>Logical. Compute bootstrap confidence intervals? Default <code>FALSE</code>.</p></dd>
+<dd><p>Logical. Compute bootstrap confidence intervals? Default <code>FALSE</code>. People are
+resampled with equal probability and keep their weight, so <code>weights</code> are
+treated as sampling weights. Strata and clusters are not accounted for.</p></dd>
 
 
 <dt id="arg-r">R<a class="anchor" aria-label="anchor" href="#arg-r"></a></dt>
@@ -123,16 +125,21 @@ of <code>x</code>. Required when <code>correction = "erreygers"</code>. Default 
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>A positive value indicates the outcome is concentrated among the better-off;
-a negative value indicates concentration among the worse-off.</p>
+a negative value indicates concentration among the worse-off. Units with the
+same <code>rank</code> share their weighted average rank, so the order of the rows does
+not matter. The standard index is undefined, and <code>NA</code>, when <code>x</code> has a mean of
+zero.</p>
 <p>For bounded variables (e.g. binary health indicators), the standard
 concentration index has bounds that depend on the mean. Two corrections
 are available:</p><ul><li><p><code>correction = "erreygers"</code>: the Erreygers (2009) corrected index,
 <code>E = 4 * mu / (b - a) * C</code>, which has fixed bounds of -1 to 1.</p></li>
 <li><p><code>correction = "wagstaff"</code>: the Wagstaff (2005) normalised index,
-<code>W = C / (1 - mu / b)</code> for variables bounded above at <code>b</code>, which is
-the standard normalisation in much of the health-economics
-literature.</p></li>
-</ul></div>
+<code>W = C * mu * (b - a) / ((b - mu) * (mu - a))</code>, which is the standard
+normalisation in much of the health-economics literature. With a lower
+bound of zero it reduces to <code>C / (1 - mu / b)</code>.</p></li>
+</ul><p>Here <code>mu</code> is the mean of <code>x</code>, and <code>a</code> and <code>b</code> are its lower and upper
+<code>bounds</code>.</p>
+    </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Wagstaff, A., Paci, P. and van Doorslaer, E. (1991). "On the Measurement

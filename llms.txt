@@ -88,6 +88,10 @@ iq_gini(d$income, ci = TRUE)
 #> * Bootstrap 95% CI: [0.407, 0.4542]
 ```
 
+With `weights`, the bootstrap draws people with equal probability and
+keeps each person’s weight, so weights are treated as sampling weights.
+It does not account for strata or clusters.
+
 ## What can it do?
 
 ### Compare indices side by side
@@ -103,11 +107,11 @@ iq_compare(d$income)
 #> * Atkinson (e=0.5) 0.1506
 #> * Atkinson (e=1.0) 0.2768
 #> * Kolm (a=1) 46736.2301
-#> * Wolfson 0.1988
+#> * Wolfson 0.1987
 #> * Palma ratio 2.1528
 #> * Hoover 0.3126
-#> * P90/P10 7.8282
-#> * P80/P20 3.9206
+#> * P90/P10 7.8254
+#> * P80/P20 3.9181
 ```
 
 ### Who gets what? Income shares
@@ -117,9 +121,9 @@ iq_compare(d$income)
 iq_shares(d$income)
 #> -- Income Shares ---------------------------------------------------------------
 #> * Bottom 50%: 21.2% of income (50% of population)
-#> * P50-P90: 47.1% of income (40% of population)
-#> * P90-P99: 24% of income (9% of population)
-#> * Top 1%: 6.6% of income (1% of population)
+#> * P50-P90: 47.2% of income (40% of population)
+#> * P90-P99: 24.2% of income (9% of population)
+#> * Top 1%: 7.3% of income (1% of population)
 #> * Observations: 1000
 ```
 
@@ -166,6 +170,7 @@ iq_kakwani(pre_tax, tax)
 #> -- Fiscal Progressivity (Progressive) ------------------------------------------
 #> * Kakwani index: 0.0646
 #> * Reynolds-Smolensky index: 0.0092
+#> * Redistributive effect: 0.0092 (reranking 0)
 #> * Pre-tax Gini: 0.43
 #> * Post-tax Gini: 0.4208
 #> * Tax concentration coefficient: 0.4946

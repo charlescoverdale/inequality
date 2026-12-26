@@ -43,6 +43,9 @@ iq_percentile_ratio(
 - ci:
 
   Logical. Compute bootstrap confidence intervals? Default `FALSE`.
+  People are resampled with equal probability and keep their weight, so
+  `weights` are treated as sampling weights. Strata and clusters are not
+  accounted for.
 
 - R:
 
@@ -84,6 +87,14 @@ An S3 object of class `"iq_percentile_ratio"` with elements:
 
   Bootstrap CI fields, `NULL` unless `ci = TRUE`.
 
+## Details
+
+Percentiles are the inverse of the weighted distribution function. Where
+it is flat at the percentile, the two neighbouring values are averaged
+(type 2 in
+[`stats::quantile()`](https://rdrr.io/r/stats/quantile.html)). Whole
+number weights give the same answer as repeated rows.
+
 ## Examples
 
 ``` r
@@ -94,8 +105,8 @@ iq_percentile_ratio(d$income)
 #> 
 #> ── Percentile Ratio (P90/P10) ──────────────────────────────────────────────────
 #> • Ratio: 7.83
-#> • P90: 101314.08
-#> • P10: 12942.26
+#> • P90: 101525.23
+#> • P10: 12973.82
 #> • Observations: 1000
 
 # With bootstrap CIs
@@ -103,17 +114,17 @@ iq_percentile_ratio(d$income, ci = TRUE, R = 200)
 #> 
 #> ── Percentile Ratio (P90/P10) ──────────────────────────────────────────────────
 #> • Ratio: 7.83
-#> • P90: 101314.08
-#> • P10: 12942.26
+#> • P90: 101525.23
+#> • P10: 12973.82
 #> • Observations: 1000
-#> • Bootstrap 95% CI: [7.01, 8.73]
+#> • Bootstrap 95% CI: [7.03, 8.73]
 
 # P80/P20
 iq_percentile_ratio(d$income, upper = 80, lower = 20)
 #> 
 #> ── Percentile Ratio (P80/P20) ──────────────────────────────────────────────────
 #> • Ratio: 3.92
-#> • P80: 70210.92
-#> • P20: 17908.32
+#> • P80: 70336.74
+#> • P20: 17951.83
 #> • Observations: 1000
 ```

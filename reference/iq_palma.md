@@ -34,6 +34,9 @@ iq_palma(
 - ci:
 
   Logical. Compute bootstrap confidence intervals? Default `FALSE`.
+  People are resampled with equal probability and keep their weight, so
+  `weights` are treated as sampling weights. Strata and clusters are not
+  accounted for.
 
 - R:
 
@@ -112,7 +115,7 @@ iq_palma(d$income, ci = TRUE, R = 200)
 #> • Observations: 1000
 #> • Bootstrap 95% CI: [1.847, 2.455]
 
-# Equal distribution: Palma = 0.25/0.40 = 0.625
+# Equal distribution: Palma = 0.10/0.40 = 0.25
 iq_palma(rep(100, 100))
 #> 
 #> ── Palma Ratio ─────────────────────────────────────────────────────────────────

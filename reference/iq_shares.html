@@ -11,7 +11,7 @@ and top 1%."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">inequality</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -80,7 +80,9 @@ defining the segments. Default <code>c(0.50, 0.90, 0.99, 1.00)</code>.</p></dd>
 
 <dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
 <dd><p>Logical. Compute bootstrap confidence intervals on each
-share? Default <code>FALSE</code>.</p></dd>
+share? Default <code>FALSE</code>. People are
+resampled with equal probability and keep their weight, so <code>weights</code> are
+treated as sampling weights. Strata and clusters are not accounted for.</p></dd>
 
 
 <dt id="arg-r">R<a class="anchor" aria-label="anchor" href="#arg-r"></a></dt>
@@ -115,7 +117,10 @@ share? Default <code>FALSE</code>.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Distributions containing negative values can produce shares that fall
+    <p>Shares are differences of the Lorenz curve, interpolated between
+observations. A person at a threshold is split between the two segments, so
+the shares always add to 1.</p>
+<p>Distributions containing negative values can produce shares that fall
 outside the unit interval: the bottom segment may have a negative share
 (it pulls total income down), and other segments may exceed 100% as a
 result. The function returns the raw shares and emits a warning when
@@ -165,9 +170,9 @@ at all), the function returns <code>NA</code> shares with a warning.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Income Shares</span> <span style="color: #00BBBB;">───────────────────────────────────────────────────────────────</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Bottom 50%: -0.1% of income (50% of population)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> P50-P90: 25.9% of income (40% of population)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> P90-P99: 0% of income (9% of population)</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Top 1%: 74.1% of income (1% of population)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> P50-P90: 40.8% of income (40% of population)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> P90-P99: 53.4% of income (9% of population)</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Top 1%: 5.9% of income (1% of population)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">8</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">!</span> Input contains negatives; shares may fall outside [0, 1].</span>
 </code></pre></div>

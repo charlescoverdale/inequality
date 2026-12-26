@@ -1,8 +1,8 @@
 # Growth incidence curve
 
-Computes the growth incidence curve (GIC), showing the annualised or
-total growth rate at each quantile of the distribution between two time
-periods.
+Computes the growth incidence curve (GIC), showing the total growth rate
+at each quantile of the distribution between two time periods. Growth is
+not annualised.
 
 ## Usage
 
@@ -50,12 +50,12 @@ An S3 object of class `"iq_growth_incidence"` with elements:
 
 - gic:
 
-  data.frame with columns `quantile` (midpoint), `growth` (proportional
-  growth rate at that quantile).
+  data.frame with columns `quantile` (midpoint of the bin), `growth`
+  (proportional growth rate at that quantile).
 
 - mean_growth:
 
-  Numeric. Mean growth across all quantiles.
+  Numeric. Mean of the growth rates in `gic`.
 
 - median_growth:
 
@@ -66,6 +66,16 @@ An S3 object of class `"iq_growth_incidence"` with elements:
   Integer.
 
 ## Details
+
+The population is split into `n_quantiles` equal bins and growth is
+measured at the midpoint of each: with 20 bins, at percentiles 2.5, 7.5
+and so on up to 97.5.
+
+Percentiles are the inverse of the weighted distribution function. Where
+it is flat at the percentile, the two neighbouring values are averaged
+(type 2 in
+[`stats::quantile()`](https://rdrr.io/r/stats/quantile.html)). Whole
+number weights give the same answer as repeated rows.
 
 If the GIC is upward-sloping, the rich grew faster and inequality
 increased. If downward-sloping, growth was pro-poor.

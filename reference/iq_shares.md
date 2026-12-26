@@ -41,7 +41,9 @@ iq_shares(
 - ci:
 
   Logical. Compute bootstrap confidence intervals on each share? Default
-  `FALSE`.
+  `FALSE`. People are resampled with equal probability and keep their
+  weight, so `weights` are treated as sampling weights. Strata and
+  clusters are not accounted for.
 
 - R:
 
@@ -78,6 +80,10 @@ An S3 object of class `"iq_shares"` with elements:
   Logical. Whether the input contained negatives.
 
 ## Details
+
+Shares are differences of the Lorenz curve, interpolated between
+observations. A person at a threshold is split between the two segments,
+so the shares always add to 1.
 
 Distributions containing negative values can produce shares that fall
 outside the unit interval: the bottom segment may have a negative share
@@ -129,9 +135,9 @@ iq_shares(wealth, negatives = "keep")
 #> 
 #> ── Income Shares ───────────────────────────────────────────────────────────────
 #> • Bottom 50%: -0.1% of income (50% of population)
-#> • P50-P90: 25.9% of income (40% of population)
-#> • P90-P99: 0% of income (9% of population)
-#> • Top 1%: 74.1% of income (1% of population)
+#> • P50-P90: 40.8% of income (40% of population)
+#> • P90-P99: 53.4% of income (9% of population)
+#> • Top 1%: 5.9% of income (1% of population)
 #> • Observations: 8
 #> ! Input contains negatives; shares may fall outside [0, 1].
 ```

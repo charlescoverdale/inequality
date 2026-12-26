@@ -15,7 +15,7 @@ factor leaves them unchanged."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">inequality</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,7 +83,9 @@ factor leaves them unchanged.</p>
 
 
 <dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
-<dd><p>Logical. Compute bootstrap confidence intervals? Default <code>FALSE</code>.</p></dd>
+<dd><p>Logical. Compute bootstrap confidence intervals? Default <code>FALSE</code>. People are
+resampled with equal probability and keep their weight, so <code>weights</code> are
+treated as sampling weights. Strata and clusters are not accounted for.</p></dd>
 
 
 <dt id="arg-r">R<a class="anchor" aria-label="anchor" href="#arg-r"></a></dt>

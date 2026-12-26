@@ -35,7 +35,10 @@ iq_gini(
 
 - ci:
 
-  Logical. Compute confidence intervals? Default `FALSE`.
+  Logical. Compute confidence intervals? Default `FALSE`. The bootstrap
+  resamples people with equal probability and keeps their weight, so
+  `weights` are treated as sampling weights. Strata and clusters are not
+  accounted for by either method.
 
 - method:
 

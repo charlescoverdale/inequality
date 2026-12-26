@@ -9,7 +9,7 @@ summary table for easy comparison."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">inequality</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,7 +72,9 @@ summary table for easy comparison.</p>
 
 <dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
 <dd><p>Logical. Compute bootstrap CIs for every measure in the
-table? Default <code>FALSE</code>.</p></dd>
+table? Default <code>FALSE</code>. People are
+resampled with equal probability and keep their weight, so <code>weights</code> are
+treated as sampling weights. Strata and clusters are not accounted for.</p></dd>
 
 
 <dt id="arg-r">R<a class="anchor" aria-label="anchor" href="#arg-r"></a></dt>
@@ -114,7 +116,12 @@ Theil and Atkinson rows are mathematically undefined at zero or below.
 Pass <code>negatives = "keep"</code> to permit zero or negative values: the
 Theil and Atkinson rows are returned as <code>NA</code> in that case, while the
 Gini, S-Gini, Kolm, Wolfson, Palma, Hoover and percentile-ratio rows
-are computed using the formulas appropriate for that input.</p>
+are computed using the formulas appropriate for that input. Rows that need
+a positive mean are <code>NA</code> when the mean is zero or below.</p>
+<p>The percentile ratios and the median in the Wolfson index use the inverse of
+the weighted distribution function. Where it is flat at the percentile, the
+two neighbouring values are averaged (type 2 in <code><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">stats::quantile()</a></code>). The
+Wolfson row is on the scale described in <code><a href="iq_polarisation.html">iq_polarisation()</a></code>.</p>
     </div>
 
     <div class="section level2">
@@ -130,11 +137,11 @@ are computed using the formulas appropriate for that input.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Atkinson (e=0.5) 0.1506</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Atkinson (e=1.0) 0.2768</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Kolm (a=1) 46736.2301</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Wolfson 0.1988</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Wolfson 0.1987</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Palma ratio 2.1528</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Hoover 0.3126</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> P90/P10 7.8282</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> P80/P20 3.9206</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> P90/P10 7.8254</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> P80/P20 3.9181</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># CIs for every measure in the table (one bootstrap loop, all rows)</span></span></span>
 <span class="r-in"><span><span class="fu">iq_compare</span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">income</span>, ci <span class="op">=</span> <span class="cn">TRUE</span>, R <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span></span>
@@ -147,11 +154,11 @@ are computed using the formulas appropriate for that input.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Atkinson (e=0.5) 0.1506 [0.1355, 0.1684]</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Atkinson (e=1.0) 0.2768 [0.2561, 0.3014]</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Kolm (a=1) 46736.2301 [43715.0118, 49397.753]</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Wolfson 0.1988 [0.1839, 0.2166]</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Wolfson 0.1987 [0.1832, 0.2164]</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Palma ratio 2.1528 [1.9224, 2.461]</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Hoover 0.3126 [0.2962, 0.331]</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> P90/P10 7.8282 [7.0616, 8.5346]</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> P80/P20 3.9206 [3.5729, 4.3029]</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> P90/P10 7.8254 [7.0717, 8.5394]</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> P80/P20 3.9181 [3.572, 4.3127]</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Bootstrap 95% CIs in brackets.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Wealth distributions can include negatives</span></span></span>
@@ -160,17 +167,17 @@ are computed using the formulas appropriate for that input.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Inequality Comparison (n = 7)</span> <span style="color: #00BBBB;">───────────────────────────────────────────────</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Gini 0.7598</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> S-Gini (delta=3) 0.9344</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> S-Gini (delta=3) 0.9293</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Theil T (GE1) NA</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Theil L (GE0) NA</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Atkinson (e=0.5) NA</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Atkinson (e=1.0) NA</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Kolm (a=1) 197855.1969</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Wolfson 3.4776</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Wolfson 2.1735</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Palma ratio NA</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Hoover 0.6402</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> P90/P10 -95.0000</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> P80/P20 -60.6667</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> P90/P10 -200.0000</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> P80/P20 NA</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">!</span> Rows with <span style="color: #0000BB;">"NA"</span> are undefined for the input (e.g. Theil and Atkinson require</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span>   strictly positive values).</span>
 </code></pre></div>

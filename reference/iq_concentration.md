@@ -45,8 +45,8 @@ iq_concentration(
 - bounds:
 
   Numeric vector of length 2 giving the lower and upper bounds of `x`.
-  Required when `correction = "erreygers"`. Default `c(0, 1)` (suitable
-  for binary or proportion variables).
+  Used by both corrections, which stop if any `x` lies outside them.
+  Default `c(0, 1)` (suitable for binary or proportion variables).
 
 - na.rm:
 
@@ -55,6 +55,9 @@ iq_concentration(
 - ci:
 
   Logical. Compute bootstrap confidence intervals? Default `FALSE`.
+  People are resampled with equal probability and keep their weight, so
+  `weights` are treated as sampling weights. Strata and clusters are not
+  accounted for.
 
 - R:
 
@@ -88,7 +91,9 @@ An S3 object of class `"iq_concentration"` with elements:
 
 A positive value indicates the outcome is concentrated among the
 better-off; a negative value indicates concentration among the
-worse-off.
+worse-off. Units with the same `rank` share their weighted average rank,
+so the order of the rows does not matter. The standard index is
+undefined, and `NA`, when `x` has a mean of zero.
 
 For bounded variables (e.g. binary health indicators), the standard
 concentration index has bounds that depend on the mean. Two corrections
@@ -98,8 +103,12 @@ are available:
   `E = 4 * mu / (b - a) * C`, which has fixed bounds of -1 to 1.
 
 - `correction = "wagstaff"`: the Wagstaff (2005) normalised index,
-  `W = C / (1 - mu / b)` for variables bounded above at `b`, which is
-  the standard normalisation in much of the health-economics literature.
+  `W = C * mu * (b - a) / ((b - mu) * (mu - a))`, which is the standard
+  normalisation in much of the health-economics literature. With a lower
+  bound of zero it reduces to `C / (1 - mu / b)`.
+
+Here `mu` is the mean of `x`, and `a` and `b` are its lower and upper
+`bounds`.
 
 ## References
 

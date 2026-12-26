@@ -42,6 +42,9 @@ iq_sgini(
 - ci:
 
   Logical. Compute bootstrap confidence intervals? Default `FALSE`.
+  People are resampled with equal probability and keep their weight, so
+  `weights` are treated as sampling weights. Strata and clusters are not
+  accounted for.
 
 - R:
 

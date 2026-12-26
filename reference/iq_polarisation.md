@@ -35,6 +35,9 @@ iq_polarisation(
 - ci:
 
   Logical. Compute bootstrap confidence intervals? Default `FALSE`.
+  People are resampled with equal probability and keep their weight, so
+  `weights` are treated as sampling weights. Strata and clusters are not
+  accounted for.
 
 - R:
 
@@ -77,6 +80,19 @@ An S3 object of class `"iq_polarisation"` with elements:
 
   Bootstrap CI fields, `NULL` unless `ci = TRUE`.
 
+## Details
+
+The index is `(mean / median) * (1 - 2 * L - Gini)`, where `L` is the
+income share of the poorer half. This is half the scale of Wolfson
+(1994), which some other software uses: multiply by 2 to compare.
+
+The median is the inverse of the weighted distribution function at 0.5.
+Where that function is flat at 0.5, the two middle values are averaged
+(type 2 in
+[`stats::quantile()`](https://rdrr.io/r/stats/quantile.html)). Whole
+number weights give the same answer as repeated rows. The index is
+undefined, and `NA`, when the mean or median is zero or below.
+
 ## References
 
 Wolfson, M. C. (1994). "When Inequalities Diverge." *American Economic
@@ -93,9 +109,9 @@ d <- iq_sample_data("income")
 iq_polarisation(d$income)
 #> 
 #> ── Polarisation ────────────────────────────────────────────────────────────────
-#> • Wolfson index: 0.1988
+#> • Wolfson index: 0.1987
 #> • Gini: 0.43
-#> • Median income: 35934.96
+#> • Median income: 35935.92
 #> • Mean income: 49190.12
 #> • Observations: 1000
 
@@ -103,10 +119,10 @@ iq_polarisation(d$income)
 iq_polarisation(d$income, ci = TRUE, R = 200)
 #> 
 #> ── Polarisation ────────────────────────────────────────────────────────────────
-#> • Wolfson index: 0.1988
+#> • Wolfson index: 0.1987
 #> • Gini: 0.43
-#> • Median income: 35934.96
+#> • Median income: 35935.92
 #> • Mean income: 49190.12
 #> • Observations: 1000
-#> • Bootstrap 95% CI: [0.1851, 0.2169]
+#> • Bootstrap 95% CI: [0.185, 0.2168]
 ```

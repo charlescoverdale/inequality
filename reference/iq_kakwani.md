@@ -43,7 +43,9 @@ iq_kakwani(
 
   Logical. Compute bootstrap confidence intervals on the Kakwani index,
   the Reynolds-Smolensky index and the redistributive effect? Default
-  `FALSE`.
+  `FALSE`. People are resampled with equal probability and keep their
+  weight, so `weights` are treated as sampling weights. Strata and
+  clusters are not accounted for.
 
 - R:
 
@@ -123,6 +125,9 @@ post-tax income ranked by itself. The two differ by the
 Atkinson-Plotnick reranking term, G_post - C_post, which is zero when
 the tax leaves the income ranking unchanged and positive otherwise:
 redistributive effect = RS - reranking.
+
+Households with the same pre-tax income share their weighted average
+rank, so the order of the rows does not matter.
 
 The post-tax Gini is computed on `pre_tax - tax` directly. Households
 whose post-tax income is negative are kept as-is, so the post-tax Gini

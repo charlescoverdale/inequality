@@ -39,7 +39,9 @@ iq_poverty(
 - ci:
 
   Logical. Compute bootstrap confidence intervals on the headcount, gap,
-  severity, and Sen indices? Default `FALSE`.
+  severity, and Sen indices? Default `FALSE`. People are resampled with
+  equal probability and keep their weight, so `weights` are treated as
+  sampling weights. Strata and clusters are not accounted for.
 
 - R:
 
@@ -129,8 +131,8 @@ iq_poverty(d$income, line = p20, ci = TRUE, R = 200)
 #> • Watts index: 0.0891
 #> • Poor: 200 of 1000 observations
 #> • Bootstrap 95% CIs:
-#>   Headcount 95% CI: [0.1749, 0.2231]
-#>   Gap 95% CI: [0.0531, 0.0738]
-#>   Severity 95% CI: [0.0233, 0.0352]
-#>   Sen 95% CI: [0.0729, 0.1006]
+#>   Headcount: [0.1749, 0.2231]
+#>   Gap: [0.0531, 0.0738]
+#>   Severity: [0.0233, 0.0352]
+#>   Sen: [0.0729, 0.1006]
 ```

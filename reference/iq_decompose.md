@@ -19,7 +19,8 @@ iq_decompose(x, group, weights = NULL, index = "T", na.rm = FALSE)
 
 - group:
 
-  Factor or character vector identifying group membership.
+  Factor or character vector identifying group membership. Must not
+  contain `NA` unless `na.rm = TRUE`, which removes those rows.
 
 - weights:
 
