@@ -85,6 +85,12 @@ cases below.
   two were called “Top 1%” and “Top 0%”, and are now “P99-P99.9” and
   “Top 0.1%”.
 
+- `iq_gini(method = "asymptotic")` is as fast as the help says. It
+  recomputed the Gini once per person, so with 5,000 incomes it took
+  over twice as long as the default bootstrap. It now needs one sort:
+  100,000 incomes take a fraction of a second. The intervals are the
+  same.
+
 - Printed intervals show their own level.
   [`iq_poverty()`](https://charlescoverdale.github.io/inequality/reference/iq_poverty.md)
   always said 95%, and 97.5% was rounded to 98% everywhere.
