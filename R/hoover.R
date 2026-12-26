@@ -3,12 +3,16 @@
 #' Computes the Hoover index, also known as the Robin Hood index or the
 #' Schutz coefficient. It equals the maximum proportion of total income
 #' that would need to be redistributed to achieve perfect equality, or
-#' equivalently, half the mean absolute deviation divided by the mean.
+#' equivalently, half the mean absolute deviation divided by the mean. It is
+#' undefined when the mean is zero or below, and the function then returns `NA`
+#' with a warning.
 #'
 #' @param x Numeric vector of incomes.
 #' @param weights Optional numeric vector of survey weights.
 #' @param na.rm Logical. Remove `NA` values? Default `FALSE`.
-#' @param ci Logical. Compute bootstrap confidence intervals? Default `FALSE`.
+#' @param ci Logical. Compute bootstrap confidence intervals? Default `FALSE`. People are
+#'   resampled with equal probability and keep their weight, so `weights` are
+#'   treated as sampling weights. Strata and clusters are not accounted for.
 #' @param R Integer. Number of bootstrap replicates. Default `1000`.
 #' @param level Numeric. Confidence level. Default `0.95`.
 #' @param negatives Character. `"error"` (default) aborts on negatives;
@@ -42,6 +46,9 @@ iq_hoover <- function(x, weights = NULL, na.rm = FALSE,
   w <- v$weights
 
   value <- .hoover_weighted(x, w)
+  if (is.na(value)) {
+    cli::cli_warn("The mean is zero or below; the Hoover index is undefined. Returning {.val NA}.")
+  }
   ci_block <- if (ci) .bootstrap_ci(.hoover_weighted, x, w, R = R, level = level)
               else list(se = NULL, ci_lower = NULL, ci_upper = NULL, level = NULL)
 
@@ -57,8 +64,8 @@ iq_hoover <- function(x, weights = NULL, na.rm = FALSE,
 
 #' @noRd
 .hoover_weighted <- function(x, w) {
+  if (!.mean_positive(x, w)) return(NA_real_)
   mu <- sum(w * x)
-  if (mu == 0) return(0)
   0.5 * sum(w * abs(x / mu - 1))
 }
 
@@ -71,7 +78,7 @@ print.iq_hoover <- function(x, ...) {
   ))
   if (!is.null(x$ci_lower)) {
     cli_bullets(c(
-      "*" = "Bootstrap {round(x$level * 100)}% CI: [{.val {round(x$ci_lower, 4)}}, {.val {round(x$ci_upper, 4)}}]"
+      "*" = "Bootstrap {round(x$level * 100, 2)}% CI: [{.val {round(x$ci_lower, 4)}}, {.val {round(x$ci_upper, 4)}}]"
     ))
   }
   invisible(x)

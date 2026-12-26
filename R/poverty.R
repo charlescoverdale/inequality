@@ -9,7 +9,9 @@
 #' @param weights Optional numeric vector of survey weights.
 #' @param na.rm Logical. Remove `NA` values? Default `FALSE`.
 #' @param ci Logical. Compute bootstrap confidence intervals on the
-#'   headcount, gap, severity, and Sen indices? Default `FALSE`.
+#'   headcount, gap, severity, and Sen indices? Default `FALSE`. People are
+#'   resampled with equal probability and keep their weight, so `weights` are
+#'   treated as sampling weights. Strata and clusters are not accounted for.
 #' @param R Integer. Number of bootstrap replicates. Default `1000`.
 #' @param level Numeric. Confidence level. Default `0.95`.
 #'
@@ -50,7 +52,8 @@ iq_poverty <- function(x, line, weights = NULL, na.rm = FALSE,
     cli_abort("{.arg line} must be a single positive number.")
   }
 
-  v <- validate_inputs(x, weights, na.rm, require_positive = TRUE)
+  v <- validate_inputs(x, weights, na.rm, require_positive = TRUE,
+                       can_keep = FALSE)
   x <- v$x
   w <- v$weights
 
@@ -64,11 +67,10 @@ iq_poverty <- function(x, line, weights = NULL, na.rm = FALSE,
 
   ci_block <- NULL
   if (ci) {
-    n <- length(x)
     alpha_lvl <- (1 - level) / 2
     boot <- replicate(R, {
-      idx <- sample.int(n, size = n, replace = TRUE, prob = w)
-      r <- .poverty_components(x[idx], rep(1 / n, n), line)
+      b <- .resample(w)
+      r <- .poverty_components(x[b$idx], b$w, line)
       c(r$headcount, r$gap, r$severity, r$sen)
     })
     pick <- function(row) {
@@ -97,9 +99,10 @@ iq_poverty <- function(x, line, weights = NULL, na.rm = FALSE,
   poor <- x < line
   n_poor <- sum(poor)
 
-  if (n_poor == 0L) {
+  # Nobody is poor, or only rows with zero weight are
+  if (!any(w[poor] > 0)) {
     return(list(headcount = 0, gap = 0, severity = 0, sen = 0, watts = 0,
-                n_poor = 0L, watts_dropped = 0L))
+                n_poor = n_poor, watts_dropped = 0L))
   }
 
   gaps <- pmax((line - x) / line, 0)
@@ -142,18 +145,15 @@ print.iq_poverty <- function(x, ...) {
     "*" = "Poor: {.val {x$n_poor}} of {.val {x$n}} observations"
   ))
   if (!is.null(x$ci)) {
-    fmt <- function(name, ci) {
-      paste0(name, " 95% CI: [",
-             round(ci$lower, 4), ", ",
-             round(ci$upper, 4), "]")
+    cli_bullets(c("*" = "Bootstrap {round(x$level * 100, 2)}% CIs:"))
+    labels <- c(headcount = "Headcount", gap = "Gap", severity = "Severity",
+                sen = "Sen")
+    for (m in names(labels)) {
+      ci <- x$ci[[m]]
+      cli_bullets(c(
+        " " = "{labels[[m]]}: [{round(ci$lower, 4)}, {round(ci$upper, 4)}]"
+      ))
     }
-    cli_bullets(c(
-      "*" = paste0("Bootstrap ", round(x$level * 100), "% CIs:"),
-      " " = fmt("Headcount", x$ci$headcount),
-      " " = fmt("Gap", x$ci$gap),
-      " " = fmt("Severity", x$ci$severity),
-      " " = fmt("Sen", x$ci$sen)
-    ))
   }
   invisible(x)
 }

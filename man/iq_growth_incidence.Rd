@@ -31,19 +31,28 @@ length as \code{x_t0}.}
 \value{
 An S3 object of class \code{"iq_growth_incidence"} with elements:
 \describe{
-\item{gic}{data.frame with columns \code{quantile} (midpoint), \code{growth}
-(proportional growth rate at that quantile).}
-\item{mean_growth}{Numeric. Mean growth across all quantiles.}
+\item{gic}{data.frame with columns \code{quantile} (midpoint of the bin),
+\code{growth} (proportional growth rate at that quantile).}
+\item{mean_growth}{Numeric. Mean of the growth rates in \code{gic}.}
 \item{median_growth}{Numeric. Median growth rate.}
 \item{n_quantiles}{Integer.}
 }
 }
 \description{
-Computes the growth incidence curve (GIC), showing the annualised or
-total growth rate at each quantile of the distribution between two
-time periods.
+Computes the growth incidence curve (GIC), showing the total growth rate
+at each quantile of the distribution between two time periods. Growth is not
+annualised.
 }
 \details{
+The population is split into \code{n_quantiles} equal bins and growth is measured
+at the midpoint of each: with 20 bins, at percentiles 2.5, 7.5 and so on up
+to 97.5.
+
+Percentiles are the inverse of the weighted distribution function. Where it
+is flat at the percentile, the two neighbouring values are averaged (type 2
+in \code{\link[stats:quantile]{stats::quantile()}}). Whole number weights give the same answer as
+repeated rows.
+
 If the GIC is upward-sloping, the rich grew faster and inequality
 increased. If downward-sloping, growth was pro-poor.
 }

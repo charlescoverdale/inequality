@@ -23,7 +23,10 @@ iq_gini(
 
 \item{na.rm}{Logical. Remove \code{NA} values? Default \code{FALSE}.}
 
-\item{ci}{Logical. Compute confidence intervals? Default \code{FALSE}.}
+\item{ci}{Logical. Compute confidence intervals? Default \code{FALSE}. The
+bootstrap resamples people with equal probability and keeps their weight,
+so \code{weights} are treated as sampling weights. Strata and clusters are not
+accounted for by either method.}
 
 \item{method}{Character. CI method: \code{"bootstrap"} (default) or
 \code{"asymptotic"} (jackknife-based, faster for large samples).}

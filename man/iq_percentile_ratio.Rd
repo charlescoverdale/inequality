@@ -26,7 +26,9 @@ iq_percentile_ratio(
 
 \item{na.rm}{Logical. Remove \code{NA} values? Default \code{FALSE}.}
 
-\item{ci}{Logical. Compute bootstrap confidence intervals? Default \code{FALSE}.}
+\item{ci}{Logical. Compute bootstrap confidence intervals? Default \code{FALSE}. People are
+resampled with equal probability and keep their weight, so \code{weights} are
+treated as sampling weights. Strata and clusters are not accounted for.}
 
 \item{R}{Integer. Number of bootstrap replicates. Default \code{1000}.}
 
@@ -48,6 +50,12 @@ An S3 object of class \code{"iq_percentile_ratio"} with elements:
 \description{
 Computes the ratio of two percentiles of the distribution. Common
 choices include P90/P10 (interdecile ratio), P80/P20, and P50/P10.
+}
+\details{
+Percentiles are the inverse of the weighted distribution function. Where it
+is flat at the percentile, the two neighbouring values are averaged (type 2
+in \code{\link[stats:quantile]{stats::quantile()}}). Whole number weights give the same answer as
+repeated rows.
 }
 \examples{
 d <- iq_sample_data("income")

@@ -26,7 +26,9 @@
 #'   mean log deviation (GE(0)), or a numeric value for GE(alpha). Default
 #'   `"T"`.
 #' @param na.rm Logical. Remove `NA` values? Default `FALSE`.
-#' @param ci Logical. Compute bootstrap confidence intervals? Default `FALSE`.
+#' @param ci Logical. Compute bootstrap confidence intervals? Default `FALSE`. People are
+#'   resampled with equal probability and keep their weight, so `weights` are
+#'   treated as sampling weights. Strata and clusters are not accounted for.
 #' @param R Integer. Number of bootstrap replicates. Default `1000`.
 #' @param level Numeric. Confidence level. Default `0.95`.
 #'
@@ -121,14 +123,14 @@ iq_theil <- function(x, weights = NULL, index = "T", na.rm = FALSE,
 
 #' @export
 print.iq_theil <- function(x, ...) {
-  cli_h1(x$index_name)
+  cli_h1("{x$index_name}")
   cli_bullets(c(
     "*" = "Value: {.val {round(x$value, 4)}}",
     "*" = "Observations: {.val {x$n}}"
   ))
   if (!is.null(x$ci_lower)) {
     cli_bullets(c(
-      "*" = "Bootstrap {round(x$level * 100)}% CI: [{.val {round(x$ci_lower, 4)}}, {.val {round(x$ci_upper, 4)}}]"
+      "*" = "Bootstrap {round(x$level * 100, 2)}% CI: [{.val {round(x$ci_lower, 4)}}, {.val {round(x$ci_upper, 4)}}]"
     ))
   }
   invisible(x)

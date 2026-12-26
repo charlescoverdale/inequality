@@ -23,7 +23,9 @@ iq_compare(
 \item{na.rm}{Logical. Remove \code{NA} values? Default \code{FALSE}.}
 
 \item{ci}{Logical. Compute bootstrap CIs for every measure in the
-table? Default \code{FALSE}.}
+table? Default \code{FALSE}. People are
+resampled with equal probability and keep their weight, so \code{weights} are
+treated as sampling weights. Strata and clusters are not accounted for.}
 
 \item{R}{Integer. Number of bootstrap replicates. Default \code{1000}.}
 
@@ -57,7 +59,13 @@ Theil and Atkinson rows are mathematically undefined at zero or below.
 Pass \code{negatives = "keep"} to permit zero or negative values: the
 Theil and Atkinson rows are returned as \code{NA} in that case, while the
 Gini, S-Gini, Kolm, Wolfson, Palma, Hoover and percentile-ratio rows
-are computed using the formulas appropriate for that input.
+are computed using the formulas appropriate for that input. Rows that need
+a positive mean are \code{NA} when the mean is zero or below.
+
+The percentile ratios and the median in the Wolfson index use the inverse of
+the weighted distribution function. Where it is flat at the percentile, the
+two neighbouring values are averaged (type 2 in \code{\link[stats:quantile]{stats::quantile()}}). The
+Wolfson row is on the scale described in \code{\link[=iq_polarisation]{iq_polarisation()}}.
 }
 \examples{
 d <- iq_sample_data("income")

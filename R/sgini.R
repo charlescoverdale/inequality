@@ -19,7 +19,9 @@
 #' @param delta Numeric. Inequality aversion parameter (> 1). Default `2`
 #'   (standard Gini).
 #' @param na.rm Logical. Remove `NA` values? Default `FALSE`.
-#' @param ci Logical. Compute bootstrap confidence intervals? Default `FALSE`.
+#' @param ci Logical. Compute bootstrap confidence intervals? Default `FALSE`. People are
+#'   resampled with equal probability and keep their weight, so `weights` are
+#'   treated as sampling weights. Strata and clusters are not accounted for.
 #' @param R Integer. Number of bootstrap replicates. Default `1000`.
 #' @param level Numeric. Confidence level. Default `0.95`.
 #' @param negatives Character. `"error"` (default) aborts on negatives;
@@ -71,6 +73,9 @@ iq_sgini <- function(x, weights = NULL, delta = 2, na.rm = FALSE,
   has_neg <- any(x < 0)
   stat_fn <- function(x, w) .sgini_weighted(x, w, delta)
   value <- stat_fn(x, w)
+  if (is.na(value)) {
+    cli::cli_warn("The mean is zero or below; the S-Gini is undefined. Returning {.val NA}.")
+  }
 
   ci_block <- if (ci) .bootstrap_ci(stat_fn, x, w, R = R, level = level)
               else list(se = NULL, ci_lower = NULL, ci_upper = NULL, level = NULL)
@@ -88,28 +93,28 @@ iq_sgini <- function(x, weights = NULL, delta = 2, na.rm = FALSE,
 
 #' @noRd
 .sgini_weighted <- function(x, w, delta) {
+  if (!.mean_positive(x, w)) return(NA_real_)
   mu <- sum(w * x)
-  if (mu <= 0) return(NA_real_)
   ord <- order(x)
   x <- x[ord]
   w <- w[ord]
-  cum_w <- cumsum(w)
-  frac_rank <- cum_w - w / 2
-  survival <- 1 - frac_rank
-  1 - (delta / mu) * sum(w * x * survival^(delta - 1))
+  # Share of people above each step of the distribution, exactly 0 at the top
+  above <- pmax(1 - cumsum(w), 0)
+  above[length(above)] <- 0
+  1 - sum((c(1, above[-length(above)])^delta - above^delta) * x) / mu
 }
 
 #' @export
 print.iq_sgini <- function(x, ...) {
   label <- if (x$delta == 2) "S-Gini (standard Gini, delta = 2)" else paste0("S-Gini (delta = ", x$delta, ")")
-  cli_h1(label)
+  cli_h1("{label}")
   cli_bullets(c(
     "*" = "Value: {.val {round(x$value, 4)}}",
     "*" = "Observations: {.val {x$n}}"
   ))
   if (!is.null(x$ci_lower)) {
     cli_bullets(c(
-      "*" = "Bootstrap {round(x$level * 100)}% CI: [{.val {round(x$ci_lower, 4)}}, {.val {round(x$ci_upper, 4)}}]"
+      "*" = "Bootstrap {round(x$level * 100, 2)}% CI: [{.val {round(x$ci_lower, 4)}}, {.val {round(x$ci_upper, 4)}}]"
     ))
   }
   if (isTRUE(x$has_negatives)) {

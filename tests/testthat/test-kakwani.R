@@ -108,7 +108,7 @@ test_that("reranking separates RS from the redistributive effect", {
 test_that("taxes and transfers netting to zero leave RS defined", {
   pre <- c(100, 200, 300, 400, 500)
   tax <- c(-50, -25, 0, 25, 50)
-  k <- iq_kakwani(pre, tax)
+  expect_warning(k <- iq_kakwani(pre, tax), "undefined")
   expect_true(is.na(k$kakwani))
   expect_gt(k$reynolds_smolensky, 0)
   expect_equal(k$reynolds_smolensky, k$redistributive_effect, tolerance = 1e-12)

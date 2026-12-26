@@ -15,7 +15,9 @@
 #' @param weights Optional numeric vector of survey weights.
 #' @param alpha Numeric. Inequality aversion parameter (> 0). Default `1`.
 #' @param na.rm Logical. Remove `NA` values? Default `FALSE`.
-#' @param ci Logical. Compute bootstrap confidence intervals? Default `FALSE`.
+#' @param ci Logical. Compute bootstrap confidence intervals? Default `FALSE`. People are
+#'   resampled with equal probability and keep their weight, so `weights` are
+#'   treated as sampling weights. Strata and clusters are not accounted for.
 #' @param R Integer. Number of bootstrap replicates. Default `1000`.
 #' @param level Numeric. Confidence level. Default `0.95`.
 #'
@@ -86,7 +88,7 @@ print.iq_kolm <- function(x, ...) {
   ))
   if (!is.null(x$ci_lower)) {
     cli_bullets(c(
-      "*" = "Bootstrap {round(x$level * 100)}% CI: [{.val {round(x$ci_lower, 4)}}, {.val {round(x$ci_upper, 4)}}]"
+      "*" = "Bootstrap {round(x$level * 100, 2)}% CI: [{.val {round(x$ci_lower, 4)}}, {.val {round(x$ci_upper, 4)}}]"
     ))
   }
   invisible(x)

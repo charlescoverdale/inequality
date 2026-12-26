@@ -6,7 +6,8 @@
 #' between + within = total.
 #'
 #' @param x Numeric vector of incomes (strictly positive).
-#' @param group Factor or character vector identifying group membership.
+#' @param group Factor or character vector identifying group membership. Must
+#'   not contain `NA` unless `na.rm = TRUE`, which removes those rows.
 #' @param weights Optional numeric vector of survey weights.
 #' @param index Character or numeric. `"T"` for Theil T (GE(1)), `"L"` for
 #'   mean log deviation (GE(0)), or a numeric alpha. Default `"T"`.
@@ -34,8 +35,22 @@ iq_decompose <- function(x, group, weights = NULL, index = "T", na.rm = FALSE) {
   if (length(group) != length(x)) {
     cli_abort("{.arg group} must have the same length as {.arg x}.")
   }
+  group <- as.character(group)
+
+  if (na.rm) {
+    # A row with no group is removed with the other missing rows
+    x[is.na(group)] <- NA
+  } else if (anyNA(group)) {
+    cli_abort("{.arg group} contains {.val NA} values. Set {.code na.rm = TRUE} to remove them.")
+  }
 
   v <- validate_inputs(x, weights, na.rm, require_strictly_positive = TRUE)
+  if (na.rm) {
+    # The rows validate_inputs() removed, so that labels stay with their incomes
+    keep <- !is.na(x)
+    if (!is.null(weights)) keep <- keep & !is.na(weights)
+    group <- group[keep]
+  }
   x <- v$x
   w <- v$weights
 
@@ -51,7 +66,8 @@ iq_decompose <- function(x, group, weights = NULL, index = "T", na.rm = FALSE) {
   total <- .ge_weighted(x, w, alpha)
   mu <- sum(w * x)
 
-  groups <- unique(group)
+  # A group whose rows all have zero weight has no mean or index
+  groups <- unique(group[w > 0])
   group_stats <- lapply(groups, function(g) {
     idx <- group == g
     xg <- x[idx]
@@ -107,12 +123,13 @@ print.iq_decomposition <- function(x, ...) {
   cli_h2("Group Detail")
   for (i in seq_len(nrow(x$groups))) {
     g <- x$groups[i, ]
-    cli_bullets(c("*" = paste0(
+    line <- paste0(
       g$group, ": n=", g$n,
       ", mean=", round(g$mean_income, 0),
       ", pop=", round(g$pop_share * 100, 1), "%",
       ", income=", round(g$income_share * 100, 1), "%"
-    )))
+    )
+    cli_bullets(c("*" = "{line}"))
   }
   invisible(x)
 }

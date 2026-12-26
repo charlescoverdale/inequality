@@ -4,10 +4,22 @@
 #' to which a distribution is bimodal (clustering at the tails) rather
 #' than unimodal. Higher values indicate more polarisation.
 #'
+#' The index is `(mean / median) * (1 - 2 * L - Gini)`, where `L` is the income
+#' share of the poorer half. This is half the scale of Wolfson (1994), which
+#' some other software uses: multiply by 2 to compare.
+#'
+#' The median is the inverse of the weighted distribution function at 0.5. Where
+#' that function is flat at 0.5, the two middle values are averaged (type 2 in
+#' [stats::quantile()]). Whole number weights give the same answer as repeated
+#' rows. The index is undefined, and `NA`, when the mean or median is zero or
+#' below.
+#'
 #' @param x Numeric vector of incomes.
 #' @param weights Optional numeric vector of survey weights.
 #' @param na.rm Logical. Remove `NA` values? Default `FALSE`.
-#' @param ci Logical. Compute bootstrap confidence intervals? Default `FALSE`.
+#' @param ci Logical. Compute bootstrap confidence intervals? Default `FALSE`. People are
+#'   resampled with equal probability and keep their weight, so `weights` are
+#'   treated as sampling weights. Strata and clusters are not accounted for.
 #' @param R Integer. Number of bootstrap replicates. Default `1000`.
 #' @param level Numeric. Confidence level. Default `0.95`.
 #' @param negatives Character. `"error"` (default) aborts on negatives;
@@ -49,6 +61,9 @@ iq_polarisation <- function(x, weights = NULL, na.rm = FALSE,
   w <- v$weights
 
   res <- .wolfson_components(x, w)
+  if (is.na(res$wolfson)) {
+    cli::cli_warn("The mean or median is zero or below; the Wolfson index is undefined. Returning {.val NA}.")
+  }
 
   stat_fn <- function(x, w) .wolfson_components(x, w)$wolfson
   ci_block <- if (ci) .bootstrap_ci(stat_fn, x, w, R = R, level = level)
@@ -71,21 +86,11 @@ iq_polarisation <- function(x, weights = NULL, na.rm = FALSE,
   med <- weighted_quantile(x, w, 0.5)
   gini_val <- .gini_weighted(x, w)
 
-  if (!isTRUE(med > 0)) {
+  if (!isTRUE(med > 0) || !.mean_positive(x, w)) {
     return(list(wolfson = NA_real_, gini = gini_val, median = med, mean = mu))
   }
 
-  ord <- order(x)
-  xs <- x[ord]
-  ws <- w[ord]
-  cum_w <- cumsum(ws)
-  total <- sum(ws * xs)
-  if (!isTRUE(total > 0)) {
-    return(list(wolfson = NA_real_, gini = gini_val, median = med, mean = mu))
-  }
-  cum_income <- cumsum(ws * xs) / total
-  l50 <- approx(cum_w, cum_income, xout = 0.5, rule = 2)$y
-
+  l50 <- .lorenz_at(x, w, 0.5)
   wolfson <- (mu / med) * (2 * (0.5 - l50) - gini_val)
   wolfson <- max(wolfson, 0)
 
@@ -104,7 +109,7 @@ print.iq_polarisation <- function(x, ...) {
   ))
   if (!is.null(x$ci_lower)) {
     cli_bullets(c(
-      "*" = "Bootstrap {round(x$level * 100)}% CI: [{.val {round(x$ci_lower, 4)}}, {.val {round(x$ci_upper, 4)}}]"
+      "*" = "Bootstrap {round(x$level * 100, 2)}% CI: [{.val {round(x$ci_lower, 4)}}, {.val {round(x$ci_upper, 4)}}]"
     ))
   }
   invisible(x)

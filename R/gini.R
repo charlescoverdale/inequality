@@ -24,7 +24,10 @@
 #' @param x Numeric vector of incomes or values.
 #' @param weights Optional numeric vector of survey weights.
 #' @param na.rm Logical. Remove `NA` values? Default `FALSE`.
-#' @param ci Logical. Compute confidence intervals? Default `FALSE`.
+#' @param ci Logical. Compute confidence intervals? Default `FALSE`. The
+#'   bootstrap resamples people with equal probability and keeps their weight,
+#'   so `weights` are treated as sampling weights. Strata and clusters are not
+#'   accounted for by either method.
 #' @param method Character. CI method: `"bootstrap"` (default) or
 #'   `"asymptotic"` (jackknife-based, faster for large samples).
 #' @param R Integer. Number of bootstrap replicates (ignored for
@@ -101,7 +104,7 @@ iq_gini <- function(x, weights = NULL, na.rm = FALSE,
   stat_fn <- function(x, w) .gini_weighted(x, w, normalised = normalised)
   gini_val <- stat_fn(x, w)
 
-  if (has_neg && !normalised && is.na(gini_val)) {
+  if (!normalised && is.na(gini_val)) {
     cli::cli_warn("Population mean is non-positive; the standard Gini is undefined. Returning NA. Try {.code normalised = TRUE} for the Raffinetti et al. (2017) normalised Gini.")
   }
 
@@ -152,7 +155,7 @@ iq_gini <- function(x, weights = NULL, na.rm = FALSE,
   x <- x[ord]
   w <- w[ord]
   mu <- sum(w * x)
-  if (mu == 0 && !normalised) return(NA_real_)
+  if (!normalised && !.mean_positive(x, w)) return(NA_real_)
   cum_w <- cumsum(w)
   num <- sum(w * x * (cum_w - w / 2)) * 2 - mu
 
@@ -164,14 +167,13 @@ iq_gini <- function(x, weights = NULL, na.rm = FALSE,
     return(num / denom)
   }
 
-  if (mu < 0) return(NA_real_)
   num / mu
 }
 
 #' @export
 print.iq_gini <- function(x, ...) {
   label <- if (isTRUE(x$normalised)) "Gini Coefficient (Raffinetti et al. normalised)" else "Gini Coefficient"
-  cli_h1(label)
+  cli_h1("{label}")
   cli_bullets(c(
     "*" = "Gini: {.val {round(x$gini, 4)}}",
     "*" = "Observations: {.val {x$n}}"
@@ -179,7 +181,7 @@ print.iq_gini <- function(x, ...) {
   if (!is.null(x$ci_lower)) {
     ci_label <- if (x$method == "asymptotic") "Asymptotic" else "Bootstrap"
     cli_bullets(c(
-      "*" = "{ci_label} {round(x$level * 100)}% CI: [{.val {round(x$ci_lower, 4)}}, {.val {round(x$ci_upper, 4)}}]"
+      "*" = "{ci_label} {round(x$level * 100, 2)}% CI: [{.val {round(x$ci_lower, 4)}}, {.val {round(x$ci_upper, 4)}}]"
     ))
   }
   if (isTRUE(x$has_negatives) && !isTRUE(x$normalised)) {

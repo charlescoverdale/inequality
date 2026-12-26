@@ -5,7 +5,10 @@
 #' coefficient, the ranking variable and the outcome variable are different.
 #'
 #' A positive value indicates the outcome is concentrated among the better-off;
-#' a negative value indicates concentration among the worse-off.
+#' a negative value indicates concentration among the worse-off. Units with the
+#' same `rank` share their weighted average rank, so the order of the rows does
+#' not matter. The standard index is undefined, and `NA`, when `x` has a mean of
+#' zero.
 #'
 #' For bounded variables (e.g. binary health indicators), the standard
 #' concentration index has bounds that depend on the mean. Two corrections
@@ -13,9 +16,12 @@
 #' - `correction = "erreygers"`: the Erreygers (2009) corrected index,
 #'   `E = 4 * mu / (b - a) * C`, which has fixed bounds of -1 to 1.
 #' - `correction = "wagstaff"`: the Wagstaff (2005) normalised index,
-#'   `W = C / (1 - mu / b)` for variables bounded above at `b`, which is
-#'   the standard normalisation in much of the health-economics
-#'   literature.
+#'   `W = C * mu * (b - a) / ((b - mu) * (mu - a))`, which is the standard
+#'   normalisation in much of the health-economics literature. With a lower
+#'   bound of zero it reduces to `C / (1 - mu / b)`.
+#'
+#' Here `mu` is the mean of `x`, and `a` and `b` are its lower and upper
+#' `bounds`.
 #'
 #' @param x Numeric vector of outcome values (e.g. health expenditure).
 #' @param rank Numeric vector of ranking values (e.g. income). Must be the
@@ -25,10 +31,12 @@
 #'   `"erreygers"` for the Erreygers (2009) bounded-variable correction;
 #'   `"wagstaff"` for the Wagstaff (2005) normalised index.
 #' @param bounds Numeric vector of length 2 giving the lower and upper bounds
-#'   of `x`. Required when `correction = "erreygers"`. Default `c(0, 1)`
-#'   (suitable for binary or proportion variables).
+#'   of `x`. Used by both corrections, which stop if any `x` lies outside them.
+#'   Default `c(0, 1)` (suitable for binary or proportion variables).
 #' @param na.rm Logical. Remove `NA` values? Default `FALSE`.
-#' @param ci Logical. Compute bootstrap confidence intervals? Default `FALSE`.
+#' @param ci Logical. Compute bootstrap confidence intervals? Default `FALSE`. People are
+#'   resampled with equal probability and keep their weight, so `weights` are
+#'   treated as sampling weights. Strata and clusters are not accounted for.
 #' @param R Integer. Number of bootstrap replicates. Default `1000`.
 #' @param level Numeric. Confidence level. Default `0.95`.
 #'
@@ -98,6 +106,16 @@ iq_concentration <- function(x, rank, weights = NULL,
     a <- bounds[1L]
     b <- bounds[2L]
     if (b <= a) cli_abort("{.arg bounds} must have bounds[2] > bounds[1].")
+    # Allow for rounding error in scores that were rescaled to the bounds
+    slack <- 1e-9 * (b - a)
+    n_out <- sum(x < a - slack | x > b + slack)
+    if (n_out > 0) {
+      cli_abort(c(
+        "{.arg x} must lie within {.arg bounds} for this correction.",
+        "x" = "{n_out} value{?s} outside {a} to {b}.",
+        "i" = "Set {.arg bounds} to the lowest and highest values {.arg x} can take."
+      ))
+    }
   }
 
   stat_fn <- function(x_b, w_b, rank_b) {
@@ -105,14 +123,18 @@ iq_concentration <- function(x, rank, weights = NULL,
   }
 
   ci_val <- stat_fn(x, w, rank)
+  if (is.na(ci_val)) {
+    why <- if (correction == "wagstaff") "The mean of {.arg x} equals one of the {.arg bounds}"
+           else "The mean of {.arg x} is zero"
+    cli::cli_warn(paste0(why, "; the concentration index is undefined. Returning {.val NA}."))
+  }
 
   ci_block <- list(se = NULL, ci_lower = NULL, ci_upper = NULL, level = NULL)
   if (ci) {
-    n <- length(x)
     alpha_lvl <- (1 - level) / 2
     vals <- replicate(R, {
-      idx <- sample.int(n, size = n, replace = TRUE, prob = w)
-      stat_fn(x[idx], rep(1 / n, n), rank[idx])
+      b <- .resample(w)
+      stat_fn(x[b$idx], b$w, rank[b$idx])
     })
     vals <- vals[is.finite(vals)]
     if (length(vals) >= 10L) {
@@ -136,29 +158,19 @@ iq_concentration <- function(x, rank, weights = NULL,
 
 #' @noRd
 .concentration_weighted <- function(x, w, rank, correction, bounds) {
-  ord <- order(rank)
-  x <- x[ord]
-  w <- w[ord]
   mu <- sum(w * x)
-  if (mu == 0) return(0)
-  cum_w <- cumsum(w)
-  frac_rank <- cum_w - w / 2
-  ci_val <- 2 / mu * sum(w * x * frac_rank) - 1
+  # The mean times the index. The corrections need only this, so they do not
+  # divide by the mean.
+  mu_c <- 2 * sum(w * x * .fractional_rank(rank, w)) - mu
+  a <- bounds[1L]
+  b <- bounds[2L]
   if (correction == "erreygers") {
-    a <- bounds[1L]
-    b <- bounds[2L]
-    ci_val <- 4 * mu / (b - a) * ci_val
-  } else if (correction == "wagstaff") {
-    a <- bounds[1L]
-    b <- bounds[2L]
-    # Wagstaff (2005): W = C / (1 - mu/b - (a/b - a/b))
-    # For variables on [a, b], the standardised form is C / (1 - (mu - a) / (b - a)).
-    # The most common case (a = 0) reduces to C / (1 - mu / b).
-    denom <- 1 - (mu - a) / (b - a)
-    if (denom == 0) return(NA_real_)
-    ci_val <- ci_val / denom
+    return(4 * mu_c / (b - a))
   }
-  ci_val
+  denom <- if (correction == "wagstaff") (b - mu) * (mu - a) / (b - a) else mu
+  # A zero denominator can come out as rounding error
+  if (abs(denom) <= 1e-12 * sum(w * abs(x))) return(NA_real_)
+  mu_c / denom
 }
 
 #' @export
@@ -168,14 +180,14 @@ print.iq_concentration <- function(x, ...) {
     wagstaff  = "Concentration Index (Wagstaff)",
     "Concentration Index"
   )
-  cli_h1(label)
+  cli_h1("{label}")
   cli_bullets(c(
     "*" = "Value: {.val {round(x$value, 4)}}",
     "*" = "Observations: {.val {x$n}}"
   ))
   if (!is.null(x$ci_lower)) {
     cli_bullets(c(
-      "*" = "Bootstrap {round(x$level * 100)}% CI: [{.val {round(x$ci_lower, 4)}}, {.val {round(x$ci_upper, 4)}}]"
+      "*" = "Bootstrap {round(x$level * 100, 2)}% CI: [{.val {round(x$ci_lower, 4)}}, {.val {round(x$ci_upper, 4)}}]"
     ))
   }
   invisible(x)

@@ -9,11 +9,13 @@
 # `require_positive` and `require_strictly_positive` are still respected when
 # negatives = "error". When negatives = "keep" they are bypassed; the caller is
 # responsible for producing sensible output (e.g. NA with a warning) where the
-# index is undefined for non-positive support.
+# index is undefined for non-positive support. `can_keep` says whether the
+# caller has a `negatives` argument to point the user to.
 validate_inputs <- function(x, weights = NULL, na.rm = FALSE,
                             require_positive = FALSE,
                             require_strictly_positive = FALSE,
-                            negatives = c("error", "keep")) {
+                            negatives = c("error", "keep"),
+                            can_keep = TRUE) {
   negatives <- match.arg(negatives)
 
   if (!is.numeric(x)) {
@@ -54,7 +56,8 @@ validate_inputs <- function(x, weights = NULL, na.rm = FALSE,
 
   if (negatives == "error") {
     if (require_positive && any(x < 0)) {
-      cli_abort("{.arg x} must be non-negative for this index. Set {.code negatives = \"keep\"} to permit negative values.")
+      hint <- if (can_keep) "Set {.code negatives = \"keep\"} to permit negative values."
+      cli_abort(c("{.arg x} must be non-negative for this index.", "i" = hint))
     }
     if (require_strictly_positive && any(x <= 0)) {
       # No negatives = "keep" suggestion here: GE(0), GE(1), and Atkinson with
@@ -72,51 +75,83 @@ validate_inputs <- function(x, weights = NULL, na.rm = FALSE,
   if (is.null(weights)) {
     weights <- rep(1 / length(x), length(x))
   } else {
+    if (!any(weights > 0)) {
+      cli_abort("At least one of {.arg weights} must be above zero.")
+    }
     weights <- weights / sum(weights)
   }
 
   list(x = x, weights = weights)
 }
 
-# Weighted quantile using linear interpolation on the weighted ECDF
+# Is the mean above zero? Values that cancel out can leave rounding error in
+# place of zero, and dividing by that gives a huge index.
+.mean_positive <- function(x, w) {
+  sum(w * x) > 1e-12 * sum(w * abs(x))
+}
+
+# Weighted quantile: the inverse of the weighted distribution function, with
+# averaging where it is flat at `probs` (type 2 in stats::quantile()). Whole
+# number weights then give the same answer as repeated rows.
 weighted_quantile <- function(x, weights, probs) {
+  keep <- weights > 0
+  x <- x[keep]
   ord <- order(x)
   x <- x[ord]
-  weights <- weights[ord]
-  cum_w <- cumsum(weights)
-  # Normalise to [0, 1]
+  cum_w <- cumsum(weights[keep][ord])
   cum_w <- cum_w / cum_w[length(cum_w)]
+  n <- length(x)
 
-  vapply(probs, function(p) {
-    if (p <= cum_w[1L]) return(x[1L])
-    if (p >= cum_w[length(cum_w)]) return(x[length(x)])
-    i <- which(cum_w >= p)[1L]
-    if (cum_w[i] == p || i == 1L) return(x[i])
-    # Linear interpolation
-    x_lo <- x[i - 1L]
-    x_hi <- x[i]
-    w_lo <- cum_w[i - 1L]
-    w_hi <- cum_w[i]
-    x_lo + (p - w_lo) / (w_hi - w_lo) * (x_hi - x_lo)
-  }, numeric(1))
+  # Cumulative weights carry rounding error, so allow for it in comparisons
+  tol <- 1e-9
+  i <- pmin(findInterval(probs - tol, cum_w) + 1L, n)
+  at_jump <- i < n & cum_w[i] <= probs + tol
+  ifelse(at_jump, (x[i] + x[pmin(i + 1L, n)]) / 2, x[i])
+}
+
+# Lorenz curve at population shares `p`, interpolated from the origin. A person
+# at a threshold is split between the two sides.
+.lorenz_at <- function(x, w, p) {
+  keep <- w > 0
+  x <- x[keep]
+  w <- w[keep]
+  ord <- order(x)
+  cum_w <- cumsum(w[ord])
+  cum_income <- cumsum(w[ord] * x[ord])
+  n <- length(x)
+  approx(c(0, cum_w / cum_w[n]), c(0, cum_income / cum_income[n]),
+         xout = p, rule = 2, ties = "ordered")$y
+}
+
+# Weighted fractional rank: the share of people ranked below, plus half of
+# those at the same rank. Tied people share their average rank.
+.fractional_rank <- function(rank, w) {
+  group <- match(rank, sort(unique(rank)))
+  group_w <- as.vector(rowsum(w, group))
+  (cumsum(group_w) - group_w / 2)[group]
+}
+
+# A bootstrap resample: positions drawn with equal probability, and the weights
+# of the people drawn. Drawing in proportion to the weights would leave out the
+# variation that the weights add. `prob` keeps unweighted draws the same as in
+# earlier versions for a given seed. Rows with zero weight stand for nobody.
+.resample <- function(w) {
+  pos <- which(w > 0)
+  n <- length(pos)
+  idx <- pos[sample.int(n, size = n, replace = TRUE, prob = rep(1 / n, n))]
+  list(idx = idx, w = w[idx] / sum(w[idx]))
 }
 
 # Bootstrap confidence interval for any inequality statistic.
 #
 # stat_fn(x, w) must return a single numeric value. x and w arrive normalised
-# (weights sum to 1). For survey-weighted data we use a probability-proportional
-# resample: sample.int with prob = w gives Rao-Wu-style behaviour where heavier
-# observations are drawn more often, which is the right thing for CIs that
-# reflect the design weighting in the point estimate.
+# (weights sum to 1).
 .bootstrap_ci <- function(stat_fn, x, w, R = 1000L, level = 0.95) {
-  n <- length(x)
   alpha <- (1 - level) / 2
 
   vals <- replicate(R, {
-    idx <- sample.int(n, size = n, replace = TRUE, prob = w)
-    xb <- x[idx]
-    wb <- rep(1 / n, n)
-    stat_fn(xb, wb)
+    b <- .resample(w)
+    stat_fn(x[b$idx], b$w)
   })
 
   vals <- vals[is.finite(vals)]

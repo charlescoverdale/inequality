@@ -16,6 +16,9 @@
 #' income ranking unchanged and positive otherwise:
 #' redistributive effect = RS - reranking.
 #'
+#' Households with the same pre-tax income share their weighted average rank, so
+#' the order of the rows does not matter.
+#'
 #' The post-tax Gini is computed on `pre_tax - tax` directly. Households
 #' whose post-tax income is negative are kept as-is, so the post-tax Gini
 #' may exceed 1 in distributions with extreme tax burdens. Pass
@@ -28,7 +31,9 @@
 #' @param na.rm Logical. Remove `NA` values? Default `FALSE`.
 #' @param ci Logical. Compute bootstrap confidence intervals on the
 #'   Kakwani index, the Reynolds-Smolensky index and the redistributive
-#'   effect? Default `FALSE`.
+#'   effect? Default `FALSE`. People are
+#'   resampled with equal probability and keep their weight, so `weights` are
+#'   treated as sampling weights. Strata and clusters are not accounted for.
 #' @param R Integer. Number of bootstrap replicates. Default `1000`.
 #' @param level Numeric. Confidence level. Default `0.95`.
 #' @param negatives Character. `"error"` (default) aborts on negative
@@ -109,14 +114,19 @@ iq_kakwani <- function(pre_tax, tax, weights = NULL, na.rm = FALSE,
   # filtering happens here.
 
   res <- .kakwani_components(pre, tax, w)
+  if (is.na(res$kakwani)) {
+    cli::cli_warn("Total tax or total pre-tax income is zero; the Kakwani index is undefined. Returning {.val NA}.")
+  }
+  if (is.na(res$reynolds_smolensky)) {
+    cli::cli_warn("Mean pre-tax or post-tax income is zero or below; the Reynolds-Smolensky index and reranking are undefined. Returning {.val NA}.")
+  }
 
   ci_block <- list(kakwani = NULL, rs = NULL, re = NULL)
   if (ci) {
-    n <- length(pre)
     alpha_lvl <- (1 - level) / 2
     boot <- replicate(R, {
-      idx <- sample.int(n, size = n, replace = TRUE, prob = w)
-      r <- .kakwani_components(pre[idx], tax[idx], rep(1 / n, n))
+      b <- .resample(w)
+      r <- .kakwani_components(pre[b$idx], tax[b$idx], b$w)
       c(r$kakwani, r$reynolds_smolensky, r$redistributive_effect)
     })
     pct_ci <- function(vals) {
@@ -159,21 +169,14 @@ iq_kakwani <- function(pre_tax, tax, weights = NULL, na.rm = FALSE,
   gini_post <- .gini_weighted(post, w)
 
   # Concentration coefficients of tax and of post-tax income, both ranked by
-  # pre-tax income. Ties in pre-tax income leave both unchanged because tied
-  # households share a pre-tax value.
-  ord <- order(pre)
-  w_sorted <- w[ord]
-  frac_rank <- cumsum(w_sorted) - w_sorted / 2
-  conc <- function(v) {
-    mu <- sum(w_sorted * v)
-    if (mu == 0) return(NA_real_)
-    2 / mu * sum(w_sorted * v * frac_rank) - 1
-  }
+  # pre-tax income. Households with the same pre-tax income can pay different
+  # tax, so they share one rank.
+  conc <- function(v) .concentration_weighted(v, w, pre, "none", c(0, 1))
   mu_tax <- sum(w * tax)
-  conc_tax <- conc(tax[ord])
+  conc_tax <- conc(tax)
   # Post-tax income with a non-positive mean has no meaningful concentration
   # coefficient, so the Reynolds-Smolensky index and reranking are undefined.
-  conc_post <- if (sum(w * post) > 0) conc(post[ord]) else NA_real_
+  conc_post <- if (.mean_positive(post, w)) conc(post) else NA_real_
 
   list(
     kakwani = conc_tax - gini_pre,
@@ -204,13 +207,14 @@ print.iq_kakwani <- function(x, ...) {
   ))
   ci_line <- function(label, b) {
     if (is.null(b)) return(NULL)
-    c(" " = paste0(label, ": [", round(b$lower, 4), ", ", round(b$upper, 4), "]"))
+    paste0(label, ": [", round(b$lower, 4), ", ", round(b$upper, 4), "]")
   }
   ci_lines <- c(ci_line("Kakwani", x$kakwani_ci),
                 ci_line("Reynolds-Smolensky", x$rs_ci),
                 ci_line("Redistributive effect", x$re_ci))
   if (length(ci_lines)) {
-    cli_bullets(c("*" = "Bootstrap {round(x$level * 100)}% CIs:", ci_lines))
+    cli_bullets(c("*" = "Bootstrap {round(x$level * 100, 2)}% CIs:"))
+    for (line in ci_lines) cli_bullets(c(" " = "{line}"))
   }
   invisible(x)
 }

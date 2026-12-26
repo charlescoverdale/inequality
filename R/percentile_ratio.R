@@ -3,12 +3,19 @@
 #' Computes the ratio of two percentiles of the distribution. Common
 #' choices include P90/P10 (interdecile ratio), P80/P20, and P50/P10.
 #'
+#' Percentiles are the inverse of the weighted distribution function. Where it
+#' is flat at the percentile, the two neighbouring values are averaged (type 2
+#' in [stats::quantile()]). Whole number weights give the same answer as
+#' repeated rows.
+#'
 #' @param x Numeric vector of incomes.
 #' @param weights Optional numeric vector of survey weights.
 #' @param upper Numeric. Upper percentile (0 to 100). Default `90`.
 #' @param lower Numeric. Lower percentile (0 to 100). Default `10`.
 #' @param na.rm Logical. Remove `NA` values? Default `FALSE`.
-#' @param ci Logical. Compute bootstrap confidence intervals? Default `FALSE`.
+#' @param ci Logical. Compute bootstrap confidence intervals? Default `FALSE`. People are
+#'   resampled with equal probability and keep their weight, so `weights` are
+#'   treated as sampling weights. Strata and clusters are not accounted for.
 #' @param R Integer. Number of bootstrap replicates. Default `1000`.
 #' @param level Numeric. Confidence level. Default `0.95`.
 #'
@@ -96,7 +103,7 @@ print.iq_percentile_ratio <- function(x, ...) {
   ))
   if (!is.null(x$ci_lower)) {
     cli_bullets(c(
-      "*" = "Bootstrap {round(x$level * 100)}% CI: [{.val {round(x$ci_lower, 2)}}, {.val {round(x$ci_upper, 2)}}]"
+      "*" = "Bootstrap {round(x$level * 100, 2)}% CI: [{.val {round(x$ci_lower, 2)}}, {.val {round(x$ci_upper, 2)}}]"
     ))
   }
   invisible(x)

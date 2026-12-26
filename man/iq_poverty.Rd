@@ -24,7 +24,9 @@ iq_poverty(
 \item{na.rm}{Logical. Remove \code{NA} values? Default \code{FALSE}.}
 
 \item{ci}{Logical. Compute bootstrap confidence intervals on the
-headcount, gap, severity, and Sen indices? Default \code{FALSE}.}
+headcount, gap, severity, and Sen indices? Default \code{FALSE}. People are
+resampled with equal probability and keep their weight, so \code{weights} are
+treated as sampling weights. Strata and clusters are not accounted for.}
 
 \item{R}{Integer. Number of bootstrap replicates. Default \code{1000}.}
 

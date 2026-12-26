@@ -21,7 +21,9 @@ iq_palma(
 
 \item{na.rm}{Logical. Remove \code{NA} values? Default \code{FALSE}.}
 
-\item{ci}{Logical. Compute bootstrap confidence intervals? Default \code{FALSE}.}
+\item{ci}{Logical. Compute bootstrap confidence intervals? Default \code{FALSE}. People are
+resampled with equal probability and keep their weight, so \code{weights} are
+treated as sampling weights. Strata and clusters are not accounted for.}
 
 \item{R}{Integer. Number of bootstrap replicates. Default \code{1000}.}
 
@@ -63,7 +65,7 @@ iq_palma(d$income)
 # With bootstrap CIs
 iq_palma(d$income, ci = TRUE, R = 200)
 
-# Equal distribution: Palma = 0.25/0.40 = 0.625
+# Equal distribution: Palma = 0.10/0.40 = 0.25
 iq_palma(rep(100, 100))
 }
 \references{

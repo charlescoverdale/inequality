@@ -1,3 +1,98 @@
+# inequality (development version)
+
+## Bug fixes
+
+These came from an audit of every exported function against independent
+calculations. The Gini, Theil, Atkinson, Kolm, Hoover, Palma and poverty point
+estimates were correct and have not changed, apart from the edge cases below.
+
+* `iq_shares()` takes shares from the interpolated Lorenz curve. **Results
+  change**: rounding error left out the richest person for about half of all
+  sample sizes, so shares did not add to 1. On the sample data the top 1% share
+  was 6.6% and is now 7.3%. A person at a threshold is now split between the
+  two segments, and the order of tied rows no longer matters.
+
+* Bootstrap intervals with `weights` draw people with equal probability and
+  keep their weights, in every function with a `ci` argument. **Results
+  change**: people were drawn in proportion to their weight, which left out the
+  variation that weights add, so intervals were too narrow. In a simulation
+  with 300 people and log-normal weights, 95% intervals for the Gini covered
+  the true value 72% of the time and now do so 89% of the time. With weights of
+  1 or 4 the figures are 88% and 93%. Intervals without weights are the same as
+  before. The help says that weights are treated as sampling weights and that
+  strata and clusters are not accounted for.
+
+* `iq_growth_incidence()` measures growth at the percentile it reports.
+  **Results change**: growth was taken at the top of each bin but labelled with
+  the midpoint, so the last point was the growth of the single highest income.
+  On the sample panel, growth at percentile 97.5 was 5.8% and is now 7.7%. The
+  print method names the percentile and the width of the bin, instead of
+  calling every end bin a decile.
+
+* `iq_concentration()` and `iq_kakwani()` give units with the same rank their
+  weighted average rank. **Results change** when the ranking variable has ties:
+  the concentration index, Kakwani index, Reynolds-Smolensky index and
+  reranking depended on the order of the rows.
+
+* `iq_decompose()` accepts a factor for `group`, as documented. With
+  `na.rm = TRUE` it removes the same rows from `group` as from `x`. **Results
+  change** in that case: group labels moved by a row for each missing income,
+  so group means were wrong and the components were `NA`. A missing group now
+  stops, or is removed with `na.rm = TRUE`.
+
+* `iq_concentration(correction = "wagstaff")` is right when the lower bound is
+  not zero. **Results change** in that case: a score on a scale of 20 to 80 gave
+  0.259 and now gives 0.431, the same as the score rescaled to 0 to 1.
+
+* `iq_concentration()` stops if `x` has values outside `bounds` when a
+  correction is used. Leaving `bounds` at 0 to 1 for a score of 20 to 80 used to
+  give an Erreygers index of 26.
+
+* `iq_sgini()` is exact for every `delta`. **Results change** in small samples
+  unless `delta` is 2: five equal incomes gave 0.033 with `delta = 5` and now
+  give 0. With 1000 observations the change is under 0.000001.
+
+* Percentiles are the inverse of the weighted distribution function, averaged
+  where it is flat (type 2 in `stats::quantile()`). **Results change** for
+  `iq_percentile_ratio()`, `iq_polarisation()`, `iq_growth_incidence()` and the
+  matching rows of `iq_compare()`: the median of 1, 2, 3 was 1.5 and is now 2.
+  Whole number weights now agree with repeated rows. The change is small in
+  large samples. On the sample data P90/P10 goes from 7.828 to 7.825 and P80/P20
+  from 3.921 to 3.918, and the Wolfson index changes by 0.000005.
+
+* `iq_shares()` names small segments correctly. With breaks at 0.99 and 0.999
+  the last two were called "Top 1%" and "Top 0%", and are now "P99-P99.9" and
+  "Top 0.1%".
+
+* Printed intervals show their own level. `iq_poverty()` always said 95%, and
+  97.5% was rounded to 98% everywhere.
+
+* `iq_hoover()` and `iq_concentration()` return `NA` with a warning where the
+  index is undefined. **Results change**: they returned 0 when the mean was
+  zero, and `iq_hoover()` returned a number when it was negative. `iq_gini()`,
+  `iq_sgini()`, `iq_polarisation()`, `iq_kakwani()` and `iq_lorenz()` now warn
+  as well when they return `NA`.
+
+* `print()` for `iq_decompose()` shows group names as typed. A name with braces
+  was run as R code or stopped the print.
+
+* Rows with zero weight no longer cause a warning in `iq_palma()` and
+  `iq_polarisation()`, an error in `iq_poverty()` or `NA` in `iq_decompose()`.
+  Weights that are all zero stop with a clear message.
+
+* `iq_palma()`, `iq_shares()` and `iq_polarisation()` interpolate the Lorenz
+  curve from the origin. **Results change** only if the poorest row stands for
+  more people than the threshold being measured.
+
+* `iq_poverty()` and `iq_lorenz()` no longer suggest a `negatives` argument,
+  which they do not have.
+
+* Help pages: `iq_polarisation()` says that its scale is half that of Wolfson
+  (1994), so multiply by 2 to compare with software that uses that scale.
+  `iq_growth_incidence()` no longer promises annualised growth. The Palma ratio
+  of an equal distribution is 0.25, not 0.625. `iq_sample_data()` says that its
+  values depend on R's default random number generator.
+
 # inequality 0.2.2
 
 ## `iq_kakwani()` now returns the Reynolds-Smolensky index it names

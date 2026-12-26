@@ -29,12 +29,14 @@ same length as \code{x}.}
 \code{"wagstaff"} for the Wagstaff (2005) normalised index.}
 
 \item{bounds}{Numeric vector of length 2 giving the lower and upper bounds
-of \code{x}. Required when \code{correction = "erreygers"}. Default \code{c(0, 1)}
-(suitable for binary or proportion variables).}
+of \code{x}. Used by both corrections, which stop if any \code{x} lies outside them.
+Default \code{c(0, 1)} (suitable for binary or proportion variables).}
 
 \item{na.rm}{Logical. Remove \code{NA} values? Default \code{FALSE}.}
 
-\item{ci}{Logical. Compute bootstrap confidence intervals? Default \code{FALSE}.}
+\item{ci}{Logical. Compute bootstrap confidence intervals? Default \code{FALSE}. People are
+resampled with equal probability and keep their weight, so \code{weights} are
+treated as sampling weights. Strata and clusters are not accounted for.}
 
 \item{R}{Integer. Number of bootstrap replicates. Default \code{1000}.}
 
@@ -57,7 +59,10 @@ coefficient, the ranking variable and the outcome variable are different.
 }
 \details{
 A positive value indicates the outcome is concentrated among the better-off;
-a negative value indicates concentration among the worse-off.
+a negative value indicates concentration among the worse-off. Units with the
+same \code{rank} share their weighted average rank, so the order of the rows does
+not matter. The standard index is undefined, and \code{NA}, when \code{x} has a mean of
+zero.
 
 For bounded variables (e.g. binary health indicators), the standard
 concentration index has bounds that depend on the mean. Two corrections
@@ -66,10 +71,13 @@ are available:
 \item \code{correction = "erreygers"}: the Erreygers (2009) corrected index,
 \code{E = 4 * mu / (b - a) * C}, which has fixed bounds of -1 to 1.
 \item \code{correction = "wagstaff"}: the Wagstaff (2005) normalised index,
-\code{W = C / (1 - mu / b)} for variables bounded above at \code{b}, which is
-the standard normalisation in much of the health-economics
-literature.
+\code{W = C * mu * (b - a) / ((b - mu) * (mu - a))}, which is the standard
+normalisation in much of the health-economics literature. With a lower
+bound of zero it reduces to \code{C / (1 - mu / b)}.
 }
+
+Here \code{mu} is the mean of \code{x}, and \code{a} and \code{b} are its lower and upper
+\code{bounds}.
 }
 \examples{
 set.seed(1)

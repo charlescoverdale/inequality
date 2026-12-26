@@ -13,14 +13,22 @@
 #' Pass `negatives = "keep"` to permit zero or negative values: the
 #' Theil and Atkinson rows are returned as `NA` in that case, while the
 #' Gini, S-Gini, Kolm, Wolfson, Palma, Hoover and percentile-ratio rows
-#' are computed using the formulas appropriate for that input.
+#' are computed using the formulas appropriate for that input. Rows that need
+#' a positive mean are `NA` when the mean is zero or below.
+#'
+#' The percentile ratios and the median in the Wolfson index use the inverse of
+#' the weighted distribution function. Where it is flat at the percentile, the
+#' two neighbouring values are averaged (type 2 in [stats::quantile()]). The
+#' Wolfson row is on the scale described in [iq_polarisation()].
 #'
 #' @param x Numeric vector of incomes (strictly positive by default; see
 #'   `negatives`).
 #' @param weights Optional numeric vector of survey weights.
 #' @param na.rm Logical. Remove `NA` values? Default `FALSE`.
 #' @param ci Logical. Compute bootstrap CIs for every measure in the
-#'   table? Default `FALSE`.
+#'   table? Default `FALSE`. People are
+#'   resampled with equal probability and keep their weight, so `weights` are
+#'   treated as sampling weights. Strata and clusters are not accounted for.
 #' @param R Integer. Number of bootstrap replicates. Default `1000`.
 #' @param level Numeric. Confidence level. Default `0.95`.
 #' @param negatives Character. `"error"` (default) requires strictly
@@ -66,12 +74,11 @@ iq_compare <- function(x, weights = NULL, na.rm = FALSE,
   )
 
   if (ci) {
-    n <- length(xv)
     alpha_lvl <- (1 - level) / 2
     boot <- replicate(R, {
-      idx <- sample.int(n, size = n, replace = TRUE, prob = wv)
-      xb <- xv[idx]
-      .compare_point(xb, rep(1 / n, n), allow_log = all(xb > 0))
+      b <- .resample(wv)
+      xb <- xv[b$idx]
+      .compare_point(xb, b$w, allow_log = all(xb > 0))
     })
     tbl$ci_lower <- apply(boot, 1, function(z) {
       z <- z[is.finite(z)]
@@ -134,10 +141,10 @@ print.iq_comparison <- function(x, ...) {
       line <- paste0(line, "  [", round(tbl$ci_lower[i], 4),
                      ", ", round(tbl$ci_upper[i], 4), "]")
     }
-    cli_bullets(c("*" = line))
+    cli_bullets(c("*" = "{line}"))
   }
   if (has_ci) {
-    cli_bullets(c("i" = "Bootstrap {round(x$level * 100)}% CIs in brackets."))
+    cli_bullets(c("i" = "Bootstrap {round(x$level * 100, 2)}% CIs in brackets."))
   }
   if (any(is.na(tbl$value))) {
     cli_bullets(c("!" = "Rows with {.val NA} are undefined for the input (e.g. Theil and Atkinson require strictly positive values)."))

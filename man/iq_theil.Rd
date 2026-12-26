@@ -25,7 +25,9 @@ mean log deviation (GE(0)), or a numeric value for GE(alpha). Default
 
 \item{na.rm}{Logical. Remove \code{NA} values? Default \code{FALSE}.}
 
-\item{ci}{Logical. Compute bootstrap confidence intervals? Default \code{FALSE}.}
+\item{ci}{Logical. Compute bootstrap confidence intervals? Default \code{FALSE}. People are
+resampled with equal probability and keep their weight, so \code{weights} are
+treated as sampling weights. Strata and clusters are not accounted for.}
 
 \item{R}{Integer. Number of bootstrap replicates. Default \code{1000}.}
 

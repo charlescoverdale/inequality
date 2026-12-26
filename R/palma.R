@@ -16,7 +16,9 @@
 #' @param x Numeric vector of incomes.
 #' @param weights Optional numeric vector of survey weights.
 #' @param na.rm Logical. Remove `NA` values? Default `FALSE`.
-#' @param ci Logical. Compute bootstrap confidence intervals? Default `FALSE`.
+#' @param ci Logical. Compute bootstrap confidence intervals? Default `FALSE`. People are
+#'   resampled with equal probability and keep their weight, so `weights` are
+#'   treated as sampling weights. Strata and clusters are not accounted for.
 #' @param R Integer. Number of bootstrap replicates. Default `1000`.
 #' @param level Numeric. Confidence level. Default `0.95`.
 #' @param negatives Character. `"error"` (default) aborts on negatives;
@@ -45,7 +47,7 @@
 #' # With bootstrap CIs
 #' iq_palma(d$income, ci = TRUE, R = 200)
 #'
-#' # Equal distribution: Palma = 0.25/0.40 = 0.625
+#' # Equal distribution: Palma = 0.10/0.40 = 0.25
 #' iq_palma(rep(100, 100))
 iq_palma <- function(x, weights = NULL, na.rm = FALSE,
                      ci = FALSE, R = 1000L, level = 0.95,
@@ -80,25 +82,12 @@ iq_palma <- function(x, weights = NULL, na.rm = FALSE,
 
 #' @noRd
 .palma_components <- function(x, w) {
-  ord <- order(x)
-  x <- x[ord]
-  w <- w[ord]
-  cum_w <- cumsum(w)
-  cum_income <- cumsum(w * x)
-  total <- cum_income[length(cum_income)]
-
-  if (!isTRUE(total > 0)) {
+  if (!.mean_positive(x, w)) {
     return(list(palma = NA_real_, top10_share = NA_real_, bottom40_share = NA_real_))
   }
 
-  lorenz_at <- function(p) {
-    if (p <= 0) return(0)
-    if (p >= 1) return(1)
-    approx(cum_w, cum_income / total, xout = p, rule = 2)$y
-  }
-
-  bottom40_share <- lorenz_at(0.4)
-  top10_share <- 1 - lorenz_at(0.9)
+  bottom40_share <- .lorenz_at(x, w, 0.4)
+  top10_share <- 1 - .lorenz_at(x, w, 0.9)
 
   if (!isTRUE(bottom40_share > 0)) {
     return(list(palma = NA_real_, top10_share = top10_share,
@@ -121,7 +110,7 @@ print.iq_palma <- function(x, ...) {
   ))
   if (!is.null(x$ci_lower)) {
     cli_bullets(c(
-      "*" = "Bootstrap {round(x$level * 100)}% CI: [{.val {round(x$ci_lower, 4)}}, {.val {round(x$ci_upper, 4)}}]"
+      "*" = "Bootstrap {round(x$level * 100, 2)}% CI: [{.val {round(x$ci_lower, 4)}}, {.val {round(x$ci_upper, 4)}}]"
     ))
   }
   invisible(x)

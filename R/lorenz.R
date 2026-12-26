@@ -28,7 +28,8 @@
 #' lc <- iq_lorenz(d$income)
 #' plot(lc)
 iq_lorenz <- function(x, weights = NULL, na.rm = FALSE) {
-  v <- validate_inputs(x, weights, na.rm, require_positive = TRUE)
+  v <- validate_inputs(x, weights, na.rm, require_positive = TRUE,
+                       can_keep = FALSE)
   x <- v$x
   w <- v$weights
 
@@ -40,6 +41,9 @@ iq_lorenz <- function(x, weights = NULL, na.rm = FALSE) {
   cum_income <- c(0, cumsum(w * x) / sum(w * x))
 
   gini_val <- .gini_weighted(x, w)
+  if (is.na(gini_val)) {
+    cli::cli_warn("Total income is zero; the Lorenz curve and Gini are undefined.")
+  }
 
   structure(
     list(

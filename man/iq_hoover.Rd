@@ -21,7 +21,9 @@ iq_hoover(
 
 \item{na.rm}{Logical. Remove \code{NA} values? Default \code{FALSE}.}
 
-\item{ci}{Logical. Compute bootstrap confidence intervals? Default \code{FALSE}.}
+\item{ci}{Logical. Compute bootstrap confidence intervals? Default \code{FALSE}. People are
+resampled with equal probability and keep their weight, so \code{weights} are
+treated as sampling weights. Strata and clusters are not accounted for.}
 
 \item{R}{Integer. Number of bootstrap replicates. Default \code{1000}.}
 
@@ -43,7 +45,9 @@ An S3 object of class \code{"iq_hoover"} with elements:
 Computes the Hoover index, also known as the Robin Hood index or the
 Schutz coefficient. It equals the maximum proportion of total income
 that would need to be redistributed to achieve perfect equality, or
-equivalently, half the mean absolute deviation divided by the mean.
+equivalently, half the mean absolute deviation divided by the mean. It is
+undefined when the mean is zero or below, and the function then returns \code{NA}
+with a warning.
 }
 \examples{
 d <- iq_sample_data("income")

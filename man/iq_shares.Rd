@@ -26,7 +26,9 @@ defining the segments. Default \code{c(0.50, 0.90, 0.99, 1.00)}.}
 \item{na.rm}{Logical. Remove \code{NA} values? Default \code{FALSE}.}
 
 \item{ci}{Logical. Compute bootstrap confidence intervals on each
-share? Default \code{FALSE}.}
+share? Default \code{FALSE}. People are
+resampled with equal probability and keep their weight, so \code{weights} are
+treated as sampling weights. Strata and clusters are not accounted for.}
 
 \item{R}{Integer. Number of bootstrap replicates. Default \code{1000}.}
 
@@ -51,6 +53,10 @@ distribution. Default segments: bottom 50\%, middle 40\%, top 10\%,
 and top 1\%.
 }
 \details{
+Shares are differences of the Lorenz curve, interpolated between
+observations. A person at a threshold is split between the two segments, so
+the shares always add to 1.
+
 Distributions containing negative values can produce shares that fall
 outside the unit interval: the bottom segment may have a negative share
 (it pulls total income down), and other segments may exceed 100\% as a

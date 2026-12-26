@@ -1,8 +1,17 @@
 #' Growth incidence curve
 #'
-#' Computes the growth incidence curve (GIC), showing the annualised or
-#' total growth rate at each quantile of the distribution between two
-#' time periods.
+#' Computes the growth incidence curve (GIC), showing the total growth rate
+#' at each quantile of the distribution between two time periods. Growth is not
+#' annualised.
+#'
+#' The population is split into `n_quantiles` equal bins and growth is measured
+#' at the midpoint of each: with 20 bins, at percentiles 2.5, 7.5 and so on up
+#' to 97.5.
+#'
+#' Percentiles are the inverse of the weighted distribution function. Where it
+#' is flat at the percentile, the two neighbouring values are averaged (type 2
+#' in [stats::quantile()]). Whole number weights give the same answer as
+#' repeated rows.
 #'
 #' If the GIC is upward-sloping, the rich grew faster and inequality
 #' increased. If downward-sloping, growth was pro-poor.
@@ -18,9 +27,9 @@
 #'
 #' @return An S3 object of class `"iq_growth_incidence"` with elements:
 #' \describe{
-#'   \item{gic}{data.frame with columns `quantile` (midpoint), `growth`
-#'     (proportional growth rate at that quantile).}
-#'   \item{mean_growth}{Numeric. Mean growth across all quantiles.}
+#'   \item{gic}{data.frame with columns `quantile` (midpoint of the bin),
+#'     `growth` (proportional growth rate at that quantile).}
+#'   \item{mean_growth}{Numeric. Mean of the growth rates in `gic`.}
 #'   \item{median_growth}{Numeric. Median growth rate.}
 #'   \item{n_quantiles}{Integer.}
 #' }
@@ -44,13 +53,11 @@ iq_growth_incidence <- function(x_t0, x_t1, weights_t0 = NULL,
   v0 <- validate_inputs(x_t0, weights_t0, na.rm, require_strictly_positive = TRUE)
   v1 <- validate_inputs(x_t1, weights_t1, na.rm, require_strictly_positive = TRUE)
 
-  probs <- seq(0, 1, length.out = n_quantiles + 1L)
-  q0 <- weighted_quantile(v0$x, v0$weights, probs)
-  q1 <- weighted_quantile(v1$x, v1$weights, probs)
-
-  # Growth at each quantile midpoint
-  midpoints <- (probs[-1L] + probs[-length(probs)]) / 2
-  growth <- (q1[-1L] - q0[-1L]) / q0[-1L]
+  # Growth at the midpoint of each bin
+  midpoints <- (seq_len(n_quantiles) - 0.5) / n_quantiles
+  q0 <- weighted_quantile(v0$x, v0$weights, midpoints)
+  q1 <- weighted_quantile(v1$x, v1$weights, midpoints)
+  growth <- (q1 - q0) / q0
 
   gic_df <- data.frame(quantile = midpoints, growth = growth)
 
@@ -63,13 +70,15 @@ iq_growth_incidence <- function(x_t0, x_t1, weights_t0 = NULL,
 
 #' @export
 print.iq_growth_incidence <- function(x, ...) {
+  width <- signif(100 / x$n_quantiles, 3)
+  low <- signif(50 / x$n_quantiles, 3)
   cli_h1("Growth Incidence Curve")
   cli_bullets(c(
     "*" = "Quantiles: {.val {x$n_quantiles}}",
     "*" = "Mean growth: {.val {round(x$mean_growth * 100, 2)}}%",
     "*" = "Median growth: {.val {round(x$median_growth * 100, 2)}}%",
-    "*" = "Bottom decile growth: {.val {round(x$gic$growth[1] * 100, 2)}}%",
-    "*" = "Top decile growth: {.val {round(x$gic$growth[nrow(x$gic)] * 100, 2)}}%"
+    "*" = "Growth at P{low} (bottom {width}%): {.val {round(x$gic$growth[1] * 100, 2)}}%",
+    "*" = "Growth at P{100 - low} (top {width}%): {.val {round(x$gic$growth[nrow(x$gic)] * 100, 2)}}%"
   ))
   invisible(x)
 }

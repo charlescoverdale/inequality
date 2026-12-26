@@ -21,7 +21,9 @@ iq_polarisation(
 
 \item{na.rm}{Logical. Remove \code{NA} values? Default \code{FALSE}.}
 
-\item{ci}{Logical. Compute bootstrap confidence intervals? Default \code{FALSE}.}
+\item{ci}{Logical. Compute bootstrap confidence intervals? Default \code{FALSE}. People are
+resampled with equal probability and keep their weight, so \code{weights} are
+treated as sampling weights. Strata and clusters are not accounted for.}
 
 \item{R}{Integer. Number of bootstrap replicates. Default \code{1000}.}
 
@@ -46,6 +48,17 @@ An S3 object of class \code{"iq_polarisation"} with elements:
 Computes the Wolfson bipolarisation index, which measures the extent
 to which a distribution is bimodal (clustering at the tails) rather
 than unimodal. Higher values indicate more polarisation.
+}
+\details{
+The index is \code{(mean / median) * (1 - 2 * L - Gini)}, where \code{L} is the income
+share of the poorer half. This is half the scale of Wolfson (1994), which
+some other software uses: multiply by 2 to compare.
+
+The median is the inverse of the weighted distribution function at 0.5. Where
+that function is flat at 0.5, the two middle values are averaged (type 2 in
+\code{\link[stats:quantile]{stats::quantile()}}). Whole number weights give the same answer as repeated
+rows. The index is undefined, and \code{NA}, when the mean or median is zero or
+below.
 }
 \examples{
 d <- iq_sample_data("income")

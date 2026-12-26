@@ -9,7 +9,8 @@ iq_decompose(x, group, weights = NULL, index = "T", na.rm = FALSE)
 \arguments{
 \item{x}{Numeric vector of incomes (strictly positive).}
 
-\item{group}{Factor or character vector identifying group membership.}
+\item{group}{Factor or character vector identifying group membership. Must
+not contain \code{NA} unless \code{na.rm = TRUE}, which removes those rows.}
 
 \item{weights}{Optional numeric vector of survey weights.}
 

@@ -4,6 +4,10 @@
 #' distribution. Default segments: bottom 50%, middle 40%, top 10%,
 #' and top 1%.
 #'
+#' Shares are differences of the Lorenz curve, interpolated between
+#' observations. A person at a threshold is split between the two segments, so
+#' the shares always add to 1.
+#'
 #' Distributions containing negative values can produce shares that fall
 #' outside the unit interval: the bottom segment may have a negative share
 #' (it pulls total income down), and other segments may exceed 100% as a
@@ -18,7 +22,9 @@
 #'   defining the segments. Default `c(0.50, 0.90, 0.99, 1.00)`.
 #' @param na.rm Logical. Remove `NA` values? Default `FALSE`.
 #' @param ci Logical. Compute bootstrap confidence intervals on each
-#'   share? Default `FALSE`.
+#'   share? Default `FALSE`. People are
+#'   resampled with equal probability and keep their weight, so `weights` are
+#'   treated as sampling weights. Strata and clusters are not accounted for.
 #' @param R Integer. Number of bootstrap replicates. Default `1000`.
 #' @param level Numeric. Confidence level. Default `0.95`.
 #' @param negatives Character. `"error"` (default) aborts on negatives;
@@ -76,13 +82,7 @@ iq_shares <- function(x, weights = NULL,
   upper_bounds <- breaks
   pop_shares <- upper_bounds - lower_bounds
 
-  labels <- vapply(seq_along(breaks), function(i) {
-    lo <- round(lower_bounds[i] * 100)
-    hi <- round(upper_bounds[i] * 100)
-    if (lo == 0) paste0("Bottom ", hi, "%")
-    else if (hi == 100) paste0("Top ", 100 - lo, "%")
-    else paste0("P", lo, "-P", hi)
-  }, character(1))
+  labels <- .segment_labels(breaks)
 
   shares_df <- data.frame(
     segment = labels,
@@ -92,12 +92,12 @@ iq_shares <- function(x, weights = NULL,
   )
 
   if (ci) {
-    n <- length(x)
     alpha_lvl <- (1 - level) / 2
-    boot_mat <- replicate(R, {
-      idx <- sample.int(n, size = n, replace = TRUE, prob = w)
-      .income_shares(x[idx], rep(1 / n, n), breaks)
-    })
+    # A matrix even when there is only one segment
+    boot_mat <- matrix(replicate(R, {
+      b <- .resample(w)
+      .income_shares(x[b$idx], b$w, breaks)
+    }), nrow = length(breaks))
     shares_df$ci_lower <- apply(boot_mat, 1, function(z) {
       z <- z[is.finite(z)]
       if (length(z) < 10L) NA_real_ else unname(quantile(z, alpha_lvl))
@@ -116,22 +116,26 @@ iq_shares <- function(x, weights = NULL,
 
 #' @noRd
 .income_shares <- function(x, w, breaks) {
-  ord <- order(x)
-  x <- x[ord]
-  w <- w[ord]
-  cum_w <- cumsum(w)
-  total_income <- sum(w * x)
-  lower_bounds <- c(0, breaks[-length(breaks)])
-  upper_bounds <- breaks
-
-  if (!isTRUE(total_income > 0)) {
+  if (!.mean_positive(x, w)) {
     return(rep(NA_real_, length(breaks)))
   }
+  diff(c(0, .lorenz_at(x, w, breaks)))
+}
 
-  vapply(seq_along(breaks), function(i) {
-    in_segment <- cum_w > lower_bounds[i] & cum_w <= upper_bounds[i]
-    sum(w[in_segment] * x[in_segment]) / total_income
-  }, numeric(1))
+# Segment names from the breaks, with as many decimals as it takes to tell
+# them apart (P99-P99.9, Top 0.1%) and to be within 0.005 of a percent
+#' @noRd
+.segment_labels <- function(breaks) {
+  pct <- 100 * c(0, breaks)
+  for (digits in 0:8) {
+    shown <- round(pct, digits)
+    if (!anyDuplicated(shown) && all(abs(shown - pct) < 0.005)) break
+  }
+  lo <- shown[-length(shown)]
+  hi <- shown[-1L]
+  ifelse(lo == 0, paste0("Bottom ", hi, "%"),
+         ifelse(hi == 100, paste0("Top ", round(100 - lo, digits), "%"),
+                paste0("P", lo, "-P", hi)))
 }
 
 #' @export
@@ -142,18 +146,18 @@ print.iq_shares <- function(x, ...) {
     s <- x$shares[i, ]
     body <- paste0(
       s$segment, ": ", round(s$income_share * 100, 1), "%",
-      " of income (", round(s$pop_share * 100, 0), "% of population)"
+      " of income (", signif(s$pop_share * 100, 3), "% of population)"
     )
     if (has_ci && is.finite(s$ci_lower)) {
       body <- paste0(body,
                      " [", round(s$ci_lower * 100, 1), "%, ",
                      round(s$ci_upper * 100, 1), "%]")
     }
-    cli_bullets(c("*" = body))
+    cli_bullets(c("*" = "{body}"))
   }
   cli_bullets(c("*" = "Observations: {.val {x$n}}"))
   if (has_ci) {
-    cli_bullets(c("*" = "Bootstrap {round(x$level * 100)}% CIs shown in brackets."))
+    cli_bullets(c("*" = "Bootstrap {round(x$level * 100, 2)}% CIs shown in brackets."))
   }
   if (isTRUE(x$has_negatives)) {
     cli_bullets(c("!" = "Input contains negatives; shares may fall outside [0, 1]."))
