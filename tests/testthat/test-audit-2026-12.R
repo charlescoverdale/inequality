@@ -344,3 +344,27 @@ test_that("the Lorenz curve starts from the origin inside every index", {
   expect_equal(iq_palma(c(1, 6), c(8, 2))$bottom40_share, 4 / 20)
   expect_equal(iq_shares(c(1, 6), c(8, 2), breaks = c(0.4, 1))$shares$income_share, c(4, 16) / 20)
 })
+
+test_that("the asymptotic interval leaves out each row exactly, from one sort", {
+  one_by_one <- function(x, w, normalised) {
+    vapply(seq_along(x), function(i) {
+      .gini_weighted(x[-i], w[-i] / sum(w[-i]), normalised = normalised)
+    }, numeric(1))
+  }
+  # Ties, uneven weights and negative values
+  x <- c(5, 1, 1, 8, 13, 5, -2, 40, 5, 0)
+  w <- c(1, 2, 1, 4, 1, 3, 2, 1, 1, 2) / 18
+  for (normalised in c(FALSE, TRUE)) {
+    expect_equal(sort(.gini_leave_one_out(x, w, normalised)),
+                 sort(one_by_one(x, w, normalised)), tolerance = 1e-12)
+  }
+  # The Gini is undefined once the only positive income is left out
+  expect_equal(.gini_leave_one_out(c(0, 0, 3), rep(1 / 3, 3)), c(0.5, 0.5, NA))
+
+  jack <- one_by_one(x[x > 0], w[x > 0] / sum(w[x > 0]), FALSE)
+  n <- length(jack)
+  expect_equal(
+    iq_gini(x[x > 0], w[x > 0], ci = TRUE, method = "asymptotic")$se,
+    sqrt((n - 1) / n * sum((jack - mean(jack))^2))
+  )
+})

@@ -122,9 +122,7 @@ iq_gini <- function(x, weights = NULL, na.rm = FALSE,
       # Asymptotic SE via jackknife (Davidson 2009 approach)
       z <- qnorm(1 - (1 - level) / 2)
       n <- length(x)
-      jack_vals <- vapply(seq_len(n), function(i) {
-        stat_fn(x[-i], w[-i] / sum(w[-i]))
-      }, numeric(1))
+      jack_vals <- .gini_leave_one_out(x, w, normalised = normalised)
       jack_mean <- mean(jack_vals)
       se_val <- sqrt((n - 1) / n * sum((jack_vals - jack_mean)^2))
       ci_lower <- gini_val - z * se_val
@@ -168,6 +166,30 @@ iq_gini <- function(x, weights = NULL, na.rm = FALSE,
   }
 
   num / mu
+}
+
+# The Gini with each row left out in turn, in order of `x`. Leaving out a row
+# takes its own term off the sum and lowers the cumulative weight of everyone
+# above it, so one sort gives all n values.
+#' @noRd
+.gini_leave_one_out <- function(x, w, normalised = FALSE) {
+  ord <- order(x)
+  x <- x[ord]
+  w <- w[ord]
+  wx <- w * x
+  size <- abs(wx)
+  cum_w <- cumsum(w)
+
+  rows <- wx * (cum_w - w / 2)
+  above <- sum(wx) - cumsum(wx)
+  num <- sum(rows) - rows - w * above
+  total_w <- sum(w) - w
+  total_x <- sum(wx) - wx
+  total_size <- sum(size) - size
+
+  gini <- 2 * num / total_w - total_x
+  if (normalised) return(ifelse(total_size > 0, gini / total_size, 0))
+  ifelse(total_x > 1e-12 * total_size, gini / total_x, NA_real_)
 }
 
 #' @export
