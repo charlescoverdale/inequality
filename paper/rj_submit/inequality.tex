@@ -7,7 +7,7 @@
 \maketitle
 
 \abstract{%
-The inequality package provides tools for measuring income and wealth inequality, decomposing it into between-group and within-group components, and relating it to poverty and fiscal redistribution. It covers the Gini coefficient with Davidson (2009) asymptotic and bootstrap confidence intervals, the extended S-Gini family, the generalised entropy family (Theil T and L), the Atkinson and Kolm indices, the Palma ratio, the Hoover index, percentile ratios, Lorenz curves, Bourguignon (1979) between-within decomposition, concentration indices with Erreygers (2009) correction, Kakwani tax progressivity, redistributive effect, Foster-Greer-Thorbecke poverty measures, the Sen and Watts indices, Ravallion-Chen (2003) growth incidence curves, and Wolfson polarisation. Every function accepts optional sampling weights and returns a bootstrap confidence interval on request, with weights carried into the resampling. Measures that are defined for negative incomes accept them. The package is pure R, has no network dependency, and is available on CRAN. This paper describes version 0.2.1.
+The inequality package provides tools for measuring income and wealth inequality, decomposing it into between-group and within-group components, and relating it to poverty and fiscal redistribution. It covers the Gini coefficient with asymptotic (Davidson 2009) and bootstrap confidence intervals, the extended S-Gini family, the generalised entropy family (Theil T and L), the Atkinson and Kolm indices, the Palma ratio, the Hoover index, percentile ratios, Lorenz curves, Bourguignon (1979) between-within decomposition, concentration indices with the Erreygers (2009) correction, Kakwani tax progressivity, the Reynolds-Smolensky index and the redistributive effect, Foster-Greer-Thorbecke poverty measures, the Sen and Watts indices, Ravallion-Chen (2003) growth incidence curves, and Wolfson polarisation. Every measure accepts sampling weights, and the indices return bootstrap confidence intervals on request, with the weights carried into the resampling. Measures that are defined for negative incomes accept them. The package is pure R, has no network dependency, and is available on CRAN. This version of the paper describes development version 0.2.2.9000, which corrects errors in the CRAN release, 0.2.2.
 }
 
 \section{Introduction}\label{introduction}
@@ -16,24 +16,26 @@ The \pkg{inequality} package implements the indices, decompositions,
 poverty measures, and redistribution diagnostics used in applied
 distributional economics. It accepts raw
 income, wealth, or expenditure data from any source, applies optional
-survey weights, and returns S3 objects with print methods and cited
-underlying references. Eighteen exported functions share a uniform
-\code{iq\_} prefix and consistent argument ordering, so a user who
+survey weights, and returns S3 objects with print methods. The help
+pages cite the underlying references. Eighteen exported functions share
+the \code{iq\_} prefix and a common set of arguments, so a user who
 knows \code{iq\_gini()} can reach for \code{iq\_atkinson()},
-\code{iq\_theil()}, or \code{iq\_kakwani()} without re-reading
-documentation.
+\code{iq\_theil()}, or \code{iq\_kakwani()} without learning a new
+interface. The package is on CRAN. This paper describes development
+version 0.2.2.9000, on GitHub, which corrects errors in the CRAN
+release, 0.2.2 (see the corrections at the end of the paper).
 
 R already has two established routes. \CRANpkg{ineq}, last updated
 in 2014, computes the Gini, Theil, Atkinson, and related indices, the
-Watts, Sen, and Foster poverty measures, and Lorenz curves, but takes
-no sampling weights and provides no confidence intervals, between-within
-decomposition, or tax-progressivity measures. \CRANpkg{convey} covers
+Watts, Sen, and Foster poverty measures, and Lorenz curves, but its
+indices take no sampling weights and it has no confidence intervals,
+between-within decomposition, or tax-progressivity measures.
+\CRANpkg{convey} covers
 a wide set of inequality and poverty measures with design-based
 variance estimation, but works through \CRANpkg{survey} design
 objects. \pkg{inequality} sits between the two: a vector interface
 like \CRANpkg{ineq}, with weights, decomposition, fiscal-incidence
-and health-concentration measures, and a bootstrap confidence interval
-on every index. Users with complex survey designs should prefer
+and health-concentration measures, and bootstrap confidence intervals. Users with complex survey designs should prefer
 \CRANpkg{convey}; users with weighted microdata who want one
 consistent interface and quick interval estimates are the intended
 audience.
@@ -54,7 +56,9 @@ over the past century.
 averages the absolute difference in income between all pairs of
 individuals, normalised by twice the mean. Geometrically it is twice
 the area between the Lorenz curve \citep{lorenz1905methods} and the line of
-perfect equality. The Gini is scale-invariant and satisfies the
+perfect equality. The Hoover index is the largest vertical gap between
+the two, which is also the share of total income that would have to
+change hands to make all incomes equal. The Gini is scale-invariant and satisfies the
 transfer principle, but the effect of a progressive transfer depends
 only on the rank distance between donor and recipient, not on where
 in the distribution they sit, which makes the index most sensitive
@@ -82,9 +86,7 @@ when the analyst cares about tails.
 income is multiplied by the same factor; absolute indices are
 unchanged when every income rises by the same amount. Which invariance
 is appropriate is a value judgement \citep{kolm1976unequal}. The Kolm
-index is the standard absolute index. The Hoover index
-measures the share of total income that would need to be redistributed
-to achieve perfect equality.
+index is the standard absolute index.
 
 \textbf{Decomposition.} \citet{bourguignon1979decomposable} and
 \citet{shorrocks1980class} show that the GE family is the class of
@@ -98,11 +100,12 @@ region, gender) and that within each stratum.
 \citep{foster1984class} parameterises headcount, gap, and severity by
 \(\alpha\). The Sen index \citep{sen1976poverty} combines headcount,
 poverty gap, and Gini of the poor into a single measure that
-satisfies the monotonicity and transfer axioms. The Watts index is an
-early axiomatic alternative. \citet{ravallion2003measuring} introduced the
-growth incidence curve, which plots the annualised growth rate of
-real income at each percentile, turning the question ``was growth
-pro-poor?'' into a directly-visible curve.
+satisfies the monotonicity axiom, and the transfer axiom so long as
+nobody crosses the poverty line. The Watts index is an early
+alternative that is also sensitive to inequality among the poor.
+\citet{ravallion2003measuring} introduced the growth incidence curve, which
+plots the growth rate of real income at each percentile, turning the
+question ``was growth pro-poor?'' into a directly visible curve.
 
 \textbf{Fiscal redistribution.} \citet{kakwani1977measurement} defines tax
 progressivity as the concentration index of taxes paid minus the Gini
@@ -137,73 +140,94 @@ the test suite uses as a reference implementation. The
 package has no API clients, no bundled external data (beyond a
 synthetic data generator), and no optional heavy dependencies.
 
-Every exported function is prefixed \code{iq\_} and takes a numeric
-vector of incomes, wealth, or outcomes as its first argument, followed
-by an optional \code{weights} vector and an \code{na.rm} flag.
-Index-specific parameters follow: \code{epsilon} for
-\code{iq\_atkinson()}, \code{index} (for choosing T or L) for
-\code{iq\_theil()} and \code{iq\_decompose()}, \code{line} for
-\code{iq\_poverty()}. The return is always an S3 object with a
-\code{print()} method; the list elements can be extracted with the
-familiar \code{\$} accessor.
+Every exported function is prefixed \code{iq\_}. Apart from the sample
+data generator, each takes a numeric vector of incomes, wealth, or
+outcomes as its first argument and accepts optional weights and an
+\code{na.rm} flag. Index-specific arguments include \code{epsilon} for
+\code{iq\_atkinson()}, \code{index} (T, L, or the parameter of any
+other generalised entropy index) for \code{iq\_theil()} and
+\code{iq\_decompose()}, and \code{line} for \code{iq\_poverty()}. The
+return is an S3 object with a \code{print()} method; the list elements
+can be extracted with the familiar \code{\$} accessor.
 
-Every index and diagnostic accepts a \code{weights} argument
-corresponding to survey sampling weights or frequency weights.
-Weighted quantiles use the Hyndman-Fan Type 7 linear interpolation,
-matching \code{stats::quantile()} defaults. Weighted mean and variance
-use the standard formulae. This parity matters: survey data is the
-dominant input to real-world inequality analysis, and the legacy CRAN
-package \CRANpkg{ineq} requires the user to expand the survey into a
-row-per-person data frame before computing any index, which is
-memory-prohibitive for anything beyond toy samples.
+In the point estimates, survey weights and frequency weights work
+alike: a whole-number weight gives the same answer as repeating the
+row. Confidence intervals treat weights as sampling weights.
+Percentiles are the inverse of the weighted distribution function,
+averaged where it is flat. This is Type 2 in \code{stats::quantile()},
+whose default is Type 7, so medians and percentile ratios can differ
+slightly from an unweighted calculation with R's defaults. Survey data
+is the dominant input to real-world inequality analysis, and without
+weights a survey has to be expanded into one row per person, which
+multiplies its size and is exact only for whole-number weights.
 
-The Gini coefficient admits two inferential routes. The asymptotic
-variance, derived in \citet{davidson2009reliable}, is computed from a single
-pass over the data. The bootstrap route resamples the data
-\code{R} times (default 1000) and takes percentile-method intervals.
-The asymptotic estimator is cheap and accurate in large samples; the
-bootstrap is slower but behaves better under heavy-tailed income
-distributions where the asymptotic distribution can be slow to
-settle. Both are selected via \code{method = "asymptotic"} or
-\code{method = "bootstrap"} to \code{iq\_gini(..., ci = TRUE)}.
+The Gini coefficient has two interval methods.
+\code{method = "asymptotic"} uses the jackknife standard error, an
+estimate of the asymptotic variance derived in \citet{davidson2009reliable}
+(the two standard errors differ by about 1 per cent on the sample data
+used below), and needs a single sort of the data.
+\code{method = "bootstrap"}, the default, resamples the data
+\code{R} times (default 1000) and takes percentile intervals. The
+bootstrap is not the safer choice when incomes are heavy-tailed. Table
+\ref{tab:coverage} reports how often nominal 95 per cent intervals
+contained the true Gini in simulated samples. The asymptotic interval
+did better in all six cases, and both fell well short of 95 per cent in
+small samples and heavy tails.
 
-Each family of functions has its own S3 class. Inequality indices
-return \code{iq\_gini}, \code{iq\_atkinson}, and \code{iq\_theil}
-objects. Distribution and decomposition functions return
-\code{iq\_lorenz} and \code{iq\_decomposition}. Poverty and growth
-functions return \code{iq\_poverty} and \code{iq\_growth\_incidence}.
-Utility functions return \code{iq\_comparison} or
-\code{iq\_concentration}. All classes expose a \code{print()}
-method emitting a compact summary. \code{plot()} methods are
-provided for \code{iq\_lorenz} and for
+\begin{table}[H]
+\centering
+\caption{\label{tab:coverage}Share of nominal 95 per cent confidence intervals for the Gini that contain the true value, in per cent. Each row uses 1,000 simulated samples, and the bootstrap uses 400 replications. The Pareto distribution has tail index 2.5. The simulation error is about 1 percentage point.}
+\centering
+\begin{tabular}[t]{lrrr}
+\toprule
+Distribution & Sample size & Asymptotic & Bootstrap\\
+\midrule
+Lognormal (sigma = 0.8) & 100 & 89.9 & 87.6\\
+Lognormal (sigma = 0.8) & 500 & 93.5 & 92.5\\
+Lognormal (sigma = 1.4) & 100 & 84.4 & 76.5\\
+Lognormal (sigma = 1.4) & 500 & 87.9 & 85.8\\
+Pareto & 100 & 82.4 & 80.2\\
+Pareto & 500 & 88.4 & 87.3\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each function returns an object of its own S3 class, such as
+\code{iq\_gini} or \code{iq\_poverty}. All classes have a \code{print()} method that gives a compact summary.
+\code{plot()} methods are provided for \code{iq\_lorenz} and
 \code{iq\_growth\_incidence}, where geometric intuition matters.
 
-Every inequality, poverty, and redistribution function accepts
-\code{ci = TRUE}, with \code{R} replications and a \code{level},
-and returns \code{ci\_lower}, \code{ci\_upper}, and \code{se}
-alongside the point estimate. The bootstrap resamples observations
-with probability proportional to their weights, so sampling weights
-enter the variance as well as the estimate. \code{iq\_compare()}
-runs a single resampling loop and attaches an interval to each of
-the twelve measures it reports. Results are deterministic given the
-input apart from the bootstrap, which follows R's random number
-stream; set a seed for exact reproducibility.
+Every index accepts \code{ci = TRUE}, with \code{R} replications and a
+\code{level}. Functions that return a single index give
+\code{ci\_lower}, \code{ci\_upper}, and \code{se} alongside the
+estimate. \code{iq\_shares()} and \code{iq\_compare()} add interval
+columns to their tables, and \code{iq\_poverty()} and
+\code{iq\_kakwani()} return limits for each of their measures except the
+Watts index. The Lorenz curve, the group decomposition, and the growth
+incidence curve have no intervals. The bootstrap draws people with equal
+probability and keeps the weight of each person drawn, so sampling
+weights enter the variance as well as the estimate.
+\code{iq\_compare()} runs a single resampling loop and attaches an
+interval to each of the twelve measures it reports. Results are
+deterministic given the input apart from the bootstrap, which follows
+R's random number stream; set a seed for exact reproducibility.
 
 Functions that are defined for distributions with negative values,
 which arise for net wealth and for business or farm income, accept
 \code{negatives = "keep"}: the Gini, S-Gini, income shares, Palma,
-Hoover, and Wolfson measures then compute on the raw values, with a
-note that the Gini is no longer bounded by one. The default,
-\code{negatives = "error"}, refuses such input. The Theil and
-Atkinson indices involve logarithms or powers of income and always
-require strictly positive values. The package ships a synthetic data generator,
+Hoover, Wolfson, and Kakwani measures then compute on the raw values,
+and the printed Gini carries a note that it is no longer bounded by one.
+The default, \code{negatives = "error"}, refuses such input. The Kolm
+index accepts negative incomes as it stands. The Theil and
+Atkinson indices involve logarithms or powers of income, and the
+package requires strictly positive values for them. The package ships a synthetic data generator,
 \code{iq\_sample\_data()}, that produces income, panel, and grouped
 data frames with a fixed seed, used in examples and in the canonical
 replication below.
 
 \section{Inequality indices}\label{inequality-indices}
 
-\code{iq\_gini(x, weights, ci, method, R, level)} returns the Gini
+\code{iq\_gini(x, weights, na.rm, ci, method, R, level)} returns the Gini
 coefficient with optional confidence intervals. Figure
 \ref{fig:lorenz} shows the Lorenz curves of three distributions with
 Gini 0.20, 0.43, and 0.69; by construction the curves are nested, and
@@ -227,7 +251,7 @@ is under 0.02 Gini points wide.
 
 \begin{figure}[H]
 
-{\centering \includegraphics[width=1\linewidth,alt={A chart of mean confidence interval width on the vertical axis against sample size on a logarithmic horizontal axis. Values fall from about 0.12 at a sample size of 100 to below 0.02 at a sample size of 5000. The curve is smoothly decreasing and approximately linear in log space.},]{figures/fig2_gini_ci} 
+{\centering \includegraphics[width=1\linewidth,alt={A chart of mean confidence interval width on the vertical axis against sample size on a logarithmic horizontal axis. Values fall from about 0.12 at a sample size of 100 to below 0.02 at a sample size of 5000. The curve falls steeply at first and more gently at larger sample sizes.},]{figures/fig2_gini_ci} 
 
 }
 
@@ -247,30 +271,39 @@ measures are exposed through \code{iq\_kolm()},
 \code{iq\_decompose(x, group, weights, index)} implements the
 Bourguignon decomposition of a GE index into a between-group
 component (the inequality that would remain if every individual had
-their group mean) and a within-group component (the inequality that
-would remain if every group had the grand mean). Figure
+their group mean) and a within-group component (the average of the
+groups' own indices, weighted by income share for Theil T and by
+population share for Theil L). For Theil L, but not for Theil T, the
+within-group component is also the inequality that would remain if every
+group had the same mean. Figure
 \ref{fig:decompose} shows how the decomposition behaves across three
 grouping scenarios, holding within-group dispersion constant but
 varying the spread of group means.
 
 \begin{figure}[H]
 
-{\centering \includegraphics[width=1\linewidth,alt={A stacked bar chart with three bars, each representing a different grouping scenario. Every bar is normalised to the same total height, representing the full Theil T index. The left bar is dominated by the within-group component (the between share is 0.6 per cent). The middle bar has a larger between-group share. The right bar is roughly evenly split, with the between-group share reaching 45 per cent.},]{figures/fig3_decompose} 
+{\centering \includegraphics[width=1\linewidth,alt={A stacked bar chart with three bars, each representing a different grouping scenario. The bars rise from left to right, with a total Theil T of 0.19, 0.22, and 0.33. The left bar is almost entirely within-group (the between share is 0.6 per cent). The middle bar has a between share of 20 per cent. In the right bar the two components are close to equal, with a between share of 45 per cent.},]{figures/fig3_decompose} 
 
 }
 
-\caption{Bourguignon between-within decomposition of Theil T across three grouping scenarios. Each scenario has 1500 observations in three groups with identical within-group dispersion (sigma = 0.6 lognormal) but different group-mean spread. Left bar: group means GBP 30k / 32k / 34k, between share 0.6 per cent. Middle bar: group means 25k / 35k / 55k. Right bar: group means 18k / 40k / 80k, between share 45 per cent. The between-within split is an immediate diagnostic for how much inequality is explained by the grouping variable.}\label{fig:decompose}
+\caption{Bourguignon between-within decomposition of Theil T across three grouping scenarios. Each scenario has 1500 observations in three groups with identical within-group dispersion (sigma = 0.6 lognormal) but different group-mean spread. Left bar: group means GBP 30k / 32k / 34k, between share 0.6 per cent. Middle bar: group means 25k / 35k / 55k, between share 20 per cent. Right bar: group means 18k / 40k / 80k, between share 45 per cent. The between-within split is an immediate diagnostic for how much inequality is explained by the grouping variable.}\label{fig:decompose}
 \end{figure}
 
-\code{iq\_shares(x, weights)} returns the income share held by the
+\code{iq\_shares(x, weights, breaks)} returns the income share of each
+segment of the population. By default the segments are the
 bottom 50 per cent, the middle 40 per cent (P50 to P90), the next
-9 per cent (P90 to P99), and the top 1 per cent. This mirrors the tabulation style of the World
-Inequality Database and Distributional National Accounts.
+9 per cent (P90 to P99), and the top 1 per cent, which mirrors the
+tabulation style of the World Inequality Database and Distributional
+National Accounts. The shares are read off the interpolated Lorenz
+curve, so they add to one.
 
 \code{iq\_concentration()} computes the concentration index of a
 health or wellbeing variable against a rank variable (usually
-income). The \code{corrected = TRUE} option applies the Erreygers
-correction for bounded variables.
+income). For a variable with a lower and an upper limit, set by
+\code{bounds}, \code{correction = "erreygers"} applies the Erreygers
+correction and \code{correction = "wagstaff"} the normalisation of
+\citet{wagstaff2005bounds}. People with the same rank share their average rank,
+so the order of the rows does not matter.
 
 \code{iq\_lorenz()} returns the Lorenz curve coordinates and the
 associated Gini. A \code{plot()} method renders the curve with
@@ -278,46 +311,56 @@ the line of perfect equality.
 
 \section{Poverty and growth incidence}\label{poverty-and-growth-incidence}
 
-\code{iq\_poverty(x, line, weights, alpha)} returns the FGT headcount
+\code{iq\_poverty(x, line, weights)} returns the FGT headcount
 (\(\alpha = 0\), the poverty rate), gap (\(\alpha = 1\), depth of poverty
-normalised by the line), and severity (\(\alpha = 2\), which rewards
-transfers within the poor), plus the Sen index and the Watts index.
+normalised by the line), and severity (\(\alpha = 2\), which gives larger
+gaps more weight and so reflects inequality among the poor), plus the
+Sen index and the Watts index.
 The poverty line is a required argument with no default, since the
 choice of line is a substantive modelling decision.
 
-\code{iq\_growth\_incidence(x\_t0, x\_t1, weights, n\_quantiles)}
-
-returns the Ravallion-Chen growth incidence curve, plotting
-annualised income growth at each percentile of the period-zero
-distribution. The mean growth rate corresponds to the usual
-aggregate growth statistic; a curve below the mean line at low
-percentiles indicates anti-poor growth. Figure \ref{fig:gic} shows a
-curve from the package's sample panel dataset.
+\code{iq\_growth\_incidence(x\_t0, x\_t1, weights\_t0, weights\_t1,
+n\_quantiles)} returns the Ravallion-Chen growth incidence curve: the
+total growth between two periods in the income found at each percentile.
+With the default of 20 bins, growth is measured at percentiles 2.5, 7.5,
+and so on up to 97.5. The curve compares the two distributions, so the
+people at a given percentile need not be the same in both periods. The
+mean that it reports is the average of the percentile growth rates, not
+the growth of mean income. In the package's sample panel the first is
+5.0 per cent and the second 6.4 per cent, because growth was fastest
+where incomes were highest. A curve that lies below the mean line at low
+percentiles indicates growth that favoured higher incomes. Figure
+\ref{fig:gic} shows the curve for the sample panel.
 
 \begin{figure}[H]
 
-{\centering \includegraphics[width=1\linewidth,alt={A line chart with the base-period percentile rank on the horizontal axis from 0 to 100 and the annualised growth rate on the vertical axis. The curve rises monotonically from a low value at the lowest percentile to a higher value at the top percentile. A horizontal dashed line marks the mean annualised growth rate; the curve is below the dashed line for lower percentiles and above it at higher percentiles.},]{figures/fig4_gic} 
+{\centering \includegraphics[width=1\linewidth,alt={A line chart with the income percentile on the horizontal axis from 0 to 100 and income growth on the vertical axis. The line is uneven but rises, from between 2 and 3 per cent at the lowest percentiles to about 7.6 per cent at the highest. A horizontal dashed line marks the average, 5.0 per cent. Every point below the 55th percentile lies under it and every point above the 70th lies over it.},]{figures/fig4_gic} 
 
 }
 
-\caption{Growth incidence curve on the package's synthetic panel dataset. Data from \texttt{iq\_sample\_data("panel")}: 1000 individuals across two periods, lognormal returns with heterogeneous growth (lower percentiles grow more slowly). Annualised growth rate at each 5-percentile bin is plotted against the base-period percentile rank. Dashed line is the mean annualised growth rate across the full distribution. The curve's upward slope signals inequality-increasing growth over the period.}\label{fig:gic}
+\caption{Growth incidence curve for the package's synthetic panel, which has 1000 individuals in two periods and growth rates that rise with initial income. Points show total growth between the periods in the income at percentiles 2.5, 7.5, and so on up to 97.5. The dashed line is the average of the 20 growth rates. Growth is higher at higher percentiles, so inequality rises: the Gini goes from 0.430 to 0.438.}\label{fig:gic}
 \end{figure}
 
 \section{Fiscal redistribution and polarisation}\label{fiscal-redistribution-and-polarisation}
 
 \code{iq\_kakwani(pre\_tax, tax, weights)} returns the Kakwani index
-of tax progressivity (concentration index of the tax minus Gini of
-pre-tax income) and the redistributive effect, the pre-tax Gini minus
-the post-tax Gini. The output labels the latter
-\code{reynolds\_smolensky}; it equals the Reynolds-Smolensky index
-only when the tax causes no reranking, and is smaller otherwise.
+of tax progressivity (the concentration index of the tax minus the Gini
+of pre-tax income) and the Reynolds-Smolensky index (the pre-tax Gini
+minus the concentration index of post-tax income, ranked by pre-tax
+income). It also returns the redistributive effect, which is the pre-tax
+Gini minus the post-tax Gini, and the reranking term by which the two
+differ. They are equal when the tax leaves the ranking of incomes
+unchanged.
 
 \code{iq\_polarisation(x, weights)} returns the Wolfson polarisation
-index. The index is zero under perfect equality, reaches a positive
-maximum when the distribution splits into two equal masses far from
-the median, and is not determined by the Gini. Rising polarisation
-with a stable Gini is the empirical signature of a ``disappearing
-middle''.
+index, computed as \((\mu / m)(1 - 2 L_{50} - G)\), where \(\mu\) is mean
+income, \(m\) the median, \(L_{50}\) the income share of the poorer half,
+and \(G\) the Gini. This is half the scale of \citet{wolfson1994inequalities}, so
+multiply by two to compare with software that uses that scale. The index
+is zero under perfect equality and rises as incomes move away from the
+median towards two separate groups. It has no fixed upper limit, and it
+is not determined by the Gini. Rising polarisation with a stable Gini is
+the empirical signature of a ``disappearing middle''.
 
 \section{A case study on the inequality verdict}\label{a-case-study-on-the-inequality-verdict}
 
@@ -330,11 +373,9 @@ Lorenz curves cross, the ranking itself can flip. Figure
 over a grid of inequality-aversion parameters
 \(\varepsilon \in [0.1, 2.5]\): a lognormal sample (Gini 0.41) and a
 mixture of 85 per cent moderate-variance lognormal with a 15 per cent
-high-mean, high-variance tail (Gini 0.56). The lognormal's Lorenz
-curve lies above the mixture's at every population share, so every
-Atkinson index, and every other index that respects the Lorenz
-ordering, ranks the mixture as more unequal. The size of the gap is
-another matter. At \(\varepsilon = 0.5\) the mixture's index is 2.1
+high-mean, high-variance tail (Gini 0.56). The mixture scores higher
+throughout this range, but the size of the gap varies. At
+\(\varepsilon = 0.5\) the mixture's index is 2.1
 times the lognormal's; at \(\varepsilon = 2\) it is 1.3 times. Much of
 the mixture's extra inequality sits in its upper tail (its top 1 per
 cent holds 17.6 per cent of income, against 5.8 per cent in the
@@ -342,19 +383,29 @@ lognormal), while higher aversion shifts weight towards the bottom of
 the distribution, where the two differ less (the bottom half holds
 17.0 and 22.5 per cent of income respectively).
 
+The ranking itself is not safe either, because the two Lorenz curves
+cross. Over the poorest 2.4 per cent of the sample the mixture's curve
+is the higher one: its poorest members are less far below the mean. With
+enough aversion that tail decides the comparison. In these samples the
+ranking reverses once \(\varepsilon\) passes about 4.6, and at
+\(\varepsilon = 6\) the lognormal scores 0.78 and the mixture 0.75. An
+index this averse rests on a handful of very low incomes, so the
+reversal is fragile: in fresh samples of the same size it appears at
+\(\varepsilon = 6\) about six times in ten.
+
 \begin{figure}[H]
 
-{\centering \includegraphics[width=1\linewidth,alt={A line chart with the inequality-aversion parameter epsilon on the horizontal axis from 0.1 to 2.5 and the Atkinson index value on the vertical axis. A solid blue line for a lognormal sample rises steadily from near zero to about 0.5. A dashed red line for a heavy-tailed mixture lies above it throughout, rising steeply at low epsilon to about 0.6. The vertical gap between the lines is widest near epsilon equals 1 and narrows at higher values.},]{figures/fig5_atkinson} 
+{\centering \includegraphics[width=1\linewidth,alt={A line chart with the inequality-aversion parameter epsilon on the horizontal axis from 0.1 to 2.5 and the Atkinson index value on the vertical axis. A solid blue line for a lognormal sample rises steadily from near zero to about 0.5. A dashed red line for a heavy-tailed mixture lies above it throughout, rising steeply at low epsilon to about 0.6. The vertical gap between the lines is widest near epsilon equals 0.9 and narrows at higher values.},]{figures/fig5_atkinson} 
 
 }
 
-\caption{Atkinson index as a function of inequality-aversion parameter epsilon for two distributions. Blue solid: a single lognormal sample, n = 3000. Red dashed: a mixture, 85 per cent moderate lognormal plus 15 per cent high-mean high-variance lognormal, total n = 3000. The mixture scores higher at every epsilon, because the lognormal Lorenz-dominates it, but the ratio between the two falls from 2.1 at epsilon = 0.5 to 1.3 at epsilon = 2. The two distributions have Gini coefficients 0.41 and 0.56 respectively.}\label{fig:atkinson}
+\caption{Atkinson index as a function of inequality-aversion parameter epsilon for two distributions. Blue solid: a single lognormal sample, n = 3000. Red dashed: a mixture, 85 per cent moderate lognormal plus 15 per cent high-mean high-variance lognormal, total n = 3000. The mixture scores higher at every epsilon shown, but the ratio between the two falls from 2.1 at epsilon = 0.5 to 1.3 at epsilon = 2. The two distributions have Gini coefficients 0.41 and 0.56 respectively.}\label{fig:atkinson}
 \end{figure}
 
 The practical implication is that any claim of the form ``population A
 is more unequal than population B'' requires specifying the index. The
-\code{iq\_compare()} function addresses this by running the standard
-index set on the same data and returning the tabulated results.
+\code{iq\_compare()} function helps by tabulating twelve measures for
+the same data.
 
 \section{Replication}\label{replication}
 
@@ -366,7 +417,7 @@ deviation log 0.8; the sample is bundled via
 
 \begin{table}[H]
 \centering
-\caption{\label{tab:compare}Twelve inequality indices for the package's synthetic income sample. Output of \textbackslash{}texttt\{iq\textbackslash{}\_compare(iq\textbackslash{}\_sample\textbackslash{}\_data("income")\textbackslash{}\$income, ci = TRUE)\}, with percentile bootstrap intervals from 1,000 replications. Gini and Theil agree on the total magnitude; the S-Gini raises the weight on rank differences; Atkinson rises sharply with inequality aversion; Palma ratio captures the 10/40 tail concentration; P90/P10 gives the most intuitive read. The Kolm index is absolute rather than relative and is reported in the income units of the sample, so its magnitude is not comparable with the scale-invariant indices above it.}
+\caption{\label{tab:compare}Twelve inequality measures for the package's synthetic income sample, from iq\_compare() with percentile bootstrap intervals and 1,000 replications. Two rows need care. The Wolfson index is on the package's scale, half that of the 1994 paper. The Kolm index is absolute, in the units of income, and is reported at alpha = 1. With incomes in the tens of thousands that makes it almost exactly the mean less the lowest income, so it says little about the rest of the distribution; iq\_kolm() takes a smaller alpha.}
 \centering
 \begin{tabular}[t]{lrrr}
 \toprule
@@ -377,15 +428,13 @@ S-Gini (delta=3) & 0.5627 & 0.5397 & 0.5847\\
 Theil T (GE1) & 0.3307 & 0.2847 & 0.3808\\
 Theil L (GE0) & 0.3241 & 0.2888 & 0.3604\\
 Atkinson (e=0.5) & 0.1506 & 0.1338 & 0.1683\\
-\addlinespace
 Atkinson (e=1.0) & 0.2768 & 0.2508 & 0.3026\\
 Kolm (a=1) & 46736.2301 & 43212.3542 & 49688.9527\\
-Wolfson & 0.1988 & 0.1838 & 0.2166\\
+Wolfson & 0.1987 & 0.1838 & 0.2161\\
 Palma ratio & 2.1528 & 1.8925 & 2.4415\\
 Hoover & 0.3126 & 0.2952 & 0.3300\\
-\addlinespace
-P90/P10 & 7.8282 & 7.0086 & 8.7017\\
-P80/P20 & 3.9206 & 3.5442 & 4.3242\\
+P90/P10 & 7.8254 & 7.0200 & 8.7007\\
+P80/P20 & 3.9181 & 3.5421 & 4.3183\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -426,8 +475,12 @@ Five limitations apply.
 \item
   The bootstrap treats observations as independent draws. It
   carries sampling weights but not clustering or stratification, so
-  intervals from complex survey designs will usually be too narrow;
+  intervals from clustered survey designs will usually be too narrow;
   \CRANpkg{convey} provides design-based variance for those cases.
+  They are also too narrow when weights are very uneven. In a
+  simulation with 300 people and lognormal weights, nominal 95 per
+  cent intervals for the Gini covered the true value 89 per cent of
+  the time.
 \item
   The package does not reconcile survey income to national accounts,
   as the Distributional National Accounts (DINA) framework does.
@@ -444,22 +497,39 @@ Five limitations apply.
 
 \pkg{inequality} brings the standard indices, decompositions,
 poverty measures, and fiscal-redistribution diagnostics of applied
-distributional analysis behind one vector interface. All functions
-accept sampling weights, report bootstrap confidence intervals on
-request, and return S3 objects with print methods. Planned additions
-include design-based variance for clustered and stratified samples,
+distributional analysis behind one vector interface. Its measures
+accept sampling weights and return S3 objects with print methods, and
+its indices report bootstrap confidence intervals on request. Planned
+additions include design-based variance for clustered and stratified samples,
 national-accounts reconciliation helpers in the style of the
 Distributional National Accounts, and compiled code for large
 panels.
 Contributions and bug reports are welcome at
 \url{https://github.com/charlescoverdale/inequality}.
 
+\section*{Corrections}\label{corrections}
+\addcontentsline{toc}{section}{Corrections}
+
+This version replaces the one dated 5 December 2026. An audit of the package found errors in the code and in the paper. Two results change because the code was wrong or has changed:
+
+\begin{itemize}
+\tightlist
+\item
+  Figure \ref{fig:gic} measured growth at the top of each percentile bin but plotted it at the middle, so the last point was the growth of the single highest income. That point goes from 5.8 to 7.7 per cent. The curve shows total growth, not annualised growth.
+\item
+  Percentiles now follow Type 2, where the code used Type 4 and the paper said Type 7. In Table \ref{tab:compare}, P90/P10 goes from 7.828 to 7.825 and P80/P20 from 3.921 to 3.918.
+\end{itemize}
+
+The audit also found that income shares could leave out the richest person, and that bootstrap intervals were too narrow when the data had weights. No result in this paper was affected by either.
+
+Several statements in the earlier version were wrong. It said that the lognormal's Lorenz curve in the case study lies above the mixture's everywhere, so that no Atkinson index could reverse the ranking. It recommended the bootstrap for heavy-tailed incomes. It gave a definition of the within-group component that holds only for Theil L, said that the Wolfson index has a maximum, and described the Hoover index as absolute. It named arguments that \code{iq\_poverty()} and \code{iq\_concentration()} do not have, and its account of \code{iq\_kakwani()} was out of date. The DOI given for \citet{davidson2009reliable} led to a different article.
+
 \section*{Acknowledgements}\label{acknowledgements}
 \addcontentsline{toc}{section}{Acknowledgements}
 
 The author thanks Frank Cowell and Emmanuel Flachaire for comments on
-version 0.1.0, which led to confidence intervals for every measure and
-to support for negative incomes, and the R Core Team and CRAN
+version 0.1.0, which led to confidence intervals beyond the Gini and to
+support for negative incomes, and the R Core Team and CRAN
 maintainers for the infrastructure that supports open-source
 statistical software.
 

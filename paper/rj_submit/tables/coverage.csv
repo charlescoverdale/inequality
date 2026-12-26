@@ -1,0 +1,7 @@
+Distribution,Sample size,Asymptotic,Bootstrap
+Lognormal (sigma = 0.8),100,89.9,87.6
+Lognormal (sigma = 0.8),500,93.5,92.5
+Lognormal (sigma = 1.4),100,84.4,76.5
+Lognormal (sigma = 1.4),500,87.9,85.8
+Pareto,100,82.4,80.2
+Pareto,500,88.4,87.3

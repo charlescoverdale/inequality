@@ -153,8 +153,8 @@ cat(sprintf("fig2: CI width at n=100 = %.3f, at n=5000 = %.3f\n",
 # Figure 3: Bourguignon between-within decomposition.
 # -----------------------------------------------------------------------------
 set.seed(20260418)
-# Construct three grouping scenarios with the same total inequality but
-# different between-group share.
+# Three grouping scenarios with the same dispersion within groups but a
+# different spread of group means.
 n_grp <- 1500
 # Scenario A: small between-group difference.
 meanA <- rep(c(30000, 32000, 34000), length.out = n_grp)
@@ -219,20 +219,20 @@ p4 <- ggplot(df4, aes(x = pct, y = growth)) +
   geom_point(colour = ok_blue, size = 1.8) +
   annotate("text",
            x = 12, y = gic$mean_growth,
-           label = sprintf("mean growth = %.1f%%", 100 * gic$mean_growth),
+           label = sprintf("average of the 20 points = %.1f%%", 100 * gic$mean_growth),
            vjust = -0.6, hjust = 0, size = 3.1, family = fam,
            colour = "grey20") +
   scale_x_continuous(limits = c(0, 100), expand = c(0, 0),
                      breaks = seq(0, 100, 20)) +
   scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
   labs(x = "Income percentile",
-       y = "Annualised income growth") +
+       y = "Income growth between periods") +
   theme_wp(base_size = 10)
 
 ggsave(file.path(fig_dir, "fig4_gic.pdf"),
        p4, width = 5.5, height = 3.2, device = cairo_pdf)
 
-cat(sprintf("fig4: bottom decile growth %.1f%%, top decile %.1f%%\n",
+cat(sprintf("fig4: growth at P2.5 %.1f%%, at P97.5 %.1f%%\n",
             100 * df4$growth[1],
             100 * tail(df4$growth, 1)))
 
@@ -240,8 +240,8 @@ cat(sprintf("fig4: bottom decile growth %.1f%%, top decile %.1f%%\n",
 # Figure 5: Index sensitivity — Atkinson over inequality aversion epsilon.
 # -----------------------------------------------------------------------------
 set.seed(20260418)
-# Two distributions with similar Gini but different tail shapes: one
-# lognormal, one mixture with a heavy right tail.
+# Two distributions with different tail shapes: one lognormal, one mixture
+# with a heavy right tail.
 n5 <- 3000
 inc_ln  <- rlnorm(n5, meanlog = 10.5, sdlog = 0.75)
 # Mixture: 85% moderate lognormal + 15% very heavy top tail.

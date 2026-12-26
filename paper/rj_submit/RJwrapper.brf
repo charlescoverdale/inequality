@@ -4,7 +4,7 @@
 \backcite {theil1967information}{{1}{2.2}{section.2.2}}
 \backcite {shorrocks1980class}{{1}{2.2}{section.2.2}}
 \backcite {atkinson1970measurement}{{1}{2.2}{section.2.2}}
-\backcite {palma2011homogeneous}{{1}{2.2}{section.2.2}}
+\backcite {palma2011homogeneous}{{2}{2.2}{section.2.2}}
 \backcite {kolm1976unequal}{{2}{2.2}{section.2.2}}
 \backcite {bourguignon1979decomposable}{{2}{2.2}{section.2.2}}
 \backcite {shorrocks1980class}{{2}{2.2}{section.2.2}}
@@ -17,3 +17,6 @@
 \backcite {foster2010polarization}{{2}{2.2}{section.2.2}}
 \backcite {erreygers2009correcting}{{2}{2.2}{section.2.2}}
 \backcite {davidson2009reliable}{{2}{2.3}{section.2.3}}
+\backcite {wagstaff2005bounds}{{6}{2.5}{figure.caption.5}}
+\backcite {wolfson1994inequalities}{{7}{2.7}{section.2.7}}
+\backcite {davidson2009reliable}{{9}{2.11}{section.2.11}}

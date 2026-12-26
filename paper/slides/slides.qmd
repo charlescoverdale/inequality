@@ -3,7 +3,7 @@ title: "inequality"
 subtitle: "Inequality measurement, decomposition, and poverty analysis in R"
 author: "Charles Coverdale"
 institute: "London, United Kingdom"
-date: "2026-12-05"
+date: "2026-12-26"
 date-format: "MMMM YYYY"
 format:
   beamer:
@@ -37,8 +37,8 @@ and redistribution measures in a single reproducible R interface?
 
 \begin{center}
 \normalsize\itshape
-Eighteen functions, one \texttt{iq\_} interface, survey weights and a\\
-bootstrap confidence interval on every measure.
+Eighteen functions, one \texttt{iq\_} interface, survey weights throughout,\\
+and bootstrap confidence intervals on the indices.
 \end{center}
 
 ::: notes
@@ -68,7 +68,7 @@ Four stakeholder groups, four live use cases. 60 seconds.
 
 \vspace{0.5em}
 
-The gap: **a vector interface like `ineq`, with weights, decomposition, fiscal and health measures, and an interval on every index**.
+The gap: **a vector interface like `ineq`, with weights, decomposition, fiscal and health measures, and confidence intervals**.
 
 \vspace{0.3em}
 
@@ -85,17 +85,21 @@ between them. 45 seconds.
 ## What inequality offers
 
 1. **Coverage**: 18 functions across indices, decomposition, poverty, fiscal redistribution, and polarisation
-2. **Interface**: uniform `iq_` prefix; optional `weights` on every function; S3 objects with print methods
-3. **Inference**: `ci = TRUE` on every measure, with weights carried into the bootstrap; Davidson (2009) asymptotic intervals for the Gini\footnote{\scriptsize Davidson (2009), \textit{Reliable inference for the Gini index}, Journal of Econometrics 150(1).}
+2. **Interface**: uniform `iq_` prefix; optional `weights` on every measure; S3 objects with print methods
+3. **Inference**: `ci = TRUE` on every index, with weights carried into the bootstrap; asymptotic intervals for the Gini, after Davidson (2009)\footnote{\scriptsize Davidson (2009), \textit{Reliable inference for the Gini index}, Journal of Econometrics 150(1).}
 4. **Negative incomes**: `negatives = "keep"` for net wealth on the measures defined for it
 
 \vspace{0.5em}
 
-Version 0.2.1 on CRAN. Pure R, no network access; tests use `ineq` as a reference.
+Development version 0.2.2.9000, which corrects errors in the CRAN release, 0.2.2. Pure R, no network access; tests use `ineq` as a reference.
 
 ::: notes
 Intervals and negative incomes came in 0.2.0, after comments from
-Frank Cowell and Emmanuel Flachaire. Emphasise the weights argument:
+Frank Cowell and Emmanuel Flachaire. The Lorenz curve, the group
+decomposition, and the growth incidence curve have no intervals. The
+bootstrap is not the safer choice for heavy-tailed incomes: in the
+paper's simulations the asymptotic interval covers the true Gini more
+often. Emphasise the weights argument:
 it is the usability advantage over ineq. 45 seconds.
 :::
 
@@ -166,12 +170,13 @@ from left to right. 25 seconds.
 
 \vspace{-0.4em}
 
-{\footnotesize\itshape Synthetic panel, 5-percentile bins. Growth rises with the percentile: inequality-increasing growth.}
+{\footnotesize\itshape Synthetic panel, total growth at percentiles 2.5 to 97.5. Growth is higher at higher percentiles, so inequality rises.}
 ```
 
 ::: notes
-Ravallion-Chen (2003). The dashed line is mean growth; a curve below
-it at low percentiles signals growth that was not pro-poor. 25 seconds.
+Ravallion-Chen (2003). The dashed line is the average of the percentile
+growth rates, not growth in mean income; a curve below it at low
+percentiles signals growth that favoured higher incomes. 25 seconds.
 :::
 
 
@@ -211,9 +216,9 @@ Function families:
 
 - **Indices**: Gini, S-Gini, Theil (T, L), Atkinson, Kolm, Palma, Hoover, percentile ratios
 - **Distribution**: Lorenz curves; income shares (bottom 50, P50 to P90, P90 to P99, top 1)
-- **Decomposition**: Bourguignon between-within; concentration index (Erreygers)
+- **Decomposition**: Bourguignon between-within; concentration index (Erreygers, Wagstaff)
 - **Poverty**: FGT ($\alpha = 0, 1, 2$), Sen, Watts; growth incidence
-- **Redistribution**: Kakwani; redistributive effect
+- **Redistribution**: Kakwani; Reynolds-Smolensky; redistributive effect
 - **Polarisation**: Wolfson
 
 Imports: `cli`, `grDevices`, `graphics`, `stats`. \mbox{R $\geq$ 4.1.0.}
@@ -222,20 +227,20 @@ Imports: `cli`, `grDevices`, `graphics`, `stats`. \mbox{R $\geq$ 4.1.0.}
 ::: {.column width="40%"}
 
 \begin{block}{Uniform interface}
-Every function:
+Every measure:
 
-\texttt{iq\_*(x, weights, ...)}
+\texttt{iq\_*(x, ..., weights)}
 
-Returns an S3 object with a \texttt{print()} method. \texttt{ci = TRUE} adds \texttt{ci\_lower}, \texttt{ci\_upper}, \texttt{se}.
+Returns an S3 object with a \texttt{print()} method. For the indices, \texttt{ci = TRUE} adds confidence limits.
 \end{block}
 
 :::
 :::
 
 ::: notes
-Left lists the families. Note that iq_kakwani() labels the
-redistributive effect reynolds_smolensky; the two coincide only when
-the tax causes no reranking. 45 seconds.
+Left lists the families. iq_kakwani() returns both the
+Reynolds-Smolensky index and the redistributive effect; the two
+coincide only when the tax causes no reranking. 45 seconds.
 :::
 
 
@@ -291,13 +296,13 @@ parameter, so it is the natural device. 30 seconds.
 ```
 
 ::: notes
-The money slide. The lognormal Lorenz-dominates the mixture, so every
-Atkinson index ranks the mixture as more unequal. But by how much
-depends on epsilon: 2.1 times at 0.5, 1.3 times at 2. The mixture's
+The money slide. The mixture scores higher at every epsilon shown. But
+by how much depends on epsilon: 2.1 times at 0.5, 1.3 times at 2. The mixture's
 extra inequality sits in its upper tail (top 1 per cent share 17.6
 against 5.8 per cent); higher aversion weights the bottom, where the
-two differ less. Where Lorenz curves cross, the index decides even the
-sign. iq_compare() puts the standard set side by side. 90 seconds.
+two differ less. The Lorenz curves cross in the poorest 2.4 per cent, so
+even the sign depends on the index: the ranking reverses once epsilon
+passes about 4.6, though that rests on a handful of very low incomes. iq_compare() puts the standard set side by side. 90 seconds.
 :::
 
 
@@ -305,7 +310,7 @@ sign. iq_compare() puts the standard set side by side. 90 seconds.
 ## What inequality does not do
 
 - **Measurement, not survey design**: no replicate-weight or Taylor-series variance; pair with `survey`, `srvyr`, or `convey`
-- **Bootstrap assumes independent draws**: weights carried, but not clustering or stratification, so intervals from complex designs are too narrow
+- **Bootstrap assumes independent draws**: weights carried, but not clustering or stratification, so intervals from clustered designs are too narrow; very uneven weights also narrow them
 - **No top-coding correction**: Pareto tail interpolation is the user's job
 - **No national-accounts reconciliation** in the DINA style
 - **Pure R**: linked employer-employee panels would run faster in compiled code
@@ -331,7 +336,7 @@ for large panels. 45 seconds.
 \texttt{charlescoverdale.github.io/publications}
 \vspace{0.9em}
 
-\textbf{Acknowledgements.} Thanks to Frank Cowell and Emmanuel Flachaire for comments on version 0.1.0, which led to confidence intervals for every measure and support for negative incomes, and to the CRAN maintainers.
+\textbf{Acknowledgements.} Thanks to Frank Cowell and Emmanuel Flachaire for comments on version 0.1.0, which led to confidence intervals beyond the Gini and support for negative incomes, and to the CRAN maintainers.
 ```
 
 :::
