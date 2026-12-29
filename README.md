@@ -98,9 +98,9 @@ iq_gini(d$income, weights = d$weight, ci = TRUE)
 #> 
 #> -- Gini Coefficient ------------------------------------------------------------
 #> * Gini: 0.477
-#> * Corrected for sample size: 0.4775
+#> * Corrected for sample size: 0.4776
 #> * Observations: 1000
-#> * 95% interval: [0.4395, 0.5513]
+#> * 95% interval: [0.4395, 0.5514]
 ```
 
 The Gini runs from 0, where everyone has the same, towards 1, where one
@@ -175,8 +175,9 @@ iq_decompose(d$income, d$group, weights = d$weight)
 ```
 
 Average incomes differ a lot between the three groups. Even so, 73% of
-the inequality is among people in the same group. Closing the gaps
-between groups would leave most of it in place.
+the inequality is among people in the same group. That is not quite what
+would be left without the gaps between groups. If each group were scaled
+to the same average income, 59% of today’s figure would remain.
 
 ### 5. How many people are poor?
 
@@ -241,8 +242,10 @@ shortfall, as a share of the line and counting everyone else as zero, is
   need the same limits again
 - **How far to trust them.** In samples of 200 lognormal incomes, 95%
   intervals held the true Gini 93% of the time and the true top 1% share
-  80%. The package warns when a sample is too small. `?iq_intervals` has
-  the full table
+  80%. When rich people are less likely to answer, a few rows stand for
+  the top and intervals are too narrow. The package warns when it can
+  see a problem like that, but it cannot see that a sample holds no rich
+  people. `?iq_intervals` has the full tables
 - **Zeros** are accepted wherever the measure is defined. Theil L and
   the Atkinson index at 1 or more need every income to be above zero
 - **Negative values,** such as net debts, stop with an error unless you

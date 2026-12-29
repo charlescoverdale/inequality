@@ -37,7 +37,7 @@ pct <- function(name, digits = 1) {
 cover <- read.csv("../rj_submit/tables/coverage.csv")
 cover <- cover[cover$n <= 1000, ]
 row <- function(measure, population) {
-  x <- cover[cover$measure == measure & cover$population == population & !cover$weighted, ]
+  x <- cover[cover$measure == measure & cover$population == population & cover$weights == "none", ]
   stopifnot(x$n == c(30, 50, 200, 1000))
   paste(formatC(x$coverage, format = "f", digits = 0), collapse = " & ")
 }
@@ -147,7 +147,7 @@ The Gini is twice the area between each curve and the diagonal.
 
 ## Intervals: how often are they right?
 
-A 95% interval should hold the true value 95 times in 100. Out of 1,000 simulated samples, in per cent:
+A 95% interval should hold the true value 95 times in 100. Out of 1,000 simulated samples without weights, in per cent:
 
 ```{=latex}
 \vspace{0.2em}
@@ -335,10 +335,10 @@ number, so it is the natural device. 30 seconds.
 ::: notes
 The main slide. The mixture's extra inequality is at the top (a top 1 per
 cent share of `r pct("top1_mx")` against `r pct("top1_ln")` per cent). Higher
-aversion weights the bottom, where the two differ less. The Lorenz curves
-cross among the poorest `r pct("crossing")` per cent, so even the order depends
-on the index: it reverses once epsilon passes `r num("reversal", 1)`, though that
-rests on a handful of very low incomes. 90 seconds.
+aversion weights the bottom, where the two differ less. In the populations the
+mixture is the more unequal at every epsilon up to 40. In these samples the order
+reverses above `r num("reversal", 1)`, and that is an error: an index that averse
+rests on a handful of very low incomes, and a sample holds too few. 90 seconds.
 :::
 
 
@@ -347,12 +347,14 @@ rests on a handful of very low incomes. 90 seconds.
 
 - **Survey design**: intervals allow for weights but not for clusters or strata; use `convey`
 - **Small samples and heavy tails**: some intervals still fall short, and the paper says where
+- **Surveys that few rich people answer**: a few rows then stand for the top, and intervals are too narrow
 - **Missing rich people**: no correction for top-coding, or for people who do not answer surveys
 - **National accounts**: no reconciliation of survey incomes with national totals
 
 ::: notes
 Honest limits. The package warns when a sample is too small for its
-intervals. 45 seconds.
+intervals, or when the highest incomes carry large weights. It cannot see
+that a sample holds no rich people. 45 seconds.
 :::
 
 

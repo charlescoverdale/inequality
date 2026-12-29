@@ -109,6 +109,7 @@ An object of class `"iq_comparison"`, a list with:
 - `table`: A data frame with columns `measure` and `value`, and `ci_lower` and `ci_upper` if `ci = TRUE`.
 - `n`: Number of rows used.
 - `level`: The confidence level, or `NULL`.
+- `gini_corrected`: The Gini corrected for the size of the sample, as in `iq_gini()`, if `ci = TRUE`. Its interval is built around this value, which is a little above the one in the table, so in a very small sample the value in the table can lie below the interval.
 
 **Example**
 

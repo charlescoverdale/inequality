@@ -19,12 +19,15 @@ num <- function(name, digits = 2) formatC(value(name), format = "f", digits = di
 pct <- function(name, digits = 1) formatC(100 * value(name), format = "f", digits = digits)
 
 cover <- read.csv("tables/coverage.csv", check.names = FALSE)
-held <- function(measure, population, n, weighted = FALSE) {
-  x <- cover$coverage[cover$measure == measure & cover$population == population &
-                        cover$n == n & cover$weighted == weighted]
+found <- function(measure, population, n, weights = "none", what = "coverage") {
+  x <- cover[[what]][cover$measure == measure & cover$population == population &
+                       cover$n == n & cover$weights == weights]
   stopifnot(length(x) == 1)
-  formatC(x, format = "f", digits = 1)
+  x
 }
+held <- function(...) formatC(found(...), format = "f", digits = 1)
+# Lowest and highest of several, for "x to y per cent"
+span <- function(x) paste(formatC(range(x), format = "f", digits = 0), collapse = " to ")
 davidson <- read.csv("tables/davidson.csv")
 table_style <- function(k) kableExtra::kable_styling(k, latex_options = "HOLD_position")
 
@@ -59,26 +62,58 @@ table_style(k)
 
 
 ## ----coverage-----------------------------------------------------------------
-sizes <- sort(unique(cover$n[cover$measure == "Gini"]))
-wide <- function(weighted) {
-  one <- function(population) sapply(sizes, function(n) {
-    x <- cover[cover$population == population & cover$weighted == weighted & cover$n == n, ]
-    x$coverage[match(rows, x$measure)]
-  })
-  rows <- setdiff(unique(cover$measure), "Gini, percentile bootstrap")
-  data.frame(rows, one("Lognormal"), one("Heavy tail"))
-}
-both <- rbind(wide(FALSE), wide(TRUE))
-stopifnot(!anyNA(both))
+sizes <- c(30, 50, 200, 1000)
+populations <- c("Lognormal", "Heavy tail")
+rows <- setdiff(unique(cover$measure), "Gini, percentile bootstrap")
+by_size <- t(sapply(rows, function(m) unlist(lapply(populations, function(p) {
+  sapply(sizes, function(n) found(m, p, n))
+}))))
 k <- knitr::kable(
-  both, col.names = c("Measure", sizes, sizes),
-  caption = "Share of nominal 95 per cent intervals that held the true value, in per cent, by sample size. Each figure uses 1,000 samples with 199 bootstrap samples each. The simulation error is about 1 point.",
+  data.frame(rows, by_size), col.names = c("Measure", sizes, sizes), row.names = FALSE,
+  caption = "Samples without weights: share of nominal 95 per cent intervals that held the true value, in per cent, by sample size. Each figure uses 1,000 samples with 199 bootstrap samples each. The simulation error is about 1 point.",
   booktabs = TRUE, linesep = "", digits = 1, format = "latex"
 )
 k <- kableExtra::add_header_above(k, c(" " = 1, "Lognormal" = length(sizes), "Heavy tail" = length(sizes)))
-k <- kableExtra::pack_rows(k, "Without weights", 1, nrow(both) / 2)
-k <- kableExtra::pack_rows(k, "With weights", nrow(both) / 2 + 1, nrow(both))
 table_style(k)
+
+
+## ----weighted-----------------------------------------------------------------
+schemes <- c("rises", "falls", "steep", "few")
+by_weights <- t(sapply(rows, function(m) unlist(lapply(populations, function(p) {
+  sapply(schemes, function(w) found(m, p, 200, w))
+}))))
+k <- knitr::kable(
+  data.frame(rows, by_weights), col.names = c("Measure", rep(c("Rises", "Falls", "Steep", "Few"), 2)),
+  row.names = FALSE,
+  caption = "Samples of 200 with weights: share of nominal 95 per cent intervals that held the true value, in per cent, by kind of survey. Each figure uses 1,000 samples with 199 bootstrap samples each.",
+  booktabs = TRUE, linesep = "", digits = 1, format = "latex"
+)
+k <- kableExtra::add_header_above(k, c(" " = 1, "Lognormal" = 4, "Heavy tail" = 4))
+table_style(k)
+
+
+## ----giniweights--------------------------------------------------------------
+one <- function(w, what) unlist(lapply(populations, function(p) {
+  sapply(sizes, function(n) found("Gini", p, n, w, what))
+}))
+gini <- do.call(rbind, lapply(schemes, function(w) rbind(one(w, "coverage"), one(w, "warned"))))
+k <- knitr::kable(
+  data.frame(c(rbind(c("Rises", "Falls", "Steep", "Few"), "\\quad warned")), gini),
+  col.names = c("Survey", sizes, sizes), row.names = FALSE, escape = FALSE,
+  caption = "The Gini in the four kinds of survey, by sample size: share of nominal 95 per cent intervals that held the true value, and share of samples in which the package gave a warning, both in per cent.",
+  booktabs = TRUE, linesep = "", digits = 1, format = "latex"
+)
+k <- kableExtra::add_header_above(k, c(" " = 1, "Lognormal" = 4, "Heavy tail" = 4))
+table_style(k)
+
+
+## ----quiet, include = FALSE---------------------------------------------------
+cautioned <- c("Theil T", "Top 1% share", "P99/P50", "Atkinson (3)", "Gini, percentile bootstrap")
+quiet <- cover[cover$warned < 50 & !cover$measure %in% cautioned, ]
+worst <- quiet$weights == "steep" & quiet$population == "Heavy tail"
+least <- function(rows) floor(min(quiet$coverage[rows]))
+stopifnot(sapply(populations, found, measure = "Gini", n = 200, weights = "steep", what = "warned") > 99,
+          sapply(populations, found, measure = "Gini", n = 1000, weights = "steep", what = "warned") < 10)
 
 
 ## ----gini-ci, fig.cap = sprintf("Mean width of the 95 per cent interval for the Gini, by sample size, over 40 lognormal samples of each size (sigma = 0.8) with 399 bootstrap samples each. The width falls from %s with 100 people to %s with 5,000.", num("width_100"), num("width_5000", 3)), fig.alt = sprintf("A line chart of interval width against sample size on a logarithmic axis. The width falls from %s at 100 to %s at 5,000, steeply at first and then more gently.", num("width_100"), num("width_5000", 3))----
@@ -103,8 +138,11 @@ knitr::include_graphics("figures/fig4_atkinson.pdf")
 
 
 ## ----reversal, include = FALSE------------------------------------------------
-stopifnot(value("ln_6") > value("mx_6"), value("crossing") < 0.05,
-          value("reversed_share") > 0.4, value("reversed_share") < 0.7)
+stopifnot(value("ln_6") > value("mx_6"), value("true_ln_6") < value("true_mx_6"),
+          value("true_ln_6") > value("ln_6"), value("true_mx_6") > value("mx_6"),
+          value("true_mx_6") - value("mx_6") > value("true_ln_6") - value("ln_6"),
+          value("reversed_share") > 0.5, value("reversed_share") < 0.7,
+          abs(value("true_mx_2") / value("true_ln_2") - value("ratio_2")) < 0.05)
 
 
 ## ----example, echo = TRUE, eval = FALSE---------------------------------------

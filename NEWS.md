@@ -53,20 +53,31 @@ These faults are in version 0.2.2:
   small samples, a standard error to match, and a studentised bootstrap. The other
   measures use the last two steps with their own formulas. The poverty headcount
   uses Wilson's interval. Only percentile ratios keep the percentile bootstrap,
-  which works for them. `?iq_intervals` explains the method and shows how often
-  each interval was right.
+  which works for them as long as a few people lie beyond each percentile.
+  `?iq_intervals` explains the method and shows how often each interval was right.
 
 * `iq_gini()` also returns `gini_corrected`, the Gini corrected for the size of the
-  sample. `gini` has not changed.
+  sample. `gini` has not changed. With weights the correction leaves out each person's
+  pair with themselves, so for incomes of zero or more it cannot pass 1. `iq_compare()`
+  prints the corrected Gini too when `ci = TRUE`, because the interval is built around it.
 
 * With `weights`, people are drawn with equal probability and keep their weights.
   They were drawn in proportion to their weight, which left out the variation that
   weights add and made intervals too narrow.
 
-* A warning says when a sample is too small for its interval: below 30 people for the
-  Gini, Theil L, the Hoover index, percentile ratios and poverty, and below 200 for the
-  others. There is also one when fewer than about 10 people are below the poverty line, or
-  in the top part of `iq_shares()`.
+* A warning says when an interval is likely to be too narrow:
+    * the sample is worth fewer than 30 people for the Gini, Theil L, the Hoover index,
+      percentile ratios and poverty, or fewer than 200 for the others
+    * the highest incomes have large weights, as when rich people are less likely to
+      answer, so that few rows stand for the top
+    * fewer than 3 people lie beyond a percentile in `iq_percentile_ratio()`. The 95%
+      interval for P99/P50 with 50 people was right about 60% of the time
+    * `epsilon` is above 2 in `iq_atkinson()`. For Atkinson (3) and incomes with a heavy
+      tail the interval was right 72% of the time, even with 1,000 people
+    * fewer than about 10 people are in a part of `iq_shares()`, at either end, or below
+      the poverty line. Uneven weights count as fewer people
+
+  Not every bad interval gets a warning. `?iq_intervals` says which do not.
 
 * A measure that is `NA` has no interval. `iq_compare()` used to print one beside it.
 
@@ -98,6 +109,11 @@ These faults are in version 0.2.2:
 
 * `iq_atkinson()` works for any `epsilon`. It returned `-Inf` for very high values.
 
+* `iq_theil()` and `iq_decompose()` stop when `index` is so high that the result is too
+  large to store. They returned `Inf`.
+
+* Equal incomes give exactly 0. Rounding made some results slightly negative.
+
 * `iq_sample_data()` has unequal weights. They were all 1. The incomes are the same.
 
 * Rows with a weight of zero are left out and no longer count as people.
@@ -110,6 +126,9 @@ These faults are in version 0.2.2:
 
 * `iq_decompose()` accepts a factor for `group`, as documented. Printed group names appear
   as typed: one with braces was run as R code.
+
+* `iq_shares()` accepts breaks that miss 1 by a rounding error, such as
+  `cumsum(rep(0.1, 10))`.
 
 * `iq_shares()` names small parts correctly. With breaks at 0.99 and 0.999 the last two were
   called "Top 1%" and "Top 0%".

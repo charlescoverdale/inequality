@@ -56,12 +56,15 @@ num <- function(name, digits = 2) formatC(value(name), format = "f", digits = di
 pct <- function(name, digits = 1) formatC(100 * value(name), format = "f", digits = digits)
 
 cover <- read.csv("tables/coverage.csv", check.names = FALSE)
-held <- function(measure, population, n, weighted = FALSE) {
-  x <- cover$coverage[cover$measure == measure & cover$population == population &
-                        cover$n == n & cover$weighted == weighted]
+found <- function(measure, population, n, weights = "none", what = "coverage") {
+  x <- cover[[what]][cover$measure == measure & cover$population == population &
+                       cover$n == n & cover$weights == weights]
   stopifnot(length(x) == 1)
-  formatC(x, format = "f", digits = 1)
+  x
 }
+held <- function(...) formatC(found(...), format = "f", digits = 1)
+# Lowest and highest of several, for "x to y per cent"
+span <- function(x) paste(formatC(range(x), format = "f", digits = 0), collapse = " to ")
 davidson <- read.csv("tables/davidson.csv")
 table_style <- function(k) kableExtra::kable_styling(k, latex_options = "HOLD_position")
 ```
@@ -120,8 +123,9 @@ well off, if what is left were shared equally.
 off the Lorenz curve. The Palma ratio divides the share of the richest 10 per cent by
 that of the poorest 40 per cent. @palma2011homogeneous observed that the people in
 between tend to receive about half of national income and used the ratio to compare
-countries. @cobham2013palma gave it that name. Percentile ratios such as P90/P10 compare two incomes. All of
-these ignore transfers within the parts that they add up.
+countries. @cobham2013palma gave it that name. Shares and the Palma ratio ignore
+transfers within the parts that they add up. Percentile ratios such as P90/P10 compare two
+incomes and ignore every other income.
 
 **Poverty.** The measures of @foster1984class take a poverty line as given. The
 headcount is the share of people below it. The gap is their average shortfall as a
@@ -135,11 +139,12 @@ outside data. It imports \CRANpkg{cli}, \CRANpkg{rlang}, \code{graphics} and
 \code{stats}.
 
 Every function apart from the sample data generator takes a numeric vector as its
-first argument, with optional \code{weights} and an \code{na.rm} flag. Three have a
+first argument, with optional \code{weights} and an \code{na.rm} flag. Some have a
 setting of their own that matters: \code{epsilon} in \code{iq\_atkinson()},
-\code{index} in \code{iq\_theil()} and \code{iq\_decompose()}, and \code{line} in
-\code{iq\_poverty()}, which has no default because the choice of a poverty line is a
-decision for the analyst. Each function returns a list with a \code{print()} method,
+\code{index} in \code{iq\_theil()} and \code{iq\_decompose()}, \code{breaks} in
+\code{iq\_shares()}, \code{upper} and \code{lower} in \code{iq\_percentile\_ratio()},
+and \code{line} in \code{iq\_poverty()}, which has no default because the choice of a
+poverty line is a decision for the analyst. Each function returns a list with a \code{print()} method,
 and the Lorenz curve also has a \code{plot()} method.
 
 A weight says how many people a row stands for. In the estimates, a weight of 3 gives
@@ -231,10 +236,19 @@ error of a percentile ratio depends on the density of incomes at each percentile
 hard to estimate, so percentile ratios use the percentile bootstrap. The poverty headcount
 is a proportion and uses the interval of @wilson1927probable.
 
-Survey weights enter in two places. The correction becomes $1 / (1 - \sum_i p_i^2)$,
-where $p_i$ is the share of the total weight on row $i$. That is the weight of the pairs
-in which a person is compared with themselves, and with equal weights it gives
-$n / (n - 1)$ again. The bootstrap draws rows with equal probability and keeps their
+Survey weights enter in two places. The Gini compares every person with every other, and also
+with themselves, where the gap is always zero. The correction leaves out those pairs. With
+$p_i$ the share of the total weight on row $i$,
+
+$$
+\tilde G = \frac{\sum_{i \neq j} p_i p_j\, |y_i - y_j|}{\sum_{i \neq j} p_i p_j\, (y_i + y_j)}
+  = \frac{\hat G}{1 - \sum_i p_i^2\, y_i / \hat\mu}.
+$$
+
+If each weight is one over the chance of answering, and people answer independently, the
+expected values of the two sums are in the ratio of the true Gini. With equal weights the
+correction is $n / (n - 1)$ again, and for incomes of zero or more the result is never above
+1. The bootstrap draws rows with equal probability and keeps their
 weights, so that the variation in the weights counts too. This extension is the package's own and
 not Davidson's, so it is tested separately below.
 
@@ -262,31 +276,23 @@ the Atkinson index at 1, and adds income shares and poverty. Each figure is the
 share of 1,000 samples in which a nominal 95 per cent interval held the true value. Two
 populations are used. One is lognormal with $\sigma = 0.8$ (Gini 0.43). The other is
 log-logistic with shape 2.5 (Gini 0.40), whose top follows a Pareto law. Its variance is
-finite but its third moment is not, which makes very high incomes more common. In the
-weighted samples, the chance of answering the survey varies between people and rises with
-income, and the weight is one over that chance. The poverty line is the 20th percentile of
+finite but its third moment is not, which makes very high incomes more common.
+The poverty line is the 20th percentile of
 the population. The script is \code{paper/coverage.R} in the package's repository.
 
 ```{r coverage}
-sizes <- sort(unique(cover$n[cover$measure == "Gini"]))
-wide <- function(weighted) {
-  one <- function(population) sapply(sizes, function(n) {
-    x <- cover[cover$population == population & cover$weighted == weighted & cover$n == n, ]
-    x$coverage[match(rows, x$measure)]
-  })
-  rows <- setdiff(unique(cover$measure), "Gini, percentile bootstrap")
-  data.frame(rows, one("Lognormal"), one("Heavy tail"))
-}
-both <- rbind(wide(FALSE), wide(TRUE))
-stopifnot(!anyNA(both))
+sizes <- c(30, 50, 200, 1000)
+populations <- c("Lognormal", "Heavy tail")
+rows <- setdiff(unique(cover$measure), "Gini, percentile bootstrap")
+by_size <- t(sapply(rows, function(m) unlist(lapply(populations, function(p) {
+  sapply(sizes, function(n) found(m, p, n))
+}))))
 k <- knitr::kable(
-  both, col.names = c("Measure", sizes, sizes),
-  caption = "Share of nominal 95 per cent intervals that held the true value, in per cent, by sample size. Each figure uses 1,000 samples with 199 bootstrap samples each. The simulation error is about 1 point.",
+  data.frame(rows, by_size), col.names = c("Measure", sizes, sizes), row.names = FALSE,
+  caption = "Samples without weights: share of nominal 95 per cent intervals that held the true value, in per cent, by sample size. Each figure uses 1,000 samples with 199 bootstrap samples each. The simulation error is about 1 point.",
   booktabs = TRUE, linesep = "", digits = 1, format = "latex"
 )
 k <- kableExtra::add_header_above(k, c(" " = 1, "Lognormal" = length(sizes), "Heavy tail" = length(sizes)))
-k <- kableExtra::pack_rows(k, "Without weights", 1, nrow(both) / 2)
-k <- kableExtra::pack_rows(k, "With weights", nrow(both) / 2 + 1, nrow(both))
 table_style(k)
 ```
 
@@ -297,10 +303,11 @@ With 50 lognormal incomes, the interval for the Gini holds the true value
 `r held("Gini, percentile bootstrap", "Lognormal", 200)` per cent in the same samples. Three
 results need care.
 
-First, Theil T is the least reliable of the indices, because very high incomes move it most.
-With the heavy tail its interval holds the true value `r held("Theil T", "Heavy tail", 50)` per
-cent of the time with 50 people and still only `r held("Theil T", "Heavy tail", 1000)` per cent
-with 1,000. @davidson2007asymptotic found the same.
+First, Theil T is the least reliable of the indices in \code{iq\_compare()}, because very high
+incomes move it most. With the heavy tail its interval holds the true value
+`r held("Theil T", "Heavy tail", 50)` per cent of the time with 50 people and still only
+`r held("Theil T", "Heavy tail", 1000)` per cent with 1,000. @davidson2007asymptotic, who test
+hypotheses about this index, also find the bootstrap inaccurate when the tail is heavy.
 
 Second, a small sample says little about the top 1 per cent, which it may not contain. With
 200 people the interval holds the true share `r held("Top 1% share", "Lognormal", 200)` per cent
@@ -308,17 +315,88 @@ of the time (lognormal) or `r held("Top 1% share", "Heavy tail", 200)` per cent 
 With 1,000, and so 10 people at the top, the figures are
 `r held("Top 1% share", "Lognormal", 1000)` and `r held("Top 1% share", "Heavy tail", 1000)`, and
 with 5,000 they are `r held("Top 1% share", "Lognormal", 5000)` and
-`r held("Top 1% share", "Heavy tail", 5000)`.
+`r held("Top 1% share", "Heavy tail", 5000)`. The ratio of P99 to P50 has the same trouble in
+smaller samples: `r held("P99/P50", "Lognormal", 50)` per cent with 50 lognormal incomes.
 
-Third, weights make little difference to most measures. The exception is the poverty gap and
-severity in samples of 30, where poor people are less likely to answer and few are left: the
-interval for the gap holds the true value `r held("Poverty gap", "Lognormal", 30, TRUE)` per
-cent of the time, against `r held("Poverty gap", "Lognormal", 30)` without weights.
+Third, the Atkinson index with a high $\varepsilon$ rests on the lowest incomes. The log-logistic
+population has many incomes near zero, and at $\varepsilon = 3$ the interval holds the true value
+`r held("Atkinson (3)", "Heavy tail", 1000)` per cent of the time with 1,000 people, no better
+than with 30.
+
+With weights, it matters who answers the survey. Table \@ref(tab:weighted) uses samples of 200
+people and four kinds of survey. The weight is always one over the chance of answering.
+
+- **Rises**: the chance rises with income, from between 0.2 and 0.6 for the poorest to between
+  0.6 and 1 for the richest.
+- **Falls**: the same, but the chance falls with income.
+- **Steep**: the chance falls fast, from 1 in 2 at the median to 1 in 5 at four times the median.
+- **Few**: the chance has nothing to do with income, but a third of people are ten times harder
+  to reach, so about 1 row in 20 stands for a third of the population.
+
+```{r weighted}
+schemes <- c("rises", "falls", "steep", "few")
+by_weights <- t(sapply(rows, function(m) unlist(lapply(populations, function(p) {
+  sapply(schemes, function(w) found(m, p, 200, w))
+}))))
+k <- knitr::kable(
+  data.frame(rows, by_weights), col.names = c("Measure", rep(c("Rises", "Falls", "Steep", "Few"), 2)),
+  row.names = FALSE,
+  caption = "Samples of 200 with weights: share of nominal 95 per cent intervals that held the true value, in per cent, by kind of survey. Each figure uses 1,000 samples with 199 bootstrap samples each.",
+  booktabs = TRUE, linesep = "", digits = 1, format = "latex"
+)
+k <- kableExtra::add_header_above(k, c(" " = 1, "Lognormal" = 4, "Heavy tail" = 4))
+table_style(k)
+```
+
+```{r giniweights}
+one <- function(w, what) unlist(lapply(populations, function(p) {
+  sapply(sizes, function(n) found("Gini", p, n, w, what))
+}))
+gini <- do.call(rbind, lapply(schemes, function(w) rbind(one(w, "coverage"), one(w, "warned"))))
+k <- knitr::kable(
+  data.frame(c(rbind(c("Rises", "Falls", "Steep", "Few"), "\\quad warned")), gini),
+  col.names = c("Survey", sizes, sizes), row.names = FALSE, escape = FALSE,
+  caption = "The Gini in the four kinds of survey, by sample size: share of nominal 95 per cent intervals that held the true value, and share of samples in which the package gave a warning, both in per cent.",
+  booktabs = TRUE, linesep = "", digits = 1, format = "latex"
+)
+k <- kableExtra::add_header_above(k, c(" " = 1, "Lognormal" = 4, "Heavy tail" = 4))
+table_style(k)
+```
+
+Where rich people answer more often, the intervals do about as well as without weights. Where they
+answer less often, a few rows with large weights stand for the top, and most intervals are too narrow.
+In the steep survey of 200 people the interval for the Gini holds the true value
+`r held("Gini", "Lognormal", 200, "steep")` per cent of the time (lognormal) or
+`r held("Gini", "Heavy tail", 200, "steep")` per cent (heavy tail). Table \@ref(tab:giniweights)
+gives the Gini at other sizes. The package warns in every sample of up to 200 from the steep survey and in few of 1,000,
+where the heavy tail still leaves the interval short, at
+`r held("Gini", "Heavy tail", 1000, "steep")` per cent. Few people with
+very large weights do less harm to the Gini, but bring the poverty headcount down to
+`r span(sapply(sizes, function(n) sapply(populations, function(p) found("Poverty headcount", p, n, "few"))))`
+per cent, and that has no warning.
+
+```{r quiet, include = FALSE}
+cautioned <- c("Theil T", "Top 1% share", "P99/P50", "Atkinson (3)", "Gini, percentile bootstrap")
+quiet <- cover[cover$warned < 50 & !cover$measure %in% cautioned, ]
+worst <- quiet$weights == "steep" & quiet$population == "Heavy tail"
+least <- function(rows) floor(min(quiet$coverage[rows]))
+stopifnot(sapply(populations, found, measure = "Gini", n = 200, weights = "steep", what = "warned") > 99,
+          sapply(populations, found, measure = "Gini", n = 1000, weights = "steep", what = "warned") < 10)
+```
 
 The functions warn below 30 people for the Gini, Theil L, the Hoover index, percentile ratios
-and poverty, and below 200 for everything else. From those sizes up, apart from these three
-cases, every interval held the true value at least 88 per cent of the time. That is still
-less than 95, so an interval from a small sample is best read as a little too narrow.
+and poverty, and below 200 for everything else. They count uneven weights as fewer people. They also warn
+when the highest incomes have large weights and the sample is small for that, when fewer than 3 people lie beyond a percentile
+(for a 95 per cent interval), when $\varepsilon$ is above 2, and when fewer than about 10 people are in a part of the
+income shares or below the poverty line. Leave out Theil T, P99/P50, the top 1 per cent and
+$\varepsilon = 3$. Then, wherever fewer than half of the samples gave a warning, the intervals
+held the true value at least `r least(quiet$weights == "none")` per cent of the time without
+weights and `r least(quiet$weights != "none" & !worst)` per cent with them, except in the steep survey
+with the heavy tail, where it was `r least(worst)` per cent. That is still less than 95, so an interval
+from a small sample is best read as a little too narrow.
+
+The rule for large weights at the top was found by trial, in designs like these, and has no theory behind it.
+A missing warning is no promise either: nothing in a sample shows that it holds no rich people.
 
 ## How wide they are
 
@@ -338,7 +416,10 @@ knitr::include_graphics("figures/fig2_gini_ci.pdf")
 [@bourguignon1979decomposable]. The part between groups is the inequality that would
 remain if everyone had the average income of their group. The part within groups is a
 weighted average of the groups' own indices, with income shares as weights for Theil T and
-population shares for Theil L. The two parts add up exactly. Figure
+population shares for Theil L. For other values of $\alpha$ the weights do not add to one. The
+two parts add up exactly. The part within groups is not, in general, what would be left if
+every group had the same average: that is true only for Theil L, because the weights of the
+others depend on the averages. Figure
 \@ref(fig:decompose) shows Theil T for three sets of groups that have the same spread inside
 each group and different averages.
 
@@ -388,17 +469,24 @@ knitr::include_graphics("figures/fig4_atkinson.pdf")
 ```
 
 ```{r reversal, include = FALSE}
-stopifnot(value("ln_6") > value("mx_6"), value("crossing") < 0.05,
-          value("reversed_share") > 0.4, value("reversed_share") < 0.7)
+stopifnot(value("ln_6") > value("mx_6"), value("true_ln_6") < value("true_mx_6"),
+          value("true_ln_6") > value("ln_6"), value("true_mx_6") > value("mx_6"),
+          value("true_mx_6") - value("mx_6") > value("true_ln_6") - value("ln_6"),
+          value("reversed_share") > 0.5, value("reversed_share") < 0.7,
+          abs(value("true_mx_2") / value("true_ln_2") - value("ratio_2")) < 0.05)
 ```
 
-Even the order is not safe, because the Lorenz curves cross. Among the poorest
-`r pct("crossing")` per cent, the mixture's curve is the higher one. With enough aversion
-that end decides the comparison: the order reverses once $\varepsilon$ passes
-`r num("reversal", 1)`, and at 6 the lognormal scores `r num("ln_6")` and the mixture
-`r num("mx_6")`. An index that averse rests on a handful of very low incomes, so the reversal
-is fragile. In 1,000 new pairs of samples it appeared at $\varepsilon = 6$ in
-`r pct("reversed_share", 0)` per cent.
+A sample is a poor guide to the index at a high $\varepsilon$. In these two samples the order
+reverses once $\varepsilon$ passes `r num("reversal", 1)`, and at 6 the lognormal scores
+`r num("ln_6")` and the mixture `r num("mx_6")`. That is an error. The incomes come from known
+distributions, so the true values can be worked out: `r num("true_ln_6")` and
+`r num("true_mx_6")`. The mixture is the more unequal population at every $\varepsilon$ up to 40. An
+index that averse rests on the very lowest incomes, and 3,000 people include too few of
+them, so both samples score too low and the mixture by more. In 1,000 new pairs of samples
+the order at $\varepsilon = 6$ was wrong in `r pct("reversed_share", 0)` per cent. At
+$\varepsilon = 2$ the true values are `r num("true_ln_2")` and `r num("true_mx_2")`, close to
+the samples'. \code{iq\_atkinson()} warns that the interval is not to be trusted when
+$\varepsilon$ is above 2.
 
 A claim that one population is more unequal than another should therefore name the index, and it
 is worth checking whether others agree. That is what \code{iq\_compare()} is for.
@@ -435,17 +523,19 @@ follows R's random number stream: call \code{set.seed()} first to get the same l
 1. **Survey design.** Intervals allow for weights but not for clusters or strata, so they are
    usually too narrow for surveys that have them. \CRANpkg{convey} handles those designs.
 2. **Small samples and heavy tails.** Table \@ref(tab:coverage) shows where intervals fall
-   short. The package warns when a sample is too small for its interval, counting uneven
-   weights as fewer people, and when the top part in \code{iq\_shares()} or the group below the
-   poverty line has fewer than about 10.
-3. **What the data leave out.** Surveys miss many of the richest people, and tax data can be
+   short. The package warns in most of these cases, but not for Theil T with a heavy tail.
+3. **Surveys that few rich people answer.** A few rows with large weights then stand for the top, and
+   intervals are too narrow (Tables \@ref(tab:weighted) and \@ref(tab:giniweights)). The package warns
+   when the highest incomes have large weights, but the interval is no better for it.
+4. **What the data leave out.** Surveys miss many of the richest people, and tax data can be
    capped at the top. No interval allows for that, and the package does not correct for it.
-4. **Group decomposition** has no intervals.
+5. **Group decomposition** has no intervals.
 
 # Changes since earlier versions {-}
 
-This version replaces those dated 5 and 26 December 2026. The package has been cut from 18
-functions to `r length(getNamespaceExports("inequality"))`, and its intervals have changed.
+This version replaces those of 5 and 26 December 2026 and an earlier one of 29 December.
+Since the first two, the package has been cut from 18 functions to
+`r length(getNamespaceExports("inequality"))`, and its intervals have changed.
 
 - Sections and figures on growth incidence, tax progressivity, polarisation, health
   concentration and the S-Gini and Kolm indices are gone, with the functions behind them.
@@ -460,10 +550,15 @@ functions to `r length(getNamespaceExports("inequality"))`, and its intervals ha
   package no longer has it.
 - Table \@ref(tab:compare) now uses survey weights, so its values differ from before. Without
   weights, all nine are the same as in the version of 26 December.
-- The version of 5 December had several wrong statements about results that remain here. It said
-  that the lognormal's Lorenz curve in the case study lies above the mixture's everywhere, so
-  that no Atkinson index could reverse the order. It gave a definition of the part within groups
-  that holds only for Theil L. It said that percentiles were Type 7.
+- The versions of 26 and 29 December said that the order of the two populations in the case
+  study reverses at a high $\varepsilon$. That was wrong: only the samples do so.
+- The earlier version of 29 December tested weights in one case, where richer people answer
+  more often, and said that weights make little difference. In the opposite case they
+  matter much more, as Table \@ref(tab:weighted) shows.
+- The version of 5 December said that the lognormal's Lorenz curve in the case study lies
+  above the mixture's everywhere. It does not, although it was right that the order does not
+  reverse. It gave a definition of the part within groups that holds only for Theil L, and
+  said that percentiles were Type 7.
 
 # Acknowledgements {-}
 

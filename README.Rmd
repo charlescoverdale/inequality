@@ -18,7 +18,7 @@ room <- c(rep(20000, 9), 1e6)
 cover <- read.csv("paper/rj_submit/tables/coverage.csv")
 held <- function(measure, n, population = "Lognormal") {
   x <- cover$coverage[cover$measure == measure & cover$n == n &
-                        cover$population == population & !cover$weighted]
+                        cover$population == population & cover$weights == "none"]
   stopifnot(length(x) == 1)
   fmt(x)
 }
@@ -135,10 +135,14 @@ iq_decompose(d$income, d$group, weights = d$weight)
 
 ```{r, include = FALSE}
 s <- iq_decompose(d$income, d$group, weights = d$weight)
-stopifnot(s$within / s$total > 0.6)
+# The same people if every group had the average income of the whole
+average <- tapply(d$income * d$weight, d$group, sum) / tapply(d$weight, d$group, sum)
+level <- d$income * weighted.mean(d$income, d$weight) / average[as.character(d$group)]
+left <- iq_theil(as.numeric(level), weights = d$weight)$value / s$total
+stopifnot(s$within / s$total > 0.6, left > 0.5, left < s$within / s$total)
 ```
 
-Average incomes differ a lot between the three groups. Even so, `r fmt(100 * s$within / s$total)`% of the inequality is among people in the same group. Closing the gaps between groups would leave most of it in place.
+Average incomes differ a lot between the three groups. Even so, `r fmt(100 * s$within / s$total)`% of the inequality is among people in the same group. That is not quite what would be left without the gaps between groups. If each group were scaled to the same average income, `r fmt(100 * left)`% of today's figure would remain.
 
 ### 5. How many people are poor?
 
@@ -192,7 +196,7 @@ About `r fmt(100 * p$headcount, 1)`% of people are below a line of 20,000. Witho
 
 - **Getting at the numbers.** Each function returns a list. `iq_gini(x)$gini` is the number itself, and `iq_compare(x)$table` a data frame
 - **Intervals.** Add `ci = TRUE`. The Lorenz curve and the group split have none. The bootstrap is random, so call `set.seed()` first if you need the same limits again
-- **How far to trust them.** In samples of 200 lognormal incomes, 95% intervals held the true Gini `r held("Gini", 200)`% of the time and the true top 1% share `r held("Top 1% share", 200)`%. The package warns when a sample is too small. `?iq_intervals` has the full table
+- **How far to trust them.** In samples of 200 lognormal incomes, 95% intervals held the true Gini `r held("Gini", 200)`% of the time and the true top 1% share `r held("Top 1% share", 200)`%. When rich people are less likely to answer, a few rows stand for the top and intervals are too narrow. The package warns when it can see a problem like that, but it cannot see that a sample holds no rich people. `?iq_intervals` has the full tables
 - **Zeros** are accepted wherever the measure is defined. Theil L and the Atkinson index at 1 or more need every income to be above zero
 - **Negative values,** such as net debts, stop with an error unless you set `negatives = "keep"`
 - **Missing values** stop with an error unless you set `na.rm = TRUE`

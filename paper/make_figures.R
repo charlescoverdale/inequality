@@ -255,16 +255,26 @@ note(gini_ln = iq_gini(inc_ln)$gini, gini_mx = iq_gini(inc_mx)$gini,
      top1_ln = shares(inc_ln)[4], top1_mx = shares(inc_mx)[4],
      max_ln = atk(inc_ln, 2.5), max_mx = atk(inc_mx, 2.5))
 
-# The mixture's Lorenz curve starts above the lognormal's and then crosses it
-curves <- list(iq_lorenz(inc_ln)$curve, iq_lorenz(inc_mx)$curve)
-above <- curves[[2]]$cum_income[-1] > curves[[1]]$cum_income[-1]
-first_below <- which(!above)[1]
-stopifnot(above[1], !above[first_below:(n4 - 1)])
-note(crossing = curves[[1]]$cum_pop[first_below])
+# The true values, from the moments of the two distributions:
+# E(x^k) = exp(k m + k^2 s^2 / 2) for a lognormal, and an average of two for the mixture
+true_atk <- function(e, share, m, s) {
+  moment <- function(k) sum(share * exp(k * m + k^2 * s^2 / 2))
+  if (e == 1) return(1 - exp(sum(share * m)) / moment(1))
+  1 - moment(1 - e)^(1 / (1 - e)) / moment(1)
+}
+true_ln <- function(e) true_atk(e, 1, 10.5, 0.75)
+true_mx <- function(e) true_atk(e, c(0.85, 0.15), c(10.3, 11.8), c(0.55, 1.10))
+stopifnot(abs(true_ln(2) - (1 - exp(-0.75^2))) < 1e-12)
+# The mixture is the more unequal one at every aversion
+every <- seq(0.05, 40, 0.05)
+stopifnot(vapply(every, true_mx, 0) > vapply(every, true_ln, 0))
 
-# Enough aversion reverses the ranking. How often does that happen in new samples?
+# The samples put the two in the wrong order when aversion is high, because the index
+# then rests on a few very low incomes. How often does that happen in new samples?
 note(reversal = uniroot(function(e) atk(inc_mx, e) - atk(inc_ln, e), c(2.5, 6))$root,
-     ln_6 = atk(inc_ln, 6), mx_6 = atk(inc_mx, 6))
+     ln_6 = atk(inc_ln, 6), mx_6 = atk(inc_mx, 6),
+     true_ln_2 = true_ln(2), true_mx_2 = true_mx(2),
+     true_ln_6 = true_ln(6), true_mx_6 = true_mx(6))
 set.seed(20261228)
 reversed <- replicate(1000, {
   a <- rlnorm(n4, meanlog = 10.5, sdlog = 0.75)
