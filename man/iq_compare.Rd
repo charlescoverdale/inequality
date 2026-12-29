@@ -2,7 +2,7 @@
 % Please edit documentation in R/compare.R
 \name{iq_compare}
 \alias{iq_compare}
-\title{Compare inequality measures}
+\title{Several inequality measures side by side}
 \usage{
 iq_compare(
   x,
@@ -15,66 +15,57 @@ iq_compare(
 )
 }
 \arguments{
-\item{x}{Numeric vector of incomes (strictly positive by default; see
-\code{negatives}).}
+\item{x}{Numeric vector of incomes, one for each person or household.}
 
-\item{weights}{Optional numeric vector of survey weights.}
+\item{weights}{Optional numeric vector of survey weights: how many people each
+row stands for. Rows with a weight of zero are left out.}
 
-\item{na.rm}{Logical. Remove \code{NA} values? Default \code{FALSE}.}
+\item{na.rm}{Remove rows with missing values? Default \code{FALSE}, which stops if
+there are any.}
 
-\item{ci}{Logical. Compute bootstrap CIs for every measure in the
-table? Default \code{FALSE}. People are
-resampled with equal probability and keep their weight, so \code{weights} are
-treated as sampling weights. Strata and clusters are not accounted for.}
+\item{ci}{Compute a confidence interval? Default \code{FALSE}. See \link{iq_intervals}
+for the method, and for how often the intervals held the true value in
+tests.}
 
-\item{R}{Integer. Number of bootstrap replicates. Default \code{1000}.}
+\item{R}{Number of bootstrap samples, 100 or more. Default \code{1000}.}
 
-\item{level}{Numeric. Confidence level. Default \code{0.95}.}
+\item{level}{Confidence level, between 0 and 1. Default \code{0.95}.}
 
-\item{negatives}{Character. \code{"error"} (default) requires strictly
-positive \code{x}; \code{"keep"} permits zero or negative values, with \code{NA}
-returned for measures that are undefined on those values.}
+\item{negatives}{\code{"error"} (default) stops if \code{x} has negative values. \code{"keep"}
+allows them.}
 }
 \value{
-An S3 object of class \code{"iq_comparison"} with elements:
+An object of class \code{"iq_comparison"}, a list with:
 \describe{
-\item{table}{data.frame with columns \code{measure}, \code{value}, and (when
-\code{ci = TRUE}) \code{ci_lower} and \code{ci_upper}.}
-\item{n}{Integer. Number of observations.}
-\item{level}{Numeric or \code{NULL}. Confidence level.}
+\item{table}{A data frame with columns \code{measure} and \code{value}, and \code{ci_lower}
+and \code{ci_upper} if \code{ci = TRUE}.}
+\item{n}{Number of rows used.}
+\item{level}{The confidence level, or \code{NULL}.}
 }
 }
 \description{
-Computes all major inequality indices on the same data and returns a
-summary table for easy comparison.
+Computes nine measures for the same data and returns them in one table: the
+Gini, Theil T and L, the Atkinson index at two levels of aversion, the Palma
+ratio, the Hoover index, P90/P10 and P80/P20. Different measures look at
+different parts of the distribution, so it is worth seeing whether they agree.
 }
 \details{
-When \code{ci = TRUE} the function runs a single bootstrap loop, recomputing
-every measure on each resample. This is far cheaper than calling each
-measure with its own \code{ci = TRUE} and produces a CI for every row of the
-table.
+The Hoover index is the share of all income that would have to change hands to
+give everyone the same. The others have their own functions and help pages, and
+the table gives the same answers.
 
-By default \code{iq_compare()} requires strictly positive values because the
-Theil and Atkinson rows are mathematically undefined at zero or below.
-Pass \code{negatives = "keep"} to permit zero or negative values: the
-Theil and Atkinson rows are returned as \code{NA} in that case, while the
-Gini, S-Gini, Kolm, Wolfson, Palma, Hoover and percentile-ratio rows
-are computed using the formulas appropriate for that input. Rows that need
-a positive mean are \code{NA} when the mean is zero or below.
+A measure that is undefined for your data is \code{NA}, with a warning that names it.
+Theil L and the Atkinson index at 1 need every income to be above zero. With
+\code{negatives = "keep"}, negative values rule out all Theil and Atkinson rows as
+well, and rows that divide by something that is zero or below are \code{NA}.
 
-The percentile ratios and the median in the Wolfson index use the inverse of
-the weighted distribution function. Where it is flat at the percentile, the
-two neighbouring values are averaged (type 2 in \code{\link[stats:quantile]{stats::quantile()}}). The
-Wolfson row is on the scale described in \code{\link[=iq_polarisation]{iq_polarisation()}}.
+With \code{ci = TRUE}, all intervals come from the same bootstrap samples, which
+is quicker than calling each function.
 }
 \examples{
 d <- iq_sample_data("income")
-iq_compare(d$income)
+iq_compare(d$income, weights = d$weight)
 
-# CIs for every measure in the table (one bootstrap loop, all rows)
-iq_compare(d$income, ci = TRUE, R = 200)
-
-# Wealth distributions can include negatives
-wealth <- c(-5000, 0, 5000, 20000, 80000, 250000, 1e6)
-iq_compare(wealth, negatives = "keep")
+# An interval for every row
+iq_compare(d$income, weights = d$weight, ci = TRUE)
 }

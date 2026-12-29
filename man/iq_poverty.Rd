@@ -15,57 +15,76 @@ iq_poverty(
 )
 }
 \arguments{
-\item{x}{Numeric vector of incomes (non-negative).}
+\item{x}{Numeric vector of incomes, one for each person or household.}
 
-\item{line}{Numeric. The poverty line. Required.}
+\item{line}{The poverty line: one number above zero, in the units of \code{x}.}
 
-\item{weights}{Optional numeric vector of survey weights.}
+\item{weights}{Optional numeric vector of survey weights: how many people each
+row stands for. Rows with a weight of zero are left out.}
 
-\item{na.rm}{Logical. Remove \code{NA} values? Default \code{FALSE}.}
+\item{na.rm}{Remove rows with missing values? Default \code{FALSE}, which stops if
+there are any.}
 
-\item{ci}{Logical. Compute bootstrap confidence intervals on the
-headcount, gap, severity, and Sen indices? Default \code{FALSE}. People are
-resampled with equal probability and keep their weight, so \code{weights} are
-treated as sampling weights. Strata and clusters are not accounted for.}
+\item{ci}{Compute a confidence interval? Default \code{FALSE}. See \link{iq_intervals}
+for the method, and for how often the intervals held the true value in
+tests.}
 
-\item{R}{Integer. Number of bootstrap replicates. Default \code{1000}.}
+\item{R}{Number of bootstrap samples, 100 or more. Default \code{1000}.}
 
-\item{level}{Numeric. Confidence level. Default \code{0.95}.}
+\item{level}{Confidence level, between 0 and 1. Default \code{0.95}.}
 }
 \value{
-An S3 object of class \code{"iq_poverty"} with elements:
+An object of class \code{"iq_poverty"}, a list with:
 \describe{
-\item{headcount}{Numeric. FGT(0): proportion below the poverty line.}
-\item{gap}{Numeric. FGT(1): average normalised gap.}
-\item{severity}{Numeric. FGT(2): average squared normalised gap.}
-\item{sen}{Numeric. Sen index.}
-\item{watts}{Numeric. Watts index.}
-\item{line}{Numeric. The poverty line used.}
-\item{n}{Integer. Number of observations.}
-\item{n_poor}{Integer. Number of observations below the line.}
-\item{ci}{Optional list of bootstrap CIs for the four standard FGT/Sen
-measures (each a list with \code{lower} and \code{upper}).}
-\item{level}{Numeric or \code{NULL}. Confidence level.}
+\item{headcount, gap, severity}{The three measures, from 0 to 1.}
+\item{line}{The poverty line.}
+\item{n}{Number of rows used.}
+\item{n_poor}{Number of rows below the line.}
+\item{ci}{If \code{ci = TRUE}, a list with \code{headcount}, \code{gap} and \code{severity}, each
+with \code{lower} and \code{upper}. Otherwise \code{NULL}.}
+\item{level}{The confidence level, or \code{NULL}.}
 }
 }
 \description{
-Computes the Foster-Greer-Thorbecke (FGT) family of poverty measures,
-plus the Sen index and the Watts index. All measures require a poverty
-line.
+Computes three measures of poverty for a poverty line that you choose. They are
+the Foster, Greer and Thorbecke (1984) family, each answering one more question
+than the last:
+}
+\details{
+\itemize{
+\item \strong{Headcount}: what share of people are below the line?
+\item \strong{Gap}: how far below? The average shortfall as a share of the line, with a
+shortfall of zero for people above it.
+\item \strong{Severity}: the average of the squared shortfalls, which counts people far
+below the line for more.
+}
+
+Someone exactly on the line does not count as poor.
+
+Intervals take the line as known. If you set it from the same data, for example
+at 60\% of the median, they leave out that extra uncertainty.
+
+The interval for the headcount is Wilson's, which also works when nobody in the
+sample is poor. The other two use the bootstrap; see \link{iq_intervals}. They need
+about 10 people below the line to be reliable (Davidson and Flachaire 2007), and
+the function warns when there are fewer.
 }
 \examples{
 d <- iq_sample_data("income")
-# Poverty line at the 20th percentile
-p20 <- quantile(d$income, 0.20)
-iq_poverty(d$income, line = p20)
+iq_poverty(d$income, line = 20000)
 
-# With bootstrap CIs
-iq_poverty(d$income, line = p20, ci = TRUE, R = 200)
+# With survey weights and confidence intervals
+iq_poverty(d$income, line = 20000, weights = d$weight, ci = TRUE)
 }
 \references{
-Foster, J., Greer, J. and Thorbecke, E. (1984). "A Class of Decomposable
-Poverty Measures." \emph{Econometrica}, 52(3), 761--766.
+Davidson, R. and Flachaire, E. (2007). "Asymptotic and bootstrap inference for
+inequality and poverty measures." \emph{Journal of Econometrics}, 141(1), 141-166.
+\doi{10.1016/j.jeconom.2007.01.009}
 
-Sen, A. (1976). "Poverty: An Ordinal Approach to Measurement."
-\emph{Econometrica}, 44(2), 219--231.
+Foster, J., Greer, J. and Thorbecke, E. (1984). "A Class of Decomposable Poverty
+Measures." \emph{Econometrica}, 52(3), 761-766. \doi{10.2307/1913475}
+
+Wilson, E. B. (1927). "Probable Inference, the Law of Succession, and
+Statistical Inference." \emph{Journal of the American Statistical Association},
+22(158), 209-212. \doi{10.1080/01621459.1927.10502953}
 }

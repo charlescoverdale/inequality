@@ -1,183 +1,124 @@
-# Internal helpers (not exported)
+# Checks on input, and the weighted quantile and Lorenz curve that several
+# functions share. Nothing here is exported.
 
-# Validate and prepare inputs shared across all functions.
+# Check a set of incomes and its weights, and drop what cannot be used.
 #
-# `negatives` controls how negative values are handled:
-#   "error" - abort if any x < 0 (or x <= 0 when require_strictly_positive = TRUE)
-#   "keep"  - permit negatives; the caller's formula decides what to do with them
-#
-# `require_positive` and `require_strictly_positive` are still respected when
-# negatives = "error". When negatives = "keep" they are bypassed; the caller is
-# responsible for producing sensible output (e.g. NA with a warning) where the
-# index is undefined for non-positive support. `can_keep` says whether the
-# caller has a `negatives` argument to point the user to.
-validate_inputs <- function(x, weights = NULL, na.rm = FALSE,
-                            require_positive = FALSE,
-                            require_strictly_positive = FALSE,
-                            negatives = c("error", "keep"),
-                            can_keep = TRUE) {
-  negatives <- match.arg(negatives)
-
+# `negatives` is "error" or "keep". `zeros` is FALSE for an index that needs
+# every income above zero. `hint` says what to do about values that are refused.
+# Returns the incomes, the weights as shares that add to 1, and `keep`, the
+# positions of the rows used, so that a caller can cut a group variable down to
+# the same rows. Rows with zero weight stand for nobody and are left out.
+.check_data <- function(x, weights = NULL, na.rm = FALSE, negatives = "error",
+                        zeros = TRUE, hint = NULL, missing = NULL,
+                        call = caller_env()) {
+  .check_flag(na.rm, "na.rm", call = call)
   if (!is.numeric(x)) {
-    cli_abort("{.arg x} must be a numeric vector.")
+    cli_abort("{.arg x} must be a numeric vector.", call = call)
   }
-  if (length(x) < 2L) {
-    cli_abort("{.arg x} must have at least 2 observations.")
-  }
-
   if (!is.null(weights)) {
     if (!is.numeric(weights)) {
-      cli_abort("{.arg weights} must be a numeric vector.")
+      cli_abort("{.arg weights} must be a numeric vector.", call = call)
     }
     if (length(weights) != length(x)) {
-      cli_abort("{.arg weights} must have the same length as {.arg x}.")
-    }
-    if (any(weights < 0, na.rm = TRUE)) {
-      cli_abort("{.arg weights} must be non-negative.")
+      cli_abort("{.arg weights} must have the same length as {.arg x}: {length(weights)} and {length(x)}.", call = call)
     }
   }
+  # Whole numbers in R cannot go above 2.1 billion, which a sum of weights can
+  x <- as.double(x)
+  weights <- if (is.null(weights)) rep(1, length(x)) else as.double(weights)
 
-  # Handle NAs
-  if (na.rm) {
-    keep <- !is.na(x)
-    if (!is.null(weights)) keep <- keep & !is.na(weights)
-    x <- x[keep]
-    if (!is.null(weights)) weights <- weights[keep]
-  } else {
-    if (anyNA(x)) cli_abort("{.arg x} contains {.val NA} values. Set {.code na.rm = TRUE} to remove them.")
-    if (!is.null(weights) && anyNA(weights)) {
-      cli_abort("{.arg weights} contains {.val NA} values. Set {.code na.rm = TRUE} to remove them.")
+  gone <- is.na(x) | is.na(weights)
+  if (!is.null(missing)) gone <- gone | missing
+  if (any(gone) && !na.rm) {
+    where <- if (anyNA(x)) "x" else if (anyNA(weights)) "weights" else "group"
+    cli_abort("{.arg {where}} contains {.val {NA}} values. Set {.code na.rm = TRUE} to remove those rows.", call = call)
+  }
+  for (v in c("x", "weights")) {
+    if (any(is.infinite(get(v)))) {
+      cli_abort("{.arg {v}} contains infinite values.", call = call)
     }
   }
-
-  if (length(x) < 2L) {
-    cli_abort("Fewer than 2 non-missing observations remain after removing {.val NA}s.")
+  if (any(weights < 0, na.rm = TRUE)) {
+    cli_abort("{.arg weights} must not be negative.", call = call)
   }
 
-  if (negatives == "error") {
-    if (require_positive && any(x < 0)) {
-      hint <- if (can_keep) "Set {.code negatives = \"keep\"} to permit negative values."
-      cli_abort(c("{.arg x} must be non-negative for this index.", "i" = hint))
-    }
-    if (require_strictly_positive && any(x <= 0)) {
-      # No negatives = "keep" suggestion here: GE(0), GE(1), and Atkinson with
-      # epsilon >= 1 are mathematically undefined for non-positive values, and
-      # the wrappers do not expose a `negatives` argument. Direct the user to
-      # measures that admit zero or negative support.
-      cli_abort(c(
-        "{.arg x} must be strictly positive for this index.",
-        "i" = "Use {.fun iq_gini}, {.fun iq_sgini}, {.fun iq_kolm}, or {.fun iq_hoover} for distributions containing zero or negative values."
-      ))
-    }
+  keep <- which(!gone & weights > 0)
+  if (length(keep) < 2L) {
+    cli_abort("{.arg x} needs at least 2 values that are not missing and have a weight above zero.", call = call)
+  }
+  x <- x[keep]
+  weights <- weights[keep]
+
+  if (negatives == "error" && any(x < 0)) {
+    cli_abort(c("{.arg x} must not contain negative values.", "i" = hint), call = call)
+  }
+  if (!zeros && any(x == 0)) {
+    cli_abort(c("{.arg x} contains {sum(x == 0)} zero{?s}, and this index needs every value to be above zero.",
+                "i" = hint), call = call)
   }
 
-  # Normalise weights
-  if (is.null(weights)) {
-    weights <- rep(1 / length(x), length(x))
-  } else {
-    if (!any(weights > 0)) {
-      cli_abort("At least one of {.arg weights} must be above zero.")
-    }
-    weights <- weights / sum(weights)
-  }
+  list(x = x, weights = weights / sum(weights), keep = keep)
+}
 
-  list(x = x, weights = weights)
+.check_flag <- function(value, name, call = caller_env()) {
+  if (!is.logical(value) || length(value) != 1L || is.na(value)) {
+    cli_abort("{.arg {name}} must be {.code TRUE} or {.code FALSE}.", call = call)
+  }
+}
+
+.check_number <- function(value, name, ok, allowed, call = caller_env()) {
+  if (!is.numeric(value) || length(value) != 1L || !is.finite(value) || !ok(value)) {
+    cli_abort("{.arg {name}} must be {allowed}.", call = call)
+  }
+}
+
+.check_negatives <- function(negatives, call = caller_env()) {
+  if (identical(negatives, c("error", "keep"))) return("error")
+  if (!is.character(negatives) || length(negatives) != 1L ||
+      !negatives %in% c("error", "keep")) {
+    cli_abort("{.arg negatives} must be {.val error} or {.val keep}.", call = call)
+  }
+  negatives
+}
+
+# The parameter of a generalised entropy index, with its name
+.check_index <- function(index, call = caller_env()) {
+  if (identical(index, "T")) return(list(alpha = 1, name = "Theil T (GE(1))"))
+  if (identical(index, "L")) return(list(alpha = 0, name = "Theil L (GE(0))"))
+  if (!is.numeric(index) || length(index) != 1L || !is.finite(index) || index < 0) {
+    cli_abort("{.arg index} must be {.val T}, {.val L} or a number of 0 or more.", call = call)
+  }
+  list(alpha = index, name = paste0("GE(", index, ")"))
 }
 
 # Is the mean above zero? Values that cancel out can leave rounding error in
 # place of zero, and dividing by that gives a huge index.
-.mean_positive <- function(x, w) {
-  sum(w * x) > 1e-12 * sum(w * abs(x))
+.mean_positive <- function(x, p) {
+  sum(p * x) > 1e-12 * sum(p * abs(x))
 }
 
-# Weighted quantile: the inverse of the weighted distribution function, with
-# averaging where it is flat at `probs` (type 2 in stats::quantile()). Whole
-# number weights then give the same answer as repeated rows.
-weighted_quantile <- function(x, weights, probs) {
-  keep <- weights > 0
-  x <- x[keep]
-  ord <- order(x)
-  x <- x[ord]
-  cum_w <- cumsum(weights[keep][ord])
-  cum_w <- cum_w / cum_w[length(cum_w)]
+# Weighted quantile of sorted values: the inverse of the weighted distribution
+# function, with averaging where it is flat at `probs` (type 2 in
+# stats::quantile()). Whole number weights then give the same answer as repeated
+# rows. Cumulative weights carry rounding error, so comparisons allow for it.
+.quantile_sorted <- function(x, p, probs) {
+  cum <- cumsum(p)
+  cum <- cum / cum[length(cum)]
   n <- length(x)
-
-  # Cumulative weights carry rounding error, so allow for it in comparisons
-  tol <- 1e-9
-  i <- pmin(findInterval(probs - tol, cum_w) + 1L, n)
-  at_jump <- i < n & cum_w[i] <= probs + tol
-  ifelse(at_jump, (x[i] + x[pmin(i + 1L, n)]) / 2, x[i])
+  i <- pmin(findInterval(probs - 1e-9, cum) + 1L, n)
+  flat <- i < n & cum[i] <= probs + 1e-9
+  ifelse(flat, (x[i] + x[pmin(i + 1L, n)]) / 2, x[i])
 }
 
-# Lorenz curve at population shares `p`, interpolated from the origin. A person
-# at a threshold is split between the two sides.
-.lorenz_at <- function(x, w, p) {
-  keep <- w > 0
-  x <- x[keep]
-  w <- w[keep]
-  ord <- order(x)
-  cum_w <- cumsum(w[ord])
-  cum_income <- cumsum(w[ord] * x[ord])
-  n <- length(x)
-  approx(c(0, cum_w / cum_w[n]), c(0, cum_income / cum_income[n]),
-         xout = p, rule = 2, ties = "ordered")$y
+# Sort incomes with their weights
+.sorted <- function(d) {
+  o <- order(d$x)
+  list(x = d$x[o], w = d$weights[o])
 }
 
-# Weighted fractional rank: the share of people ranked below, plus half of
-# those at the same rank. Tied people share their average rank.
-.fractional_rank <- function(rank, w) {
-  group <- match(rank, sort(unique(rank)))
-  group_w <- as.vector(rowsum(w, group))
-  (cumsum(group_w) - group_w / 2)[group]
-}
-
-# A bootstrap resample: positions drawn with equal probability, and the weights
-# of the people drawn. Drawing in proportion to the weights would leave out the
-# variation that the weights add. `prob` keeps unweighted draws the same as in
-# earlier versions for a given seed. Rows with zero weight stand for nobody.
-.resample <- function(w) {
-  pos <- which(w > 0)
-  n <- length(pos)
-  idx <- pos[sample.int(n, size = n, replace = TRUE, prob = rep(1 / n, n))]
-  list(idx = idx, w = w[idx] / sum(w[idx]))
-}
-
-# Bootstrap confidence interval for any inequality statistic.
-#
-# stat_fn(x, w) must return a single numeric value. x and w arrive normalised
-# (weights sum to 1).
-.bootstrap_ci <- function(stat_fn, x, w, R = 1000L, level = 0.95) {
-  alpha <- (1 - level) / 2
-
-  vals <- replicate(R, {
-    b <- .resample(w)
-    stat_fn(x[b$idx], b$w)
-  })
-
-  vals <- vals[is.finite(vals)]
-  if (length(vals) < 10L) {
-    return(list(se = NA_real_, ci_lower = NA_real_, ci_upper = NA_real_,
-                level = level, method = "bootstrap"))
-  }
-
-  list(
-    se = sd(vals),
-    ci_lower = unname(quantile(vals, alpha)),
-    ci_upper = unname(quantile(vals, 1 - alpha)),
-    level = level,
-    method = "bootstrap"
-  )
-}
-
-# Set the RNG seed for the duration of the calling function only, restoring the
-# caller's .Random.seed on exit. A package should not leave the global random
-# stream altered as a side effect of being called: someone who calls
-# iq_sample_data() to get a demonstration data frame should not find every
-# subsequent random draw in their session silently reseeded.
-#
-# Touching globalenv() is deliberate and unavoidable: .Random.seed lives there
-# by definition. This preserves the caller's state rather than adding to it,
-# which is the opposite of the pattern CRAN objects to.
+# Set the seed for the duration of the calling function only, and give the
+# caller's random numbers back on exit, so that asking for sample data does not
+# reset the random numbers of everything that follows.
 .local_seed <- function(seed, frame = parent.frame()) {
   had_seed <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
   restore <- if (had_seed) {
@@ -187,7 +128,7 @@ weighted_quantile <- function(x, weights, probs) {
       list(value = old)
     )
   } else {
-    # No stream existed before the call, so leave none behind.
+    # No random numbers existed before the call, so leave none behind.
     quote(suppressWarnings(rm(".Random.seed", envir = globalenv())))
   }
   do.call(on.exit, list(restore, add = TRUE, after = FALSE), envir = frame)

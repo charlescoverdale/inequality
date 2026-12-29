@@ -1,93 +1,67 @@
 #' Percentile ratio
 #'
-#' Computes the ratio of two percentiles of the distribution. Common
-#' choices include P90/P10 (interdecile ratio), P80/P20, and P50/P10.
+#' Divides the income at one percentile by the income at another. P90/P10 is the
+#' most common: the income that 90% of people fall below, over the income that 10%
+#' fall below. P80/P20 and P50/P10 are also used.
 #'
-#' Percentiles are the inverse of the weighted distribution function. Where it
-#' is flat at the percentile, the two neighbouring values are averaged (type 2
-#' in [stats::quantile()]). Whole number weights give the same answer as
-#' repeated rows.
+#' A percentile is the first income at which that share of the people has been
+#' counted. If the count lands exactly between two people, their incomes are
+#' averaged (type 2 in [stats::quantile()], whose default is type 7). A weight of
+#' 3 gives the same answer as three identical rows.
 #'
-#' @param x Numeric vector of incomes.
-#' @param weights Optional numeric vector of survey weights.
-#' @param upper Numeric. Upper percentile (0 to 100). Default `90`.
-#' @param lower Numeric. Lower percentile (0 to 100). Default `10`.
-#' @param na.rm Logical. Remove `NA` values? Default `FALSE`.
-#' @param ci Logical. Compute bootstrap confidence intervals? Default `FALSE`. People are
-#'   resampled with equal probability and keep their weight, so `weights` are
-#'   treated as sampling weights. Strata and clusters are not accounted for.
-#' @param R Integer. Number of bootstrap replicates. Default `1000`.
-#' @param level Numeric. Confidence level. Default `0.95`.
+#' If the lower percentile is zero or negative, the ratio has no meaning and the
+#' function returns `NA` with a warning.
 #'
-#' @return An S3 object of class `"iq_percentile_ratio"` with elements:
+#' @param upper,lower The two percentiles, from 0 to 100. Defaults `90` and `10`.
+#' @inheritParams iq_gini
+#'
+#' @return An object of class `"iq_percentile_ratio"`, a list with:
 #' \describe{
-#'   \item{ratio}{Numeric. The percentile ratio.}
-#'   \item{upper_value}{Numeric. The value at the upper percentile.}
-#'   \item{lower_value}{Numeric. The value at the lower percentile.}
-#'   \item{upper}{Numeric. The upper percentile used.}
-#'   \item{lower}{Numeric. The lower percentile used.}
-#'   \item{n}{Integer. Number of observations.}
-#'   \item{se, ci_lower, ci_upper, level}{Bootstrap CI fields, `NULL` unless
-#'     `ci = TRUE`.}
+#'   \item{ratio}{The ratio, or `NA` if it is undefined.}
+#'   \item{upper_value, lower_value}{The incomes at the two percentiles.}
+#'   \item{upper, lower}{The percentiles used.}
+#'   \item{n}{Number of rows used.}
+#'   \item{se}{Standard error, from the bootstrap.}
+#'   \item{ci_lower, ci_upper, level}{The interval and its confidence level.}
 #' }
+#' `se`, `ci_lower`, `ci_upper` and `level` are `NULL` unless `ci = TRUE`.
 #'
 #' @export
 #' @examples
 #' d <- iq_sample_data("income")
-#'
-#' # P90/P10 (interdecile ratio)
 #' iq_percentile_ratio(d$income)
 #'
-#' # With bootstrap CIs
-#' iq_percentile_ratio(d$income, ci = TRUE, R = 200)
-#'
-#' # P80/P20
-#' iq_percentile_ratio(d$income, upper = 80, lower = 20)
+#' # P80/P20, with survey weights and a confidence interval
+#' iq_percentile_ratio(d$income, weights = d$weight, upper = 80, lower = 20,
+#'                     ci = TRUE)
 iq_percentile_ratio <- function(x, weights = NULL, upper = 90, lower = 10,
                                 na.rm = FALSE,
                                 ci = FALSE, R = 1000L, level = 0.95) {
+  between <- function(v) v >= 0 && v <= 100
+  .check_number(upper, "upper", between, "a percentile from 0 to 100, for example 90")
+  .check_number(lower, "lower", between, "a percentile from 0 to 100, for example 10")
   if (upper <= lower) {
-    cli_abort("{.arg upper} must be greater than {.arg lower}.")
+    cli_abort("{.arg upper} must be above {.arg lower}: they are {upper} and {lower}.")
   }
-  if (upper > 100 || upper < 0 || lower > 100 || lower < 0) {
-    cli_abort("Percentiles must be between 0 and 100.")
+  if (upper <= 1) {
+    cli_abort("{.arg upper} and {.arg lower} are percentiles from 0 to 100: write 90 and 10, not 0.9 and 0.1.")
   }
-
-  v <- validate_inputs(x, weights, na.rm)
-  x <- v$x
-  w <- v$weights
+  .check_ci(ci, R, level)
+  d <- .sorted(.check_data(x, weights, na.rm, negatives = "keep"))
 
   probs <- c(lower, upper) / 100
-  vals <- weighted_quantile(x, w, probs)
-
-  if (vals[1L] == 0) {
-    cli_abort("The P{lower} value is zero; the ratio is undefined.")
+  s <- .sample(d$x, d$w)
+  at <- .quantile_sorted(s$x, s$p, probs)
+  measure <- .percentile_ratio(probs)
+  ratio <- measure(s)
+  if (is.na(ratio)) {
+    cli_warn("The income at P{lower} is {at[1L]}, so the ratio has no meaning. Returning {.val {NA}}.")
   }
-
-  if (vals[1L] < 0) {
-    cli::cli_warn(c(
-      "P{lower} is negative ({.val {round(vals[1L], 2)}}); the resulting ratio sign-flips and has no inequality interpretation in the usual sense.",
-      "i" = "Consider {.fun iq_gini} with {.code negatives = \"keep\"} or {.fun iq_kolm} for distributions containing negatives."
-    ))
-  }
-
-  stat_fn <- function(x, w) {
-    v2 <- weighted_quantile(x, w, probs)
-    if (v2[1L] == 0) return(NA_real_)
-    v2[2L] / v2[1L]
-  }
-
-  ci_block <- if (ci) .bootstrap_ci(stat_fn, x, w, R = R, level = level)
-              else list(se = NULL, ci_lower = NULL, ci_upper = NULL, level = NULL)
 
   structure(
-    list(ratio = vals[2L] / vals[1L], upper_value = vals[2L],
-         lower_value = vals[1L], upper = upper, lower = lower,
-         n = length(x),
-         se = ci_block$se,
-         ci_lower = ci_block$ci_lower,
-         ci_upper = ci_block$ci_upper,
-         level = if (ci) level else NULL),
+    c(list(ratio = ratio, upper_value = at[2L], lower_value = at[1L],
+           upper = upper, lower = lower, n = length(d$x)),
+      .ci_fields(ci, d, list(), R, level, plain = list(measure))),
     class = "iq_percentile_ratio"
   )
 }
@@ -101,10 +75,6 @@ print.iq_percentile_ratio <- function(x, ...) {
     "*" = "P{x$lower}: {.val {round(x$lower_value, 2)}}",
     "*" = "Observations: {.val {x$n}}"
   ))
-  if (!is.null(x$ci_lower)) {
-    cli_bullets(c(
-      "*" = "Bootstrap {round(x$level * 100, 2)}% CI: [{.val {round(x$ci_lower, 2)}}, {.val {round(x$ci_upper, 2)}}]"
-    ))
-  }
+  .print_interval(x, digits = 2)
   invisible(x)
 }

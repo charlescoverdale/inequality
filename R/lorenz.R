@@ -1,55 +1,51 @@
 #' Lorenz curve
 #'
-#' Computes the Lorenz curve: the cumulative share of income held by the
-#' cumulative share of the population, ordered from poorest to richest.
-#' The result can be plotted with `plot()`.
+#' Computes the Lorenz curve: line people up from poorest to richest, and it gives
+#' the share of all income held by the poorest 10%, 20% and so on. If everyone had
+#' the same it would be a straight diagonal line. Twice the area between the curve
+#' and that line is the Gini coefficient. Use `plot()` to draw it.
 #'
-#' @param x Numeric vector of incomes (non-negative).
-#' @param weights Optional numeric vector of survey weights.
-#' @param na.rm Logical. Remove `NA` values? Default `FALSE`.
+#' Zeros are allowed and negative incomes are not. If every income is zero there
+#' is no curve, and the function stops.
 #'
-#' @return An S3 object of class `"iq_lorenz"` with elements:
+#' @inheritParams iq_gini
+#'
+#' @return An object of class `"iq_lorenz"`, a list with:
 #' \describe{
-#'   \item{curve}{data.frame with columns `cum_pop` and `cum_income`
-#'     (both 0 to 1). Starts at (0, 0) and ends at (1, 1).}
-#'   \item{gini}{Numeric. The Gini coefficient (twice the area between
-#'     the curve and the diagonal).}
-#'   \item{n}{Integer. Number of observations.}
+#'   \item{curve}{A data frame with columns `cum_pop` and `cum_income`, the shares
+#'     of people and of income counted so far. It starts at 0, 0 and ends at 1, 1.}
+#'   \item{gini}{The Gini coefficient.}
+#'   \item{n}{Number of rows used.}
 #' }
 #'
 #' @references
-#' Lorenz, M. O. (1905). "Methods of Measuring the Concentration of
-#' Wealth." \emph{Publications of the American Statistical Association},
-#' 9(70), 209--219.
+#' Lorenz, M. O. (1905). "Methods of Measuring the Concentration of Wealth."
+#' *Publications of the American Statistical Association*, 9(70), 209-219.
+#' \doi{10.2307/2276207}
 #'
 #' @export
 #' @examples
 #' d <- iq_sample_data("income")
-#' lc <- iq_lorenz(d$income)
-#' plot(lc)
+#' lorenz <- iq_lorenz(d$income, weights = d$weight)
+#' lorenz
+#' plot(lorenz)
 iq_lorenz <- function(x, weights = NULL, na.rm = FALSE) {
-  v <- validate_inputs(x, weights, na.rm, require_positive = TRUE,
-                       can_keep = FALSE)
-  x <- v$x
-  w <- v$weights
-
-  ord <- order(x)
-  x <- x[ord]
-  w <- w[ord]
-
-  cum_pop <- c(0, cumsum(w))
-  cum_income <- c(0, cumsum(w * x) / sum(w * x))
-
-  gini_val <- .gini_weighted(x, w)
-  if (is.na(gini_val)) {
-    cli::cli_warn("Total income is zero; the Lorenz curve and Gini are undefined.")
+  d <- .sorted(.check_data(x, weights, na.rm))
+  s <- .sample(d$x, d$w)
+  if (!any(d$x > 0)) {
+    cli_abort("Every value of {.arg x} is zero, so there is no Lorenz curve.")
   }
 
+  people <- cumsum(s$p)
+  income <- cumsum(s$p * s$x)
+  n <- length(d$x)
   structure(
     list(
-      curve = data.frame(cum_pop = cum_pop, cum_income = cum_income),
-      gini = gini_val,
-      n = length(x)
+      # Dividing by the last total makes the curve end at exactly 1, 1
+      curve = data.frame(cum_pop = c(0, people / people[n]),
+                         cum_income = c(0, income / income[n])),
+      gini = .gini(s),
+      n = n
     ),
     class = "iq_lorenz"
   )
@@ -58,43 +54,38 @@ iq_lorenz <- function(x, weights = NULL, na.rm = FALSE) {
 #' @export
 print.iq_lorenz <- function(x, ...) {
   cli_h1("Lorenz Curve")
+  half <- approx(x$curve$cum_pop, x$curve$cum_income, 0.5, ties = "ordered")$y
   cli_bullets(c(
+    "*" = "Gini: {.val {round(x$gini, 4)}}",
+    "*" = "Income share of the poorest half: {.val {round(100 * half, 1)}}%",
     "*" = "Observations: {.val {x$n}}",
-    "*" = "Gini coefficient: {.val {round(x$gini, 4)}}"
+    "i" = "Draw it with {.code plot()}."
   ))
   invisible(x)
 }
 
 #' @export
 plot.iq_lorenz <- function(x, ...) {
-  curve_data <- x$curve
-  old_par <- par(mar = c(4.5, 4.5, 3, 1))
+  old_par <- par(mar = c(4.5, 4.5, 3, 1.5), las = 1)
   on.exit(par(old_par))
 
-  plot(curve_data$cum_pop, curve_data$cum_income,
-       type = "n", xlim = c(0, 1), ylim = c(0, 1),
-       xlab = "Cumulative population share",
-       ylab = "Cumulative income share",
-       main = "Lorenz Curve", ...)
+  settings <- list(xlab = "Cumulative share of people (%)",
+                   ylab = "Cumulative share of income (%)",
+                   main = "Lorenz curve")
+  given <- list(...)
+  settings[names(given)] <- given
+  do.call(plot, c(list(NULL, xlim = c(0, 100), ylim = c(0, 100),
+                       xaxs = "i", yaxs = "i", bty = "l"), settings))
+  grid(col = "grey90", lty = 1)
 
-  # Shaded area between diagonal and curve
-  polygon(
-    c(curve_data$cum_pop, rev(curve_data$cum_pop)),
-    c(curve_data$cum_pop, rev(curve_data$cum_income)),
-    col = adjustcolor("grey70", alpha.f = 0.3), border = NA
-  )
-
-  # 45-degree line (perfect equality)
-  lines(c(0, 1), c(0, 1), lty = 2, col = "grey50")
-
-  # Lorenz curve
-  lines(curve_data$cum_pop, curve_data$cum_income, lwd = 2, col = "black")
-
-  grid(col = "grey90")
-
-  legend("topleft",
-         legend = paste0("Gini = ", round(x$gini, 4)),
-         bty = "n", cex = 0.9)
-
+  people <- 100 * x$curve$cum_pop
+  income <- 100 * x$curve$cum_income
+  polygon(people, income, col = "grey92", border = NA)
+  lines(c(0, 100), c(0, 100), lty = 2, col = "grey40")
+  lines(people, income, lwd = 2, col = "#1f4e79", xpd = NA)
+  legend("topleft", bty = "n", lwd = c(2, 1), lty = c(1, 2),
+         col = c("#1f4e79", "grey40"),
+         legend = c(paste0("Lorenz curve (Gini ", format(round(x$gini, 3), nsmall = 3), ")"),
+                    "Equal incomes"))
   invisible(x)
 }

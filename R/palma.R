@@ -1,102 +1,65 @@
 #' Palma ratio
 #'
-#' Computes the Palma ratio: the share of total income received by the top
-#' 10 percent divided by the share received by the bottom 40 percent.
+#' Computes the Palma ratio: the income share of the richest 10% divided by that
+#' of the poorest 40%. A ratio of 2 means that the top tenth receives twice as
+#' much as the bottom four tenths. When everyone has the same it is 0.25.
 #'
-#' The Palma ratio is motivated by Palma's (2011) observation that the
-#' "middle" 50 percent (deciles 5--9) tends to capture a remarkably stable
-#' share of income across countries, so inequality is driven by what happens
-#' at the tails. A Palma ratio of 1 means the top 10 percent and bottom 40
-#' percent receive equal shares.
+#' The idea comes from Palma (2011), who found that the half of the population in
+#' between tends to get about half of national income, so that countries differ
+#' mainly in how the rest is split between the top and the bottom. Cobham and
+#' Sumner (2013) turned this into a ratio and named it after him.
 #'
-#' Distributions containing negative values may produce a non-positive
-#' bottom-40 share, in which case the Palma ratio is undefined. The
-#' function returns `NA` with a warning rather than aborting.
+#' If the poorest 40% have no income between them, or a negative one, the ratio
+#' has no meaning and the function returns `NA` with a warning.
 #'
-#' @param x Numeric vector of incomes.
-#' @param weights Optional numeric vector of survey weights.
-#' @param na.rm Logical. Remove `NA` values? Default `FALSE`.
-#' @param ci Logical. Compute bootstrap confidence intervals? Default `FALSE`. People are
-#'   resampled with equal probability and keep their weight, so `weights` are
-#'   treated as sampling weights. Strata and clusters are not accounted for.
-#' @param R Integer. Number of bootstrap replicates. Default `1000`.
-#' @param level Numeric. Confidence level. Default `0.95`.
-#' @param negatives Character. `"error"` (default) aborts on negatives;
-#'   `"keep"` permits them.
+#' @inheritParams iq_gini
 #'
-#' @return An S3 object of class `"iq_palma"` with elements:
+#' @return An object of class `"iq_palma"`, a list with:
 #' \describe{
-#'   \item{palma}{Numeric. The Palma ratio.}
-#'   \item{top10_share}{Numeric. Share of income held by the top 10 percent.}
-#'   \item{bottom40_share}{Numeric. Share of income held by the bottom 40 percent.}
-#'   \item{n}{Integer. Number of observations.}
-#'   \item{se, ci_lower, ci_upper, level}{Bootstrap CI fields, `NULL` unless
-#'     `ci = TRUE`.}
+#'   \item{palma}{The Palma ratio, or `NA` if it is undefined.}
+#'   \item{top10_share, bottom40_share}{The two income shares, from 0 to 1.}
+#'   \item{n}{Number of rows used.}
+#'   \item{se}{Standard error.}
+#'   \item{ci_lower, ci_upper, level}{The interval and its confidence level.}
 #' }
+#' `se`, `ci_lower`, `ci_upper` and `level` are `NULL` unless `ci = TRUE`.
 #'
 #' @references
-#' Palma, J. G. (2011). "Homogeneous Middles vs. Heterogeneous Tails, and the
-#' End of the 'Inverted-U': It's All About the Share of the Rich."
-#' \emph{Development and Change}, 42(1), 87--153.
+#' Palma, J. G. (2011). "Homogeneous Middles vs. Heterogeneous Tails, and the End
+#' of the 'Inverted-U': It's All About the Share of the Rich." *Development and
+#' Change*, 42(1), 87-153. \doi{10.1111/j.1467-7660.2011.01694.x}
+#'
+#' Cobham, A. and Sumner, A. (2013). "Is It All About the Tails? The Palma Measure
+#' of Income Inequality." *SSRN Electronic Journal*. \doi{10.2139/ssrn.2366974}
 #'
 #' @export
 #' @examples
 #' d <- iq_sample_data("income")
 #' iq_palma(d$income)
 #'
-#' # With bootstrap CIs
-#' iq_palma(d$income, ci = TRUE, R = 200)
-#'
-#' # Equal distribution: Palma = 0.10/0.40 = 0.25
-#' iq_palma(rep(100, 100))
+#' # With survey weights and a confidence interval
+#' iq_palma(d$income, weights = d$weight, ci = TRUE)
 iq_palma <- function(x, weights = NULL, na.rm = FALSE,
                      ci = FALSE, R = 1000L, level = 0.95,
                      negatives = c("error", "keep")) {
-  negatives <- match.arg(negatives)
-  v <- validate_inputs(x, weights, na.rm, require_positive = TRUE,
-                       negatives = negatives)
-  x <- v$x
-  w <- v$weights
+  negatives <- .check_negatives(negatives)
+  .check_ci(ci, R, level)
+  d <- .sorted(.check_data(x, weights, na.rm, negatives, hint = .keep_hint))
 
-  res <- .palma_components(x, w)
-  if (is.na(res$palma)) {
-    cli::cli_warn("Bottom 40% income share is non-positive; Palma ratio is undefined.")
+  s <- .sample(d$x, d$w)
+  palma <- .palma(s)$value
+  if (is.na(palma)) {
+    cli_warn("The poorest 40% have no income above zero, so the Palma ratio is undefined. Returning {.val {NA}}.")
   }
-
-  stat_fn <- function(x, w) .palma_components(x, w)$palma
-  ci_block <- if (ci) .bootstrap_ci(stat_fn, x, w, R = R, level = level)
-              else list(se = NULL, ci_lower = NULL, ci_upper = NULL, level = NULL)
 
   structure(
-    list(palma = res$palma,
-         top10_share = res$top10_share,
-         bottom40_share = res$bottom40_share,
-         n = length(x),
-         se = ci_block$se,
-         ci_lower = ci_block$ci_lower,
-         ci_upper = ci_block$ci_upper,
-         level = if (ci) level else NULL),
+    c(list(palma = palma,
+           top10_share = .share(0.9, 1)(s)$value,
+           bottom40_share = .share(0, 0.4)(s)$value,
+           n = length(d$x)),
+      .ci_fields(ci, d, list(.palma), R, level, most = Inf, needs = 200)),
     class = "iq_palma"
   )
-}
-
-#' @noRd
-.palma_components <- function(x, w) {
-  if (!.mean_positive(x, w)) {
-    return(list(palma = NA_real_, top10_share = NA_real_, bottom40_share = NA_real_))
-  }
-
-  bottom40_share <- .lorenz_at(x, w, 0.4)
-  top10_share <- 1 - .lorenz_at(x, w, 0.9)
-
-  if (!isTRUE(bottom40_share > 0)) {
-    return(list(palma = NA_real_, top10_share = top10_share,
-                bottom40_share = bottom40_share))
-  }
-
-  list(palma = top10_share / bottom40_share,
-       top10_share = top10_share,
-       bottom40_share = bottom40_share)
 }
 
 #' @export
@@ -108,10 +71,6 @@ print.iq_palma <- function(x, ...) {
     "*" = "Bottom 40% share: {.val {round(x$bottom40_share * 100, 1)}}%",
     "*" = "Observations: {.val {x$n}}"
   ))
-  if (!is.null(x$ci_lower)) {
-    cli_bullets(c(
-      "*" = "Bootstrap {round(x$level * 100, 2)}% CI: [{.val {round(x$ci_lower, 4)}}, {.val {round(x$ci_upper, 4)}}]"
-    ))
-  }
+  .print_interval(x)
   invisible(x)
 }

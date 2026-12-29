@@ -1,102 +1,129 @@
 # inequality (development version)
 
-## Bug fixes
+## Cut to eleven functions
 
-These came from an audit of every exported function against independent
-calculations. The Gini, Theil, Atkinson, Kolm, Hoover, Palma and poverty point
-estimates were correct and have not changed, apart from the edge cases below.
+The package had 18 functions. It now does one thing: say how unequal a set of
+incomes is, with weights and an interval that has been tested. The seven that
+have gone measured something else, or are covered better by another package.
 
-* `iq_shares()` takes shares from the interpolated Lorenz curve. **Results
-  change**: rounding error left out the richest person for about half of all
-  sample sizes, so shares did not add to 1. On the sample data the top 1% share
-  was 6.6% and is now 7.3%. A person at a threshold is now split between the
-  two segments, and the order of tied rows no longer matters.
+| Removed | Use instead |
+|---|---|
+| `iq_hoover()` | The Hoover row of `iq_compare()` |
+| `iq_sgini()` | `iq_gini()`, which is the case `delta = 2` |
+| `iq_kolm()` | `wINEQ::Kolm()`, with a `parameter` that suits your units |
+| `iq_polarisation()` | `wINEQ::Wolfson()`, which gives twice the value |
+| `iq_concentration()` | The rineq package |
+| `iq_kakwani()` | `wINEQ::Kakwani()` or the agriEquity package |
+| `iq_growth_incidence()` | `quantile(later, p) / quantile(earlier, p) - 1` |
+| Sen and Watts in `iq_poverty()` | `ineq::Sen()` and `ineq::Watts()` |
+| `iq_gini(normalised = TRUE)` | The GiniWegNeg package |
+| `iq_gini(method = )` | One method now, described in `?iq_intervals` |
+| `iq_sample_data("panel")` | It was only used by `iq_growth_incidence()` |
 
-* Bootstrap intervals with `weights` draw people with equal probability and
-  keep their weights, in every function with a `ci` argument. **Results
-  change**: people were drawn in proportion to their weight, which left out the
-  variation that weights add, so intervals were too narrow. In a simulation
-  with 300 people and log-normal weights, 95% intervals for the Gini covered
-  the true value 72% of the time and now do so 89% of the time. With weights of
-  1 or 4 the figures are 88% and 93%. Intervals without weights are the same as
-  before. The help says that weights are treated as sampling weights and that
-  strata and clusters are not accounted for.
+`iq_compare()` has nine rows, without the S-Gini, Kolm and Wolfson ones.
 
-* `iq_growth_incidence()` measures growth at the percentile it reports.
-  **Results change**: growth was taken at the top of each bin but labelled with
-  the midpoint, so the last point was the growth of the single highest income.
-  On the sample panel, growth at percentile 97.5 was 5.8% and is now 7.7%. The
-  print method names the percentile and the width of the bin, instead of
-  calling every end bin a decile.
+## If you used a removed function
 
-* `iq_concentration()` and `iq_kakwani()` give units with the same rank their
-  weighted average rank. **Results change** when the ranking variable has ties:
-  the concentration index, Kakwani index, Reynolds-Smolensky index and
-  reranking depended on the order of the rows.
+These faults are in version 0.2.2:
 
-* `iq_decompose()` accepts a factor for `group`, as documented. With
-  `na.rm = TRUE` it removes the same rows from `group` as from `x`. **Results
-  change** in that case: group labels moved by a row for each missing income,
-  so group means were wrong and the components were `NA`. A missing group now
-  stops, or is removed with `na.rm = TRUE`.
+* `iq_growth_incidence()` took growth at the top of each bin and labelled it
+  with the middle, so its last point was the growth of the single highest income.
+  On the sample panel, growth at percentile 97.5 was 5.8% and should be 7.7%.
+  With `na.rm = TRUE` it dropped missing incomes from each period separately,
+  which in a panel compares two different sets of people.
+* `iq_kakwani()` called benefits for the poor regressive and benefits for the
+  rich progressive.
+* `iq_concentration()` and `iq_kakwani()` gave results that depended on the order
+  of the rows when people had the same rank. The Wagstaff correction was wrong
+  when the lower bound was not zero. Negative outcomes reversed the sign.
+* `iq_kolm()` at its default says little about inequality. With incomes in the
+  tens of thousands, it is almost exactly the mean less the lowest income.
+* `iq_sgini()` was slightly off in small samples unless `delta` was 2.
+* `iq_hoover()` returned 0 when the mean was zero, and a number when it was
+  negative. The index has no meaning in either case.
+* Their intervals were too narrow, for the reasons below.
 
-* `iq_concentration(correction = "wagstaff")` is right when the lower bound is
-  not zero. **Results change** in that case: a score on a scale of 20 to 80 gave
-  0.259 and now gives 0.431, the same as the score rescaled to 0 to 1.
+## Better intervals: results change
 
-* `iq_concentration()` stops if `x` has values outside `bounds` when a
-  correction is used. Leaving `bounds` at 0 to 1 for a score of 20 to 80 used to
-  give an Erreygers index of 26.
+* **Every interval has a new method, and most are wider.** The old one, a
+  percentile bootstrap, held the true value too rarely. NEWS-COVERAGE
+  The Gini now follows Davidson (2009): a correction for small samples, his
+  standard error, and a studentised bootstrap. The other measures use the same
+  steps. Percentile ratios keep the percentile bootstrap, which works for them,
+  and the poverty headcount uses Wilson's interval. `?iq_intervals` explains the
+  method and shows how often each interval was right.
 
-* `iq_sgini()` is exact for every `delta`. **Results change** in small samples
-  unless `delta` is 2: five equal incomes gave 0.033 with `delta = 5` and now
-  give 0. With 1000 observations the change is under 0.000001.
+* `iq_gini()` also returns `gini_corrected`, the Gini corrected for the size of the
+  sample. `gini` has not changed.
 
-* Percentiles are the inverse of the weighted distribution function, averaged
-  where it is flat (type 2 in `stats::quantile()`). **Results change** for
-  `iq_percentile_ratio()`, `iq_polarisation()`, `iq_growth_incidence()` and the
-  matching rows of `iq_compare()`: the median of 1, 2, 3 was 1.5 and is now 2.
-  Whole number weights now agree with repeated rows. The change is small in
-  large samples. On the sample data P90/P10 goes from 7.828 to 7.825 and P80/P20
-  from 3.921 to 3.918, and the Wolfson index changes by 0.000005.
+* With `weights`, people are drawn with equal probability and keep their weights.
+  They were drawn in proportion to their weight, which left out the variation that
+  weights add and made intervals too narrow.
 
-* `iq_shares()` names small segments correctly. With breaks at 0.99 and 0.999
-  the last two were called "Top 1%" and "Top 0%", and are now "P99-P99.9" and
-  "Top 0.1%".
+* A warning says when a sample is too small for its interval: below 30 people for the
+  Gini, Theil L, percentile ratios and poverty, and below 200 for the others. There is
+  also one when fewer than 10 people are below the poverty line, or the top part in
+  `iq_shares()` rests on fewer than 50.
 
-* `iq_gini(method = "asymptotic")` is as fast as the help says. It recomputed
-  the Gini once per person, so with 5,000 incomes it took over twice as long as
-  the default bootstrap. It now needs one sort: 100,000 incomes take a fraction
-  of a second. The intervals are the same.
+* A measure that is `NA` has no interval. `iq_compare()` used to print one beside it.
 
-* Printed intervals show their own level. `iq_poverty()` always said 95%, and
-  97.5% was rounded to 98% everywhere.
+## Other results that change
 
-* `iq_hoover()` and `iq_concentration()` return `NA` with a warning where the
-  index is undefined. **Results change**: they returned 0 when the mean was
-  zero, and `iq_hoover()` returned a number when it was negative. `iq_gini()`,
-  `iq_sgini()`, `iq_polarisation()`, `iq_kakwani()` and `iq_lorenz()` now warn
-  as well when they return `NA`.
+* `iq_shares()` takes shares from the interpolated Lorenz curve. Rounding error left
+  out the richest person for about half of all sample sizes, so shares did not add
+  to 1. On the sample data the top 1% share was 6.6% and is now 7.3%. Tied incomes in
+  a different order no longer change the answer.
 
-* `print()` for `iq_decompose()` shows group names as typed. A name with braces
-  was run as R code or stopped the print.
+* `iq_decompose()` with `na.rm = TRUE` removes the same rows from `group` as from `x`.
+  Group labels moved by a row for each missing income, so group means were wrong. A
+  missing group now stops, or is removed with `na.rm = TRUE`.
 
-* Rows with zero weight no longer cause a warning in `iq_palma()` and
-  `iq_polarisation()`, an error in `iq_poverty()` or `NA` in `iq_decompose()`.
-  Weights that are all zero stop with a clear message.
+* `iq_theil()`, `iq_atkinson()`, `iq_decompose()` and `iq_compare()` accept zeros
+  wherever the index is defined: everything except Theil L and the Atkinson index at 1
+  or more. They stopped, or gave `NA`.
 
-* `iq_palma()`, `iq_shares()` and `iq_polarisation()` interpolate the Lorenz
-  curve from the origin. **Results change** only if the poorest row stands for
-  more people than the threshold being measured.
+* `iq_percentile_ratio()` returns `NA` with a warning when the lower percentile is zero
+  or negative, and so does `iq_compare()`. The example in `?iq_compare` gave a P90/P10
+  of -95.
 
-* `iq_poverty()` and `iq_lorenz()` no longer suggest a `negatives` argument,
-  which they do not have.
+* `iq_percentile_ratio(upper = 0.9, lower = 0.1)` stops, because percentiles run from 0
+  to 100. It returned P0.9 over P0.1.
 
-* Help pages: `iq_polarisation()` says that its scale is half that of Wolfson
-  (1994), so multiply by 2 to compare with software that uses that scale.
-  `iq_growth_incidence()` no longer promises annualised growth. The Palma ratio
-  of an equal distribution is 0.25, not 0.625. `iq_sample_data()` says that its
-  values depend on R's default random number generator.
+* Percentiles are the inverse of the weighted distribution function, averaged where it
+  is flat (type 2 in `stats::quantile()`). The median of 1, 2, 3 was 1.5 and is now 2.
+  On the sample data P90/P10 goes from 7.828 to 7.825 and P80/P20 from 3.921 to 3.918.
+
+* `iq_atkinson()` works for any `epsilon`. It returned `-Inf` for very high values.
+
+* `iq_sample_data()` has unequal weights. They were all 1. The incomes are the same.
+
+* Rows with a weight of zero are left out and no longer count as people.
+
+## Fixes
+
+* Wrong input stops at once, with a message that names the argument: infinite incomes,
+  `level = 95`, `R = 5`, `ci = NA`, breaks that repeat, and a missing or negative
+  `index`. Some of these gave raw R errors and some gave numbers.
+
+* `iq_decompose()` accepts a factor for `group`, as documented. Printed group names appear
+  as typed: one with braces was run as R code.
+
+* `iq_shares()` names small parts correctly. With breaks at 0.99 and 0.999 the last two were
+  called "Top 1%" and "Top 0%".
+
+* Printed intervals show their own level. `iq_poverty()` always said 95%.
+
+* `plot()` for a Lorenz curve accepts its own title and axis labels, and draws the grid
+  behind the curve.
+
+* The help pages have been rewritten. Several statements were wrong: that generalised
+  entropy with a high alpha is most sensitive to low incomes (it is high ones), that the
+  Palma ratio of an equal distribution is 0.625 (it is 0.25), and that `iq_shares()` returns
+  a top 10% row. Version 0.2.2 credits its jackknife standard error to Davidson (2009), who
+  advises against the jackknife.
+
+* The package now declares rlang. Its error messages needed it, and installing cli does not
+  bring it in.
 
 # inequality 0.2.2
 
@@ -140,11 +167,9 @@ inequality measure returns a different number as a result of this release.
 
 # inequality 0.2.0
 
-This release responds to feedback from Frank Cowell and Emmanuel Flachaire
-(personal communication, 1 May 2026) on the v0.1.0 release. Two gaps were
-flagged: confidence intervals were available only for the Gini, and the
-package rejected non-positive values for the Gini and the top shares. A
-follow-up internal audit produced several smaller fixes that ship together.
+This release closes two gaps in version 0.1.0: confidence intervals were
+available only for the Gini, and the package rejected non-positive values for
+the Gini and the top shares. It also has several smaller fixes.
 
 ## Confidence intervals on every inequality measure
 
@@ -217,7 +242,7 @@ documents this explicitly.
 ## New features (audit follow-up)
 
 - `iq_gini()` gains a `normalised` flag implementing the Raffinetti,
-  Siletti and Vernizzi (2017) Gini variant, which is bounded in [-1, 1]
+  Siletti and Vernizzi (2017) Gini variant, which is bounded in [0, 1]
   for distributions containing negative values.
 - `iq_compare()` gains a `negatives` argument. With `negatives = "keep"`
   it permits zero or negative input and returns `NA` for the Theil and
@@ -238,11 +263,6 @@ documents this explicitly.
   and Atkinson values against the legacy `ineq` package on a fixed seed.
   Skipped when `ineq` is not installed and on CRAN.
 
-## Acknowledgements
-
-Thanks to Frank Cowell and Emmanuel Flachaire for the careful read and
-the two-line list of gaps.
-
 # inequality 0.1.0
 
 * Initial release.
@@ -250,7 +270,7 @@ the two-line list of gaps.
 ## Inequality indices
 
 * Gini coefficient with bootstrap or asymptotic (jackknife) confidence
-  intervals via `iq_gini()`, following Davidson (2009).
+  intervals via `iq_gini()`.
 * Extended S-Gini family with adjustable inequality aversion parameter
   via `iq_sgini()`, following Donaldson and Weymark (1980).
 * Theil T (GE(1)), mean log deviation (GE(0)), and general GE(alpha) via

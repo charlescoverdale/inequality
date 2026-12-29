@@ -16,56 +16,55 @@ iq_percentile_ratio(
 )
 }
 \arguments{
-\item{x}{Numeric vector of incomes.}
+\item{x}{Numeric vector of incomes, one for each person or household.}
 
-\item{weights}{Optional numeric vector of survey weights.}
+\item{weights}{Optional numeric vector of survey weights: how many people each
+row stands for. Rows with a weight of zero are left out.}
 
-\item{upper}{Numeric. Upper percentile (0 to 100). Default \code{90}.}
+\item{upper, lower}{The two percentiles, from 0 to 100. Defaults \code{90} and \code{10}.}
 
-\item{lower}{Numeric. Lower percentile (0 to 100). Default \code{10}.}
+\item{na.rm}{Remove rows with missing values? Default \code{FALSE}, which stops if
+there are any.}
 
-\item{na.rm}{Logical. Remove \code{NA} values? Default \code{FALSE}.}
+\item{ci}{Compute a confidence interval? Default \code{FALSE}. See \link{iq_intervals}
+for the method, and for how often the intervals held the true value in
+tests.}
 
-\item{ci}{Logical. Compute bootstrap confidence intervals? Default \code{FALSE}. People are
-resampled with equal probability and keep their weight, so \code{weights} are
-treated as sampling weights. Strata and clusters are not accounted for.}
+\item{R}{Number of bootstrap samples, 100 or more. Default \code{1000}.}
 
-\item{R}{Integer. Number of bootstrap replicates. Default \code{1000}.}
-
-\item{level}{Numeric. Confidence level. Default \code{0.95}.}
+\item{level}{Confidence level, between 0 and 1. Default \code{0.95}.}
 }
 \value{
-An S3 object of class \code{"iq_percentile_ratio"} with elements:
+An object of class \code{"iq_percentile_ratio"}, a list with:
 \describe{
-\item{ratio}{Numeric. The percentile ratio.}
-\item{upper_value}{Numeric. The value at the upper percentile.}
-\item{lower_value}{Numeric. The value at the lower percentile.}
-\item{upper}{Numeric. The upper percentile used.}
-\item{lower}{Numeric. The lower percentile used.}
-\item{n}{Integer. Number of observations.}
-\item{se, ci_lower, ci_upper, level}{Bootstrap CI fields, \code{NULL} unless
-\code{ci = TRUE}.}
+\item{ratio}{The ratio, or \code{NA} if it is undefined.}
+\item{upper_value, lower_value}{The incomes at the two percentiles.}
+\item{upper, lower}{The percentiles used.}
+\item{n}{Number of rows used.}
+\item{se}{Standard error, from the bootstrap.}
+\item{ci_lower, ci_upper, level}{The interval and its confidence level.}
 }
+\code{se}, \code{ci_lower}, \code{ci_upper} and \code{level} are \code{NULL} unless \code{ci = TRUE}.
 }
 \description{
-Computes the ratio of two percentiles of the distribution. Common
-choices include P90/P10 (interdecile ratio), P80/P20, and P50/P10.
+Divides the income at one percentile by the income at another. P90/P10 is the
+most common: the income that 90\% of people fall below, over the income that 10\%
+fall below. P80/P20 and P50/P10 are also used.
 }
 \details{
-Percentiles are the inverse of the weighted distribution function. Where it
-is flat at the percentile, the two neighbouring values are averaged (type 2
-in \code{\link[stats:quantile]{stats::quantile()}}). Whole number weights give the same answer as
-repeated rows.
+A percentile is the first income at which that share of the people has been
+counted. If the count lands exactly between two people, their incomes are
+averaged (type 2 in \code{\link[stats:quantile]{stats::quantile()}}, whose default is type 7). A weight of
+3 gives the same answer as three identical rows.
+
+If the lower percentile is zero or negative, the ratio has no meaning and the
+function returns \code{NA} with a warning.
 }
 \examples{
 d <- iq_sample_data("income")
-
-# P90/P10 (interdecile ratio)
 iq_percentile_ratio(d$income)
 
-# With bootstrap CIs
-iq_percentile_ratio(d$income, ci = TRUE, R = 200)
-
-# P80/P20
-iq_percentile_ratio(d$income, upper = 80, lower = 20)
+# P80/P20, with survey weights and a confidence interval
+iq_percentile_ratio(d$income, weights = d$weight, upper = 80, lower = 20,
+                    ci = TRUE)
 }

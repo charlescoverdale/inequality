@@ -1,125 +1,105 @@
-#' Income shares by quantile
+#' Income shares
 #'
-#' Computes the share of total income held by each segment of the
-#' distribution. Default segments: bottom 50%, middle 40%, top 10%,
-#' and top 1%.
+#' Computes the share of total income that goes to each part of the population,
+#' from poorest to richest. By default the parts are the bottom 50%, the next 40%
+#' (P50 to P90), the next 9% (P90 to P99) and the top 1%. The share of the top
+#' 10% is the last two added together.
 #'
-#' Shares are differences of the Lorenz curve, interpolated between
-#' observations. A person at a threshold is split between the two segments, so
-#' the shares always add to 1.
+#' Shares are read off the Lorenz curve, with straight lines between people. A
+#' person at a threshold is split between the two parts, so the shares always add
+#' to 1.
 #'
-#' Distributions containing negative values can produce shares that fall
-#' outside the unit interval: the bottom segment may have a negative share
-#' (it pulls total income down), and other segments may exceed 100% as a
-#' result. The function returns the raw shares and emits a warning when
-#' negatives are present so the user can interpret accordingly. If the
-#' population total income is non-positive (so shares are not well-defined
-#' at all), the function returns `NA` shares with a warning.
+#' The top 1% of a small sample is a handful of people, and the very rich are
+#' often missing from it, so the share comes out too low and its interval too
+#' narrow. The function warns when a part stands for less than one person, and
+#' with `ci = TRUE` when the top part has fewer than 50.
 #'
-#' @param x Numeric vector of incomes.
-#' @param weights Optional numeric vector of survey weights.
-#' @param breaks Numeric vector of cumulative population thresholds
-#'   defining the segments. Default `c(0.50, 0.90, 0.99, 1.00)`.
-#' @param na.rm Logical. Remove `NA` values? Default `FALSE`.
-#' @param ci Logical. Compute bootstrap confidence intervals on each
-#'   share? Default `FALSE`. People are
-#'   resampled with equal probability and keep their weight, so `weights` are
-#'   treated as sampling weights. Strata and clusters are not accounted for.
-#' @param R Integer. Number of bootstrap replicates. Default `1000`.
-#' @param level Numeric. Confidence level. Default `0.95`.
-#' @param negatives Character. `"error"` (default) aborts on negatives;
-#'   `"keep"` permits them.
+#' With `negatives = "keep"`, a part can have a negative share and others more
+#' than 100%. The function warns when values are negative. If total income is
+#' zero or below, shares have no meaning and are `NA`, with a warning.
 #'
-#' @return An S3 object of class `"iq_shares"` with elements:
+#' @param breaks Where to cut the population, as cumulative shares in increasing
+#'   order, ending with 1. Default `c(0.50, 0.90, 0.99, 1.00)`.
+#' @inheritParams iq_gini
+#'
+#' @return An object of class `"iq_shares"`, a list with:
 #' \describe{
-#'   \item{shares}{data.frame with columns `segment`, `pop_share`,
-#'     `income_share`, and (when `ci = TRUE`) `ci_lower` and `ci_upper`.}
-#'   \item{n}{Integer. Number of observations.}
-#'   \item{level}{Numeric or `NULL`. Confidence level.}
-#'   \item{has_negatives}{Logical. Whether the input contained negatives.}
+#'   \item{shares}{A data frame with one row for each part and columns `segment`,
+#'     `pop_share` and `income_share` (both from 0 to 1), and `ci_lower` and
+#'     `ci_upper` if `ci = TRUE`.}
+#'   \item{n}{Number of rows used.}
+#'   \item{level}{The confidence level, or `NULL`.}
+#'   \item{has_negatives}{`TRUE` if `x` has negative values.}
 #' }
+#'
+#' @references
+#' Beach, C. M. and Davidson, R. (1983). "Distribution-Free Statistical Inference
+#' with Lorenz Curves and Income Shares." *The Review of Economic Studies*, 50(4),
+#' 723-735. \doi{10.2307/2297772}
 #'
 #' @export
 #' @examples
 #' d <- iq_sample_data("income")
-#' iq_shares(d$income)
+#' iq_shares(d$income, weights = d$weight)
 #'
-#' # With bootstrap CIs on each share
-#' iq_shares(d$income, ci = TRUE, R = 200)
-#'
-#' # Custom breaks: quintiles
-#' iq_shares(d$income, breaks = c(0.20, 0.40, 0.60, 0.80, 1.00))
-#'
-#' # Wealth distributions can include negative net worth
-#' wealth <- c(-5000, -1000, 0, 5000, 20000, 80000, 250000, 1e6)
-#' iq_shares(wealth, negatives = "keep")
+#' # Fifths of the population, with confidence intervals
+#' iq_shares(d$income, weights = d$weight, breaks = c(0.2, 0.4, 0.6, 0.8, 1),
+#'           ci = TRUE)
 iq_shares <- function(x, weights = NULL,
                       breaks = c(0.50, 0.90, 0.99, 1.00),
                       na.rm = FALSE,
                       ci = FALSE, R = 1000L, level = 0.95,
                       negatives = c("error", "keep")) {
-  if (any(breaks <= 0) || any(breaks > 1) || is.unsorted(breaks) ||
-      breaks[length(breaks)] != 1) {
-    cli_abort("{.arg breaks} must be sorted values in (0, 1] ending with 1.")
+  if (!is.numeric(breaks) || length(breaks) < 2L || anyNA(breaks) ||
+      any(breaks <= 0) || any(diff(breaks) <= 0) || breaks[length(breaks)] != 1) {
+    cli_abort(c("{.arg breaks} must be two or more increasing numbers above 0, ending with 1.",
+                "i" = "For example {.code c(0.5, 0.9, 1)}."))
   }
-  negatives <- match.arg(negatives)
+  negatives <- .check_negatives(negatives)
+  .check_ci(ci, R, level)
+  d <- .sorted(.check_data(x, weights, na.rm, negatives, hint = .keep_hint))
+  any_negative <- d$x[1L] < 0
 
-  v <- validate_inputs(x, weights, na.rm, require_positive = TRUE,
-                       negatives = negatives)
-  x <- v$x
-  w <- v$weights
-  has_neg <- any(x < 0)
-
-  shares <- .income_shares(x, w, breaks)
-
-  if (any(is.na(shares))) {
-    cli::cli_warn("Total income is non-positive; income shares are undefined.")
-  } else if (has_neg) {
-    cli::cli_warn("Input contains negatives; some income shares may fall outside [0, 1].")
-  }
-
-  lower_bounds <- c(0, breaks[-length(breaks)])
-  upper_bounds <- breaks
-  pop_shares <- upper_bounds - lower_bounds
-
-  labels <- .segment_labels(breaks)
-
-  shares_df <- data.frame(
-    segment = labels,
-    pop_share = pop_shares,
-    income_share = shares,
+  from <- c(0, breaks[-length(breaks)])
+  parts <- Map(.share, from, breaks)
+  s <- .sample(d$x, d$w)
+  shares <- data.frame(
+    segment = .segment_labels(breaks),
+    pop_share = breaks - from,
+    income_share = vapply(parts, function(f) f(s)$value, numeric(1)),
     stringsAsFactors = FALSE
   )
 
+  people <- shares$pop_share / sum(s$v)
+  if (anyNA(shares$income_share)) {
+    cli_warn("Total income is zero or below, so income shares are undefined. Returning {.val {NA}}.")
+  } else {
+    if (any_negative) {
+      cli_warn("{.arg x} has negative values, so some shares can be below 0 or above 1.")
+    }
+    if (any(people < 1 - 1e-6)) {
+      few <- shares$segment[people < 1 - 1e-6]
+      cli_warn("These data are too few for {.val {few}}: less than one person. The share is unreliable.")
+    }
+  }
+
   if (ci) {
-    alpha_lvl <- (1 - level) / 2
-    # A matrix even when there is only one segment
-    boot_mat <- matrix(replicate(R, {
-      b <- .resample(w)
-      .income_shares(x[b$idx], b$w, breaks)
-    }), nrow = length(breaks))
-    shares_df$ci_lower <- apply(boot_mat, 1, function(z) {
-      z <- z[is.finite(z)]
-      if (length(z) < 10L) NA_real_ else unname(quantile(z, alpha_lvl))
-    })
-    shares_df$ci_upper <- apply(boot_mat, 1, function(z) {
-      z <- z[is.finite(z)]
-      if (length(z) < 10L) NA_real_ else unname(quantile(z, 1 - alpha_lvl))
-    })
+    if (people[length(people)] < 50 - 1e-6 && !anyNA(shares$income_share)) {
+      top <- shares$segment[nrow(shares)]
+      cli_warn(c("The interval for {.val {top}} is too narrow: it rests on about {round(people[length(people)], 1)} people.",
+                 "i" = "Take 50 or more, or a wider top part. See {.code ?iq_intervals}."))
+    }
+    i <- .intervals(d, parts, R, level,
+                    least = if (any_negative) -Inf else 0,
+                    most = if (any_negative) Inf else 1, needs = 200)
+    shares$ci_lower <- i$lower
+    shares$ci_upper <- i$upper
   }
 
-  structure(list(shares = shares_df, n = length(x),
+  structure(list(shares = shares, n = length(d$x),
                  level = if (ci) level else NULL,
-                 has_negatives = has_neg),
+                 has_negatives = any_negative),
             class = "iq_shares")
-}
-
-#' @noRd
-.income_shares <- function(x, w, breaks) {
-  if (!.mean_positive(x, w)) {
-    return(rep(NA_real_, length(breaks)))
-  }
-  diff(c(0, .lorenz_at(x, w, breaks)))
 }
 
 # Segment names from the breaks, with as many decimals as it takes to tell
@@ -141,26 +121,19 @@ iq_shares <- function(x, weights = NULL,
 #' @export
 print.iq_shares <- function(x, ...) {
   cli_h1("Income Shares")
-  has_ci <- !is.null(x$shares$ci_lower)
   for (i in seq_len(nrow(x$shares))) {
     s <- x$shares[i, ]
-    body <- paste0(
-      s$segment, ": ", round(s$income_share * 100, 1), "%",
-      " of income (", signif(s$pop_share * 100, 3), "% of population)"
-    )
-    if (has_ci && is.finite(s$ci_lower)) {
-      body <- paste0(body,
-                     " [", round(s$ci_lower * 100, 1), "%, ",
-                     round(s$ci_upper * 100, 1), "%]")
+    income <- if (is.na(s$income_share)) "undefined share" else paste0(round(100 * s$income_share, 1), "%")
+    line <- paste0(s$segment, ": ", income, " of income (",
+                   signif(100 * s$pop_share, 3), "% of population)")
+    if (!is.null(x$level)) {
+      line <- paste0(line, ", ", .show_interval(100 * s$ci_lower, 100 * s$ci_upper, 1))
     }
-    cli_bullets(c("*" = "{body}"))
+    cli_bullets(c("*" = "{line}"))
   }
   cli_bullets(c("*" = "Observations: {.val {x$n}}"))
-  if (has_ci) {
-    cli_bullets(c("*" = "Bootstrap {round(x$level * 100, 2)}% CIs shown in brackets."))
-  }
-  if (isTRUE(x$has_negatives)) {
-    cli_bullets(c("!" = "Input contains negatives; shares may fall outside [0, 1]."))
+  if (!is.null(x$level)) {
+    cli_bullets(c("i" = "{100 * x$level}% intervals in brackets, in percent of income."))
   }
   invisible(x)
 }

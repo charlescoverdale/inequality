@@ -7,34 +7,41 @@
 iq_lorenz(x, weights = NULL, na.rm = FALSE)
 }
 \arguments{
-\item{x}{Numeric vector of incomes (non-negative).}
+\item{x}{Numeric vector of incomes, one for each person or household.}
 
-\item{weights}{Optional numeric vector of survey weights.}
+\item{weights}{Optional numeric vector of survey weights: how many people each
+row stands for. Rows with a weight of zero are left out.}
 
-\item{na.rm}{Logical. Remove \code{NA} values? Default \code{FALSE}.}
+\item{na.rm}{Remove rows with missing values? Default \code{FALSE}, which stops if
+there are any.}
 }
 \value{
-An S3 object of class \code{"iq_lorenz"} with elements:
+An object of class \code{"iq_lorenz"}, a list with:
 \describe{
-\item{curve}{data.frame with columns \code{cum_pop} and \code{cum_income}
-(both 0 to 1). Starts at (0, 0) and ends at (1, 1).}
-\item{gini}{Numeric. The Gini coefficient (twice the area between
-the curve and the diagonal).}
-\item{n}{Integer. Number of observations.}
+\item{curve}{A data frame with columns \code{cum_pop} and \code{cum_income}, the shares
+of people and of income counted so far. It starts at 0, 0 and ends at 1, 1.}
+\item{gini}{The Gini coefficient.}
+\item{n}{Number of rows used.}
 }
 }
 \description{
-Computes the Lorenz curve: the cumulative share of income held by the
-cumulative share of the population, ordered from poorest to richest.
-The result can be plotted with \code{plot()}.
+Computes the Lorenz curve: line people up from poorest to richest, and it gives
+the share of all income held by the poorest 10\%, 20\% and so on. If everyone had
+the same it would be a straight diagonal line. Twice the area between the curve
+and that line is the Gini coefficient. Use \code{plot()} to draw it.
+}
+\details{
+Zeros are allowed and negative incomes are not. If every income is zero there
+is no curve, and the function stops.
 }
 \examples{
 d <- iq_sample_data("income")
-lc <- iq_lorenz(d$income)
-plot(lc)
+lorenz <- iq_lorenz(d$income, weights = d$weight)
+lorenz
+plot(lorenz)
 }
 \references{
-Lorenz, M. O. (1905). "Methods of Measuring the Concentration of
-Wealth." \emph{Publications of the American Statistical Association},
-9(70), 209--219.
+Lorenz, M. O. (1905). "Methods of Measuring the Concentration of Wealth."
+\emph{Publications of the American Statistical Association}, 9(70), 209-219.
+\doi{10.2307/2276207}
 }

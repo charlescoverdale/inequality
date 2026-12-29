@@ -2,7 +2,7 @@
 % Please edit documentation in R/theil.R
 \name{iq_theil}
 \alias{iq_theil}
-\title{Theil index and generalised entropy measures}
+\title{Theil and other generalised entropy indices}
 \usage{
 iq_theil(
   x,
@@ -15,81 +15,68 @@ iq_theil(
 )
 }
 \arguments{
-\item{x}{Numeric vector of incomes (strictly positive).}
+\item{x}{Numeric vector of incomes, one for each person or household. Zeros
+are allowed except for Theil L.}
 
-\item{weights}{Optional numeric vector of survey weights.}
+\item{weights}{Optional numeric vector of survey weights: how many people each
+row stands for. Rows with a weight of zero are left out.}
 
-\item{index}{Character or numeric. \code{"T"} for Theil T (GE(1)), \code{"L"} for
-mean log deviation (GE(0)), or a numeric value for GE(alpha). Default
-\code{"T"}.}
+\item{index}{\code{"T"} for Theil T (the default), \code{"L"} for Theil L, or a number of
+0 or more for GE(alpha).}
 
-\item{na.rm}{Logical. Remove \code{NA} values? Default \code{FALSE}.}
+\item{na.rm}{Remove rows with missing values? Default \code{FALSE}, which stops if
+there are any.}
 
-\item{ci}{Logical. Compute bootstrap confidence intervals? Default \code{FALSE}. People are
-resampled with equal probability and keep their weight, so \code{weights} are
-treated as sampling weights. Strata and clusters are not accounted for.}
+\item{ci}{Compute a confidence interval? Default \code{FALSE}. See \link{iq_intervals}
+for the method, and for how often the intervals held the true value in
+tests.}
 
-\item{R}{Integer. Number of bootstrap replicates. Default \code{1000}.}
+\item{R}{Number of bootstrap samples, 100 or more. Default \code{1000}.}
 
-\item{level}{Numeric. Confidence level. Default \code{0.95}.}
+\item{level}{Confidence level, between 0 and 1. Default \code{0.95}.}
 }
 \value{
-An S3 object of class \code{"iq_theil"} with elements:
+An object of class \code{"iq_theil"}, a list with:
 \describe{
-\item{value}{Numeric. The index value.}
-\item{alpha}{Numeric. The alpha parameter used.}
-\item{index_name}{Character. Human-readable name of the index.}
-\item{n}{Integer. Number of observations.}
-\item{se}{Numeric or \code{NULL}. Bootstrap standard error.}
-\item{ci_lower}{Numeric or \code{NULL}. Lower bound of the CI.}
-\item{ci_upper}{Numeric or \code{NULL}. Upper bound of the CI.}
-\item{level}{Numeric or \code{NULL}. Confidence level.}
+\item{value}{The index.}
+\item{alpha}{The alpha used.}
+\item{index_name}{The name of the index.}
+\item{n}{Number of rows used.}
+\item{se}{Standard error.}
+\item{ci_lower, ci_upper, level}{The interval and its confidence level.}
 }
+\code{se}, \code{ci_lower}, \code{ci_upper} and \code{level} are \code{NULL} unless \code{ci = TRUE}.
 }
 \description{
-Computes the Theil T index (GE(1)), Theil L / mean log deviation (GE(0)),
-or a generalised entropy index GE(alpha) for any non-negative alpha.
+Computes the Theil T index, the Theil L index (also called the mean log
+deviation), or any other generalised entropy index GE(alpha). They are 0 when
+everyone has the same and have no fixed upper limit.
 }
 \details{
-Generalised entropy indices are the only class of inequality measures that
-are both decomposable by population subgroups and satisfy the transfer
-principle. Higher values indicate more inequality.
+These are the only inequality measures that ignore the units of income, fall
+when a richer person gives to a poorer one, and split exactly into inequality
+between and within groups (Shorrocks 1980). \code{\link[=iq_decompose]{iq_decompose()}} does the split.
 
-Theil T (GE(1)) and Theil L (GE(0)) involve \code{log(x)} and so require
-strictly positive values. GE(alpha) for \code{alpha > 1} is well-defined for
-non-negative \code{x} but is highly sensitive to small or zero values. For
-wealth or income net of taxes/transfers (which can be zero or negative)
-use the Gini, S-Gini, or Kolm index instead.
+A higher alpha makes the index more sensitive to very high incomes; close to 0
+it is most sensitive to very low ones. Theil T is GE(1) and Theil L is GE(0).
+GE(2) is half the squared coefficient of variation.
 
-Note on cross-validation against \CRANpkg{ineq}: this package uses the
-textbook GE(alpha) convention, where \code{index = "T"} is GE(1) (Theil T)
-and \code{index = "L"} is GE(0) (mean log deviation). The legacy
-\CRANpkg{ineq} package uses the opposite indexing, so
-\code{ineq::Theil(x, parameter = 0)} matches \code{iq_theil(x, "T")} and
-\code{ineq::Theil(x, parameter = 1)} matches \code{iq_theil(x, "L")}.
+Theil L needs every income to be above zero, because it takes logs. The others
+accept zeros. None accepts negative incomes.
+
+The \CRANpkg{ineq} package numbers the two Theil indices the other way round:
+\code{ineq::Theil(x, parameter = 0)} is Theil T here, and \code{parameter = 1} is Theil L.
 }
 \examples{
 d <- iq_sample_data("income")
 
-# Theil T (GE(1))
-iq_theil(d$income, index = "T")
-
-# With bootstrap CIs
-iq_theil(d$income, index = "T", ci = TRUE, R = 200)
-
-# Mean log deviation (GE(0))
+iq_theil(d$income)
 iq_theil(d$income, index = "L")
 
-# GE(2): half the squared coefficient of variation
-iq_theil(d$income, index = 2)
+# With survey weights and a confidence interval
+iq_theil(d$income, weights = d$weight, ci = TRUE)
 }
 \references{
-Theil, H. (1967). \emph{Economics and Information Theory}. Amsterdam:
-North-Holland.
-
-Cowell, F. A. (2011). \emph{Measuring Inequality}. 3rd edition. Oxford
-University Press.
-
-Shorrocks, A. F. (1980). "The Class of Additively Decomposable
-Inequality Measures." \emph{Econometrica}, 48(3), 613--625.
+Shorrocks, A. F. (1980). "The Class of Additively Decomposable Inequality
+Measures." \emph{Econometrica}, 48(3), 613-625. \doi{10.2307/1913126}
 }

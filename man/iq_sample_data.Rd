@@ -2,46 +2,31 @@
 % Please edit documentation in R/sample_data.R
 \name{iq_sample_data}
 \alias{iq_sample_data}
-\title{Generate sample inequality data}
+\title{Made-up incomes for examples}
 \usage{
-iq_sample_data(type = c("income", "panel", "grouped"))
+iq_sample_data(type = c("income", "grouped"))
 }
 \arguments{
-\item{type}{Character. One of \code{"income"}, \code{"panel"}, or \code{"grouped"}.}
+\item{type}{\code{"income"} (the default) or \code{"grouped"}.}
 }
 \value{
-A data.frame.
-\describe{
-\item{\code{"income"}}{1000 rows with columns \code{income} and \code{weight}.
-Drawn from a lognormal distribution (mean log 10.5, sd log 0.8),
-producing realistic income-like data centred around 40,000.}
-\item{\code{"panel"}}{1000 rows with columns \code{income_t0}, \code{income_t1},
-\code{weight}. Two periods with heterogeneous growth (bottom grows
-slower than top, mimicking rising inequality).}
-\item{\code{"grouped"}}{1000 rows with columns \code{income}, \code{group},
-\code{weight}. Three groups (A, B, C) with different mean incomes
-for between/within decomposition.}
-}
+A data frame with 1,000 rows. \code{"income"} has columns \code{income} and
+\code{weight}, with a median income of about 36,000 and a mean of about 49,000.
+\code{"grouped"} also has \code{group}: A, B or C, with different average incomes.
 }
 \description{
-Creates synthetic data for testing and demonstrating the package's functions.
-Three types are available: individual incomes, a two-period panel for growth
-incidence analysis, and grouped incomes for decomposition.
+Returns 1,000 invented incomes with survey weights, to try the functions on.
 }
 \details{
-The data is generated from a fixed seed, so a given \code{type} returns the same
-values every time under R's default random number generator. Another generator
-(see \code{\link[=RNGkind]{RNGkind()}}) gives other values. The seed applies for the duration of
-the call only: your own random stream is restored on exit, so calling this
-function does not affect the reproducibility of anything you do afterwards.
+The weights are the number of people each row stands for. As in many real
+surveys, richer people are less likely to answer, so those who do stand for
+more people. Leaving the weights out therefore overstates poverty: 23.5\% of the
+\code{"income"} rows are below 20,000, but only 18.1\% of the people they stand for.
+
+The same data come back every time, under R's default random number generator.
+Your own random numbers are left as they were.
 }
 \examples{
-d <- iq_sample_data("income")
-head(d)
-
-panel <- iq_sample_data("panel")
-head(panel)
-
-grouped <- iq_sample_data("grouped")
-head(grouped)
+head(iq_sample_data("income"))
+head(iq_sample_data("grouped"))
 }

@@ -9,106 +9,73 @@ iq_gini(
   weights = NULL,
   na.rm = FALSE,
   ci = FALSE,
-  method = c("bootstrap", "asymptotic"),
   R = 1000L,
   level = 0.95,
-  negatives = c("error", "keep"),
-  normalised = FALSE
+  negatives = c("error", "keep")
 )
 }
 \arguments{
-\item{x}{Numeric vector of incomes or values.}
+\item{x}{Numeric vector of incomes, one for each person or household.}
 
-\item{weights}{Optional numeric vector of survey weights.}
+\item{weights}{Optional numeric vector of survey weights: how many people each
+row stands for. Rows with a weight of zero are left out.}
 
-\item{na.rm}{Logical. Remove \code{NA} values? Default \code{FALSE}.}
+\item{na.rm}{Remove rows with missing values? Default \code{FALSE}, which stops if
+there are any.}
 
-\item{ci}{Logical. Compute confidence intervals? Default \code{FALSE}. The
-bootstrap resamples people with equal probability and keeps their weight,
-so \code{weights} are treated as sampling weights. Strata and clusters are not
-accounted for by either method.}
+\item{ci}{Compute a confidence interval? Default \code{FALSE}. See \link{iq_intervals}
+for the method, and for how often the intervals held the true value in
+tests.}
 
-\item{method}{Character. CI method: \code{"bootstrap"} (default) or
-\code{"asymptotic"} (jackknife-based, faster for large samples).}
+\item{R}{Number of bootstrap samples, 100 or more. Default \code{1000}.}
 
-\item{R}{Integer. Number of bootstrap replicates (ignored for
-asymptotic). Default \code{1000}.}
+\item{level}{Confidence level, between 0 and 1. Default \code{0.95}.}
 
-\item{level}{Numeric. Confidence level. Default \code{0.95}.}
-
-\item{negatives}{Character. \code{"error"} (default) aborts when \code{x} contains
-negative values; \code{"keep"} permits negatives.}
-
-\item{normalised}{Logical. Use the Raffinetti, Siletti and Vernizzi (2017)
-normalised Gini? Default \code{FALSE}. Only meaningful when \code{negatives = "keep"}.}
+\item{negatives}{\code{"error"} (default) stops if \code{x} has negative values. \code{"keep"}
+allows them.}
 }
 \value{
-An S3 object of class \code{"iq_gini"} with elements:
+An object of class \code{"iq_gini"}, a list with:
 \describe{
-\item{gini}{Numeric. The Gini coefficient (or \code{NA} when undefined).}
-\item{n}{Integer. Number of observations.}
-\item{se}{Numeric or \code{NULL}. Standard error.}
-\item{ci_lower}{Numeric or \code{NULL}. Lower bound of the CI.}
-\item{ci_upper}{Numeric or \code{NULL}. Upper bound of the CI.}
-\item{level}{Numeric or \code{NULL}. Confidence level.}
-\item{method}{Character or \code{NULL}. CI method used.}
-\item{has_negatives}{Logical. Whether the input contained negatives.}
-\item{normalised}{Logical. Whether the Raffinetti et al. normalisation
-was applied.}
+\item{gini}{The Gini coefficient, or \code{NA} if it is undefined.}
+\item{gini_corrected}{The Gini corrected for the size of the sample.}
+\item{n}{Number of rows used.}
+\item{se}{Standard error, from equation 19 of Davidson (2009).}
+\item{ci_lower, ci_upper, level}{The interval and its confidence level.}
+\item{has_negatives}{\code{TRUE} if \code{x} has negative values.}
 }
+\code{se}, \code{ci_lower}, \code{ci_upper} and \code{level} are \code{NULL} unless \code{ci = TRUE}.
 }
 \description{
-Computes the Gini coefficient of a distribution, with optional survey
-weights and confidence intervals (bootstrap or asymptotic).
+Computes the Gini coefficient of a set of incomes. It is 0 when everyone has
+the same and higher the more unequal incomes are. It equals twice the area
+between the Lorenz curve and the line of equality, and half the average gap
+between two people's incomes divided by the mean.
 }
 \details{
-For a strictly non-negative distribution the Gini ranges from 0 (perfect
-equality) to 1 (perfect inequality) and equals twice the area between the
-Lorenz curve and the 45-degree line.
+With \code{n} people the highest possible value is \code{(n - 1) / n}, when one person
+has everything, so the Gini of a small sample is a little too low.
+\code{gini_corrected} multiplies it by \code{n / (n - 1)}, as Davidson (2009) suggests,
+and the interval is built around that value. In a sample of 1,000 the two
+differ by a tenth of one percent.
 
-Following feedback from Cowell and Flachaire (personal communication, 2026)
-the package permits negative values via \code{negatives = "keep"}. Two policies
-are then available:
-\itemize{
-\item \code{normalised = FALSE} (default): the standard formula is applied. With
-negatives present the index is no longer bounded in the unit interval.
-When the population mean is non-positive the Gini has no inequality
-interpretation and the function returns \code{NA} with a warning.
-\item \code{normalised = TRUE}: the Raffinetti, Siletti and Vernizzi (2017)
-normalised Gini, which rescales the index back into the unit interval
-for distributions containing negatives. The denominator is replaced
-by \verb{mean(|x|)} so the index is well-defined whenever any observation
-is non-zero.
-}
+Wealth and business income can be negative. With \code{negatives = "keep"} the same
+formula is used and the result can be above 1. When the mean is zero or below,
+the Gini has no meaning, and the function returns \code{NA} with a warning. The
+GiniWegNeg package has versions of the Gini made for negative values.
 }
 \examples{
 d <- iq_sample_data("income")
 iq_gini(d$income)
 
-# Bootstrap CIs
-iq_gini(d$income, ci = TRUE, R = 500)
+# With survey weights and a confidence interval
+iq_gini(d$income, weights = d$weight, ci = TRUE)
 
-# Asymptotic CIs (faster for large samples)
-iq_gini(d$income, ci = TRUE, method = "asymptotic")
-
-# Wealth distributions can include negative net worth
+# Wealth can be negative
 wealth <- c(-5000, -1000, 0, 5000, 20000, 80000, 250000)
 iq_gini(wealth, negatives = "keep")
-
-# Same data with the Raffinetti et al. (2017) normalisation
-iq_gini(wealth, negatives = "keep", normalised = TRUE)
-
-# Perfect equality
-iq_gini(rep(100, 50))
 }
 \references{
-Gini, C. (1912). \emph{Variabilita e mutabilita}. Bologna: C. Cuppini.
-
-Davidson, R. (2009). "Reliable Inference for the Gini Index."
-\emph{Journal of Econometrics}, 150(1), 30--40.
-
-Raffinetti, E., Siletti, E. and Vernizzi, A. (2017). "Analyzing the
-Effects of Negative and Non-negative Values on Income Inequality:
-Evidence from the Survey of Household Income and Wealth of the Bank
-of Italy (2012)." \emph{Social Indicators Research}, 133(1), 185--207.
+Davidson, R. (2009). "Reliable inference for the Gini index." \emph{Journal of
+Econometrics}, 150(1), 30-40. \doi{10.1016/j.jeconom.2008.11.004}
 }

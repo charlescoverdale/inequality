@@ -1,126 +1,95 @@
-#' Between-within group decomposition
+#' Inequality between and within groups
 #'
-#' Decomposes a generalised entropy index into a between-group component
-#' (inequality due to differences in group means) and a within-group
-#' component (inequality within each group). The decomposition is exact:
-#' between + within = total.
+#' Splits a generalised entropy index in two: the inequality that comes from
+#' groups having different average incomes, and the inequality inside each group.
+#' The two parts add up exactly to the total.
 #'
-#' @param x Numeric vector of incomes (strictly positive).
-#' @param group Factor or character vector identifying group membership. Must
-#'   not contain `NA` unless `na.rm = TRUE`, which removes those rows.
-#' @param weights Optional numeric vector of survey weights.
-#' @param index Character or numeric. `"T"` for Theil T (GE(1)), `"L"` for
-#'   mean log deviation (GE(0)), or a numeric alpha. Default `"T"`.
-#' @param na.rm Logical. Remove `NA` values? Default `FALSE`.
+#' `between` is the index that would remain if everyone had the average income of
+#' their group. `within` is a weighted average of the groups' own indices. The
+#' weights are income shares for Theil T and population shares for Theil L
+#' (Bourguignon 1979). The Gini does not split this way.
 #'
-#' @return An S3 object of class `"iq_decomposition"` with elements:
+#' There is no confidence interval.
+#'
+#' @param group The group of each person: text, a factor or numbers, as long as
+#'   `x`. Rows with a missing group are removed if `na.rm = TRUE`.
+#' @inheritParams iq_theil
+#'
+#' @return An object of class `"iq_decomposition"`, a list with:
 #' \describe{
-#'   \item{total}{Numeric. The total GE index.}
-#'   \item{between}{Numeric. The between-group component.}
-#'   \item{within}{Numeric. The within-group component.}
-#'   \item{groups}{data.frame with columns `group`, `n`, `mean_income`,
-#'     `pop_share`, `income_share`, `within_ge`.}
-#'   \item{index_name}{Character. Name of the index used.}
+#'   \item{total}{The index for everyone.}
+#'   \item{between, within}{The two parts.}
+#'   \item{groups}{A data frame with one row for each group and columns `group`,
+#'     `n` (rows), `mean_income`, `pop_share`, `income_share` and `within_ge` (the
+#'     index inside that group).}
+#'   \item{index_name}{The name of the index.}
 #' }
 #'
 #' @references
 #' Bourguignon, F. (1979). "Decomposable Income Inequality Measures."
-#' \emph{Econometrica}, 47(4), 901--920.
+#' *Econometrica*, 47(4), 901-920. \doi{10.2307/1914138}
 #'
 #' @export
 #' @examples
 #' d <- iq_sample_data("grouped")
-#' iq_decompose(d$income, d$group)
+#' iq_decompose(d$income, d$group, weights = d$weight)
+#'
+#' # The same split for Theil L
+#' iq_decompose(d$income, d$group, weights = d$weight, index = "L")
 iq_decompose <- function(x, group, weights = NULL, index = "T", na.rm = FALSE) {
-  if (length(group) != length(x)) {
-    cli_abort("{.arg group} must have the same length as {.arg x}.")
+  if (missing(group) || !is.atomic(group) || length(group) != length(x)) {
+    cli_abort("{.arg group} must give one group for each value of {.arg x}.")
   }
   group <- as.character(group)
-
-  if (na.rm) {
-    # A row with no group is removed with the other missing rows
-    x[is.na(group)] <- NA
-  } else if (anyNA(group)) {
-    cli_abort("{.arg group} contains {.val NA} values. Set {.code na.rm = TRUE} to remove them.")
+  index <- .check_index(index)
+  d <- .check_data(x, weights, na.rm, zeros = index$alpha != 0,
+                   hint = "{.code index = \"T\"} accepts zeros.",
+                   missing = is.na(group))
+  group <- group[d$keep]
+  if (!any(d$x > 0)) {
+    cli_abort("Every value of {.arg x} is zero, so there is nothing to split.")
   }
 
-  v <- validate_inputs(x, weights, na.rm, require_strictly_positive = TRUE)
-  if (na.rm) {
-    # The rows validate_inputs() removed, so that labels stay with their incomes
-    keep <- !is.na(x)
-    if (!is.null(weights)) keep <- keep & !is.na(weights)
-    group <- group[keep]
-  }
-  x <- v$x
-  w <- v$weights
+  measure <- .entropy(index$alpha)
+  total <- measure(.sample(d$x, d$weights))$value
+  mean_income <- sum(d$weights * d$x)
 
-  if (is.character(index)) {
-    index <- match.arg(index, c("T", "L"))
-    alpha <- if (index == "T") 1 else 0
-    index_name <- if (index == "T") "Theil T (GE(1))" else "Theil L (GE(0))"
-  } else {
-    alpha <- index
-    index_name <- paste0("GE(", alpha, ")")
-  }
-
-  total <- .ge_weighted(x, w, alpha)
-  mu <- sum(w * x)
-
-  # A group whose rows all have zero weight has no mean or index
-  groups <- unique(group[w > 0])
-  group_stats <- lapply(groups, function(g) {
-    idx <- group == g
-    xg <- x[idx]
-    wg <- w[idx]
-    wg_norm <- wg / sum(wg)
-    pop_share <- sum(wg)
-    income_share <- sum(wg * xg) / mu
-    mean_inc <- sum(wg_norm * xg)
-    within_ge <- .ge_weighted(xg, wg_norm, alpha)
-    list(group = g, n = sum(idx), mean_income = mean_inc,
-         pop_share = pop_share, income_share = income_share,
-         within_ge = within_ge)
+  names <- unique(group)
+  rows <- lapply(names, function(g) {
+    i <- group == g
+    pop <- sum(d$weights[i])
+    average <- sum(d$weights[i] * d$x[i]) / pop
+    # A group in which everyone has zero has no inequality inside it
+    inside <- if (average > 0) measure(.sample(d$x[i], d$weights[i]))$value else 0
+    data.frame(group = g, n = sum(i), mean_income = average, pop_share = pop,
+               income_share = pop * average / mean_income, within_ge = inside,
+               stringsAsFactors = FALSE)
   })
+  groups <- do.call(rbind, rows)
 
-  group_df <- data.frame(
-    group = vapply(group_stats, `[[`, character(1), "group"),
-    n = vapply(group_stats, `[[`, integer(1), "n"),
-    mean_income = vapply(group_stats, `[[`, numeric(1), "mean_income"),
-    pop_share = vapply(group_stats, `[[`, numeric(1), "pop_share"),
-    income_share = vapply(group_stats, `[[`, numeric(1), "income_share"),
-    within_ge = vapply(group_stats, `[[`, numeric(1), "within_ge"),
-    stringsAsFactors = FALSE
-  )
-
-  # Within component: weighted sum of group GE values
-  if (alpha == 0) {
-    within <- sum(group_df$pop_share * group_df$within_ge)
-  } else if (alpha == 1) {
-    within <- sum(group_df$income_share * group_df$within_ge)
-  } else {
-    s <- group_df$pop_share
-    y <- group_df$income_share
-    within <- sum(s^(1 - alpha) * y^alpha * group_df$within_ge)
-  }
-
-  between <- total - within
+  alpha <- index$alpha
+  within <- sum(groups$pop_share * (groups$mean_income / mean_income)^alpha * groups$within_ge)
+  between <- measure(.sample(groups$mean_income, groups$pop_share))$value
 
   structure(
     list(total = total, between = between, within = within,
-         groups = group_df, index_name = index_name),
+         groups = groups, index_name = index$name),
     class = "iq_decomposition"
   )
 }
 
 #' @export
 print.iq_decomposition <- function(x, ...) {
-  cli_h1("Between-Within Decomposition ({x$index_name})")
+  share <- function(part) {
+    if (x$total > 0) paste0(" (", round(100 * part / x$total, 1), "%)") else ""
+  }
+  cli_h1("Between and Within Groups ({x$index_name})")
   cli_bullets(c(
     "*" = "Total: {.val {round(x$total, 4)}}",
-    "*" = "Between: {.val {round(x$between, 4)}} ({round(x$between / x$total * 100, 1)}%)",
-    "*" = "Within: {.val {round(x$within, 4)}} ({round(x$within / x$total * 100, 1)}%)"
+    "*" = "Between: {.val {round(x$between, 4)}}{share(x$between)}",
+    "*" = "Within: {.val {round(x$within, 4)}}{share(x$within)}"
   ))
-  cli_h2("Group Detail")
+  cli_h2("Groups")
   for (i in seq_len(nrow(x$groups))) {
     g <- x$groups[i, ]
     line <- paste0(

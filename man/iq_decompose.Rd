@@ -2,45 +2,58 @@
 % Please edit documentation in R/decompose.R
 \name{iq_decompose}
 \alias{iq_decompose}
-\title{Between-within group decomposition}
+\title{Inequality between and within groups}
 \usage{
 iq_decompose(x, group, weights = NULL, index = "T", na.rm = FALSE)
 }
 \arguments{
-\item{x}{Numeric vector of incomes (strictly positive).}
+\item{x}{Numeric vector of incomes, one for each person or household. Zeros
+are allowed except for Theil L.}
 
-\item{group}{Factor or character vector identifying group membership. Must
-not contain \code{NA} unless \code{na.rm = TRUE}, which removes those rows.}
+\item{group}{The group of each person: text, a factor or numbers, as long as
+\code{x}. Rows with a missing group are removed if \code{na.rm = TRUE}.}
 
-\item{weights}{Optional numeric vector of survey weights.}
+\item{weights}{Optional numeric vector of survey weights: how many people each
+row stands for. Rows with a weight of zero are left out.}
 
-\item{index}{Character or numeric. \code{"T"} for Theil T (GE(1)), \code{"L"} for
-mean log deviation (GE(0)), or a numeric alpha. Default \code{"T"}.}
+\item{index}{\code{"T"} for Theil T (the default), \code{"L"} for Theil L, or a number of
+0 or more for GE(alpha).}
 
-\item{na.rm}{Logical. Remove \code{NA} values? Default \code{FALSE}.}
+\item{na.rm}{Remove rows with missing values? Default \code{FALSE}, which stops if
+there are any.}
 }
 \value{
-An S3 object of class \code{"iq_decomposition"} with elements:
+An object of class \code{"iq_decomposition"}, a list with:
 \describe{
-\item{total}{Numeric. The total GE index.}
-\item{between}{Numeric. The between-group component.}
-\item{within}{Numeric. The within-group component.}
-\item{groups}{data.frame with columns \code{group}, \code{n}, \code{mean_income},
-\code{pop_share}, \code{income_share}, \code{within_ge}.}
-\item{index_name}{Character. Name of the index used.}
+\item{total}{The index for everyone.}
+\item{between, within}{The two parts.}
+\item{groups}{A data frame with one row for each group and columns \code{group},
+\code{n} (rows), \code{mean_income}, \code{pop_share}, \code{income_share} and \code{within_ge} (the
+index inside that group).}
+\item{index_name}{The name of the index.}
 }
 }
 \description{
-Decomposes a generalised entropy index into a between-group component
-(inequality due to differences in group means) and a within-group
-component (inequality within each group). The decomposition is exact:
-between + within = total.
+Splits a generalised entropy index in two: the inequality that comes from
+groups having different average incomes, and the inequality inside each group.
+The two parts add up exactly to the total.
+}
+\details{
+\code{between} is the index that would remain if everyone had the average income of
+their group. \code{within} is a weighted average of the groups' own indices. The
+weights are income shares for Theil T and population shares for Theil L
+(Bourguignon 1979). The Gini does not split this way.
+
+There is no confidence interval.
 }
 \examples{
 d <- iq_sample_data("grouped")
-iq_decompose(d$income, d$group)
+iq_decompose(d$income, d$group, weights = d$weight)
+
+# The same split for Theil L
+iq_decompose(d$income, d$group, weights = d$weight, index = "L")
 }
 \references{
 Bourguignon, F. (1979). "Decomposable Income Inequality Measures."
-\emph{Econometrica}, 47(4), 901--920.
+\emph{Econometrica}, 47(4), 901-920. \doi{10.2307/1914138}
 }

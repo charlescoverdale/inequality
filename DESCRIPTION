@@ -1,24 +1,20 @@
 Package: inequality
-Title: Inequality Measurement, Decomposition, and Poverty Analysis
+Title: Measure Income Inequality and Poverty with Survey Weights
 Version: 0.2.2.9000
 Authors@R:
     person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
       comment = c(ORCID = "0009-0005-0405-6153"))
-Description: Tools for measuring income and wealth inequality. Computes the
-    Gini coefficient with bootstrap or asymptotic confidence intervals
-    following Davidson (2009) <doi:10.1016/j.jeconom.2008.11.004>, the
-    extended S-Gini family, Theil T and L indices (generalised entropy
-    family), the Atkinson index, the Kolm absolute inequality index, Palma
-    ratio, Hoover index, percentile ratios, and Lorenz curves. Supports
-    between-within group decomposition following Bourguignon (1979)
-    <doi:10.2307/1914138>, income share tabulation, concentration indices
-    for health inequality with Erreygers (2009) correction, Kakwani tax
-    progressivity and Reynolds-Smolensky redistribution indices,
-    Foster-Greer-Thorbecke poverty measures including the Sen index, growth
-    incidence curves following Ravallion and Chen (2003)
-    <doi:10.1016/S0165-1765(02)00205-7>, and Wolfson polarisation. All
-    functions accept optional survey weights and work with data from any
-    source.
+Description: Measures how unequal a set of incomes is, with survey weights and
+    confidence intervals. Computes the Gini coefficient, Theil and other
+    generalised entropy indices, the Atkinson index, income shares, the Palma
+    ratio, percentile ratios and the Lorenz curve. Splits inequality into the
+    part between groups and the part within them, following Bourguignon (1979)
+    <doi:10.2307/1914138>, and computes the poverty headcount, gap and severity
+    of Foster, Greer and Thorbecke (1984) <doi:10.2307/1913475>. Intervals use
+    the standard error, small-sample correction and studentised bootstrap that
+    Davidson (2009) <doi:10.1016/j.jeconom.2008.11.004> recommends for the Gini,
+    extended to weights and to the other measures. The help pages report how
+    often the intervals held the true value in simulations.
 Depends: R (>= 4.1.0)
 License: MIT + file LICENSE
 Encoding: UTF-8
@@ -26,11 +22,10 @@ Language: en-US
 Roxygen: list(markdown = TRUE)
 Imports:
     cli (>= 3.6.0),
-    grDevices,
     graphics,
+    rlang (>= 1.1.0),
     stats
 Suggests:
-    ineq,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
 URL: https://charlescoverdale.github.io/inequality/, https://github.com/charlescoverdale/inequality

@@ -15,68 +15,64 @@ iq_atkinson(
 )
 }
 \arguments{
-\item{x}{Numeric vector of incomes (strictly positive).}
+\item{x}{Numeric vector of incomes, one for each person or household. Zeros
+are allowed when \code{epsilon} is below 1.}
 
-\item{weights}{Optional numeric vector of survey weights.}
+\item{weights}{Optional numeric vector of survey weights: how many people each
+row stands for. Rows with a weight of zero are left out.}
 
-\item{epsilon}{Numeric. Inequality aversion parameter (> 0). Default \code{0.5}.
-Common values: 0.5 (moderate), 1.0 (high), 2.0 (very high aversion).}
+\item{epsilon}{Aversion to inequality, a number above 0. Default \code{0.5}.}
 
-\item{na.rm}{Logical. Remove \code{NA} values? Default \code{FALSE}.}
+\item{na.rm}{Remove rows with missing values? Default \code{FALSE}, which stops if
+there are any.}
 
-\item{ci}{Logical. Compute bootstrap confidence intervals? Default \code{FALSE}. People are
-resampled with equal probability and keep their weight, so \code{weights} are
-treated as sampling weights. Strata and clusters are not accounted for.}
+\item{ci}{Compute a confidence interval? Default \code{FALSE}. See \link{iq_intervals}
+for the method, and for how often the intervals held the true value in
+tests.}
 
-\item{R}{Integer. Number of bootstrap replicates. Default \code{1000}.}
+\item{R}{Number of bootstrap samples, 100 or more. Default \code{1000}.}
 
-\item{level}{Numeric. Confidence level. Default \code{0.95}.}
+\item{level}{Confidence level, between 0 and 1. Default \code{0.95}.}
 }
 \value{
-An S3 object of class \code{"iq_atkinson"} with elements:
+An object of class \code{"iq_atkinson"}, a list with:
 \describe{
-\item{value}{Numeric. The Atkinson index (0 to 1).}
-\item{epsilon}{Numeric. The inequality aversion parameter used.}
-\item{ede}{Numeric. The equally distributed equivalent income.}
-\item{mean_income}{Numeric. The mean income.}
-\item{n}{Integer. Number of observations.}
-\item{se, ci_lower, ci_upper, level}{Bootstrap CI fields, \code{NULL} unless
-\code{ci = TRUE}.}
+\item{value}{The index.}
+\item{epsilon}{The epsilon used.}
+\item{ede}{The equally distributed equivalent income: the income that, if
+everyone had it, would leave society as well off as now.}
+\item{mean_income}{The mean income.}
+\item{n}{Number of rows used.}
+\item{se}{Standard error.}
+\item{ci_lower, ci_upper, level}{The interval and its confidence level.}
 }
+\code{se}, \code{ci_lower}, \code{ci_upper} and \code{level} are \code{NULL} unless \code{ci = TRUE}.
 }
 \description{
-Computes the Atkinson inequality index, which incorporates an explicit
-normative judgement about inequality aversion through the parameter
-epsilon. Higher epsilon gives more weight to transfers at the bottom
-of the distribution.
+Computes the Atkinson index: the share of total income that a society could
+give up and be just as well off, if what is left were shared equally. It runs
+from 0 (equality) to 1.
 }
 \details{
-The Atkinson index involves either a power transformation
-\code{x^(1 - epsilon)} or \code{log(x)} (when \code{epsilon = 1}) and so requires
-strictly positive values. Use the Gini, S-Gini, or Kolm index for
-distributions that include zeros or negatives.
+\code{epsilon} says how much the society dislikes inequality. A higher value gives
+more weight to people at the bottom. The choice is a value judgement, so it is
+good practice to show results for more than one.
+
+Zeros are allowed when \code{epsilon} is below 1. From 1 upwards a single zero would
+set the index to 1 whatever everyone else has, so the function stops. Negative
+incomes are not accepted.
 }
 \examples{
 d <- iq_sample_data("income")
 
-# Moderate inequality aversion
+# A little and a lot of aversion to inequality
 iq_atkinson(d$income, epsilon = 0.5)
-
-# With bootstrap CIs
-iq_atkinson(d$income, epsilon = 0.5, ci = TRUE, R = 200)
-
-# High inequality aversion
-iq_atkinson(d$income, epsilon = 1)
-
-# Very high inequality aversion
 iq_atkinson(d$income, epsilon = 2)
+
+# With survey weights and a confidence interval
+iq_atkinson(d$income, weights = d$weight, ci = TRUE)
 }
 \references{
-Atkinson, A. B. (1970). "On the Measurement of Inequality."
-\emph{Journal of Economic Theory}, 2(3), 244--263.
-
-Biewen, M. and Jenkins, S. P. (2006). "Variance Estimation for
-Generalized Entropy and Atkinson Inequality Indices: The Complex
-Survey Data Case." \emph{Oxford Bulletin of Economics and Statistics},
-68(3), 371--383.
+Atkinson, A. B. (1970). "On the measurement of inequality." \emph{Journal of
+Economic Theory}, 2(3), 244-263. \doi{10.1016/0022-0531(70)90039-6}
 }

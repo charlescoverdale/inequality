@@ -15,61 +15,62 @@ iq_palma(
 )
 }
 \arguments{
-\item{x}{Numeric vector of incomes.}
+\item{x}{Numeric vector of incomes, one for each person or household.}
 
-\item{weights}{Optional numeric vector of survey weights.}
+\item{weights}{Optional numeric vector of survey weights: how many people each
+row stands for. Rows with a weight of zero are left out.}
 
-\item{na.rm}{Logical. Remove \code{NA} values? Default \code{FALSE}.}
+\item{na.rm}{Remove rows with missing values? Default \code{FALSE}, which stops if
+there are any.}
 
-\item{ci}{Logical. Compute bootstrap confidence intervals? Default \code{FALSE}. People are
-resampled with equal probability and keep their weight, so \code{weights} are
-treated as sampling weights. Strata and clusters are not accounted for.}
+\item{ci}{Compute a confidence interval? Default \code{FALSE}. See \link{iq_intervals}
+for the method, and for how often the intervals held the true value in
+tests.}
 
-\item{R}{Integer. Number of bootstrap replicates. Default \code{1000}.}
+\item{R}{Number of bootstrap samples, 100 or more. Default \code{1000}.}
 
-\item{level}{Numeric. Confidence level. Default \code{0.95}.}
+\item{level}{Confidence level, between 0 and 1. Default \code{0.95}.}
 
-\item{negatives}{Character. \code{"error"} (default) aborts on negatives;
-\code{"keep"} permits them.}
+\item{negatives}{\code{"error"} (default) stops if \code{x} has negative values. \code{"keep"}
+allows them.}
 }
 \value{
-An S3 object of class \code{"iq_palma"} with elements:
+An object of class \code{"iq_palma"}, a list with:
 \describe{
-\item{palma}{Numeric. The Palma ratio.}
-\item{top10_share}{Numeric. Share of income held by the top 10 percent.}
-\item{bottom40_share}{Numeric. Share of income held by the bottom 40 percent.}
-\item{n}{Integer. Number of observations.}
-\item{se, ci_lower, ci_upper, level}{Bootstrap CI fields, \code{NULL} unless
-\code{ci = TRUE}.}
+\item{palma}{The Palma ratio, or \code{NA} if it is undefined.}
+\item{top10_share, bottom40_share}{The two income shares, from 0 to 1.}
+\item{n}{Number of rows used.}
+\item{se}{Standard error.}
+\item{ci_lower, ci_upper, level}{The interval and its confidence level.}
 }
+\code{se}, \code{ci_lower}, \code{ci_upper} and \code{level} are \code{NULL} unless \code{ci = TRUE}.
 }
 \description{
-Computes the Palma ratio: the share of total income received by the top
-10 percent divided by the share received by the bottom 40 percent.
+Computes the Palma ratio: the income share of the richest 10\% divided by that
+of the poorest 40\%. A ratio of 2 means that the top tenth receives twice as
+much as the bottom four tenths. When everyone has the same it is 0.25.
 }
 \details{
-The Palma ratio is motivated by Palma's (2011) observation that the
-"middle" 50 percent (deciles 5--9) tends to capture a remarkably stable
-share of income across countries, so inequality is driven by what happens
-at the tails. A Palma ratio of 1 means the top 10 percent and bottom 40
-percent receive equal shares.
+The idea comes from Palma (2011), who found that the half of the population in
+between tends to get about half of national income, so that countries differ
+mainly in how the rest is split between the top and the bottom. Cobham and
+Sumner (2013) turned this into a ratio and named it after him.
 
-Distributions containing negative values may produce a non-positive
-bottom-40 share, in which case the Palma ratio is undefined. The
-function returns \code{NA} with a warning rather than aborting.
+If the poorest 40\% have no income between them, or a negative one, the ratio
+has no meaning and the function returns \code{NA} with a warning.
 }
 \examples{
 d <- iq_sample_data("income")
 iq_palma(d$income)
 
-# With bootstrap CIs
-iq_palma(d$income, ci = TRUE, R = 200)
-
-# Equal distribution: Palma = 0.10/0.40 = 0.25
-iq_palma(rep(100, 100))
+# With survey weights and a confidence interval
+iq_palma(d$income, weights = d$weight, ci = TRUE)
 }
 \references{
-Palma, J. G. (2011). "Homogeneous Middles vs. Heterogeneous Tails, and the
-End of the 'Inverted-U': It's All About the Share of the Rich."
-\emph{Development and Change}, 42(1), 87--153.
+Palma, J. G. (2011). "Homogeneous Middles vs. Heterogeneous Tails, and the End
+of the 'Inverted-U': It's All About the Share of the Rich." \emph{Development and
+Change}, 42(1), 87-153. \doi{10.1111/j.1467-7660.2011.01694.x}
+
+Cobham, A. and Sumner, A. (2013). "Is It All About the Tails? The Palma Measure
+of Income Inequality." \emph{SSRN Electronic Journal}. \doi{10.2139/ssrn.2366974}
 }

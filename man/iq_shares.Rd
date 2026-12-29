@@ -2,7 +2,7 @@
 % Please edit documentation in R/shares.R
 \name{iq_shares}
 \alias{iq_shares}
-\title{Income shares by quantile}
+\title{Income shares}
 \usage{
 iq_shares(
   x,
@@ -16,66 +16,69 @@ iq_shares(
 )
 }
 \arguments{
-\item{x}{Numeric vector of incomes.}
+\item{x}{Numeric vector of incomes, one for each person or household.}
 
-\item{weights}{Optional numeric vector of survey weights.}
+\item{weights}{Optional numeric vector of survey weights: how many people each
+row stands for. Rows with a weight of zero are left out.}
 
-\item{breaks}{Numeric vector of cumulative population thresholds
-defining the segments. Default \code{c(0.50, 0.90, 0.99, 1.00)}.}
+\item{breaks}{Where to cut the population, as cumulative shares in increasing
+order, ending with 1. Default \code{c(0.50, 0.90, 0.99, 1.00)}.}
 
-\item{na.rm}{Logical. Remove \code{NA} values? Default \code{FALSE}.}
+\item{na.rm}{Remove rows with missing values? Default \code{FALSE}, which stops if
+there are any.}
 
-\item{ci}{Logical. Compute bootstrap confidence intervals on each
-share? Default \code{FALSE}. People are
-resampled with equal probability and keep their weight, so \code{weights} are
-treated as sampling weights. Strata and clusters are not accounted for.}
+\item{ci}{Compute a confidence interval? Default \code{FALSE}. See \link{iq_intervals}
+for the method, and for how often the intervals held the true value in
+tests.}
 
-\item{R}{Integer. Number of bootstrap replicates. Default \code{1000}.}
+\item{R}{Number of bootstrap samples, 100 or more. Default \code{1000}.}
 
-\item{level}{Numeric. Confidence level. Default \code{0.95}.}
+\item{level}{Confidence level, between 0 and 1. Default \code{0.95}.}
 
-\item{negatives}{Character. \code{"error"} (default) aborts on negatives;
-\code{"keep"} permits them.}
+\item{negatives}{\code{"error"} (default) stops if \code{x} has negative values. \code{"keep"}
+allows them.}
 }
 \value{
-An S3 object of class \code{"iq_shares"} with elements:
+An object of class \code{"iq_shares"}, a list with:
 \describe{
-\item{shares}{data.frame with columns \code{segment}, \code{pop_share},
-\code{income_share}, and (when \code{ci = TRUE}) \code{ci_lower} and \code{ci_upper}.}
-\item{n}{Integer. Number of observations.}
-\item{level}{Numeric or \code{NULL}. Confidence level.}
-\item{has_negatives}{Logical. Whether the input contained negatives.}
+\item{shares}{A data frame with one row for each part and columns \code{segment},
+\code{pop_share} and \code{income_share} (both from 0 to 1), and \code{ci_lower} and
+\code{ci_upper} if \code{ci = TRUE}.}
+\item{n}{Number of rows used.}
+\item{level}{The confidence level, or \code{NULL}.}
+\item{has_negatives}{\code{TRUE} if \code{x} has negative values.}
 }
 }
 \description{
-Computes the share of total income held by each segment of the
-distribution. Default segments: bottom 50\%, middle 40\%, top 10\%,
-and top 1\%.
+Computes the share of total income that goes to each part of the population,
+from poorest to richest. By default the parts are the bottom 50\%, the next 40\%
+(P50 to P90), the next 9\% (P90 to P99) and the top 1\%. The share of the top
+10\% is the last two added together.
 }
 \details{
-Shares are differences of the Lorenz curve, interpolated between
-observations. A person at a threshold is split between the two segments, so
-the shares always add to 1.
+Shares are read off the Lorenz curve, with straight lines between people. A
+person at a threshold is split between the two parts, so the shares always add
+to 1.
 
-Distributions containing negative values can produce shares that fall
-outside the unit interval: the bottom segment may have a negative share
-(it pulls total income down), and other segments may exceed 100\% as a
-result. The function returns the raw shares and emits a warning when
-negatives are present so the user can interpret accordingly. If the
-population total income is non-positive (so shares are not well-defined
-at all), the function returns \code{NA} shares with a warning.
+The top 1\% of a small sample is a handful of people, and the very rich are
+often missing from it, so the share comes out too low and its interval too
+narrow. The function warns when a part stands for less than one person, and
+with \code{ci = TRUE} when the top part has fewer than 50.
+
+With \code{negatives = "keep"}, a part can have a negative share and others more
+than 100\%. The function warns when values are negative. If total income is
+zero or below, shares have no meaning and are \code{NA}, with a warning.
 }
 \examples{
 d <- iq_sample_data("income")
-iq_shares(d$income)
+iq_shares(d$income, weights = d$weight)
 
-# With bootstrap CIs on each share
-iq_shares(d$income, ci = TRUE, R = 200)
-
-# Custom breaks: quintiles
-iq_shares(d$income, breaks = c(0.20, 0.40, 0.60, 0.80, 1.00))
-
-# Wealth distributions can include negative net worth
-wealth <- c(-5000, -1000, 0, 5000, 20000, 80000, 250000, 1e6)
-iq_shares(wealth, negatives = "keep")
+# Fifths of the population, with confidence intervals
+iq_shares(d$income, weights = d$weight, breaks = c(0.2, 0.4, 0.6, 0.8, 1),
+          ci = TRUE)
+}
+\references{
+Beach, C. M. and Davidson, R. (1983). "Distribution-Free Statistical Inference
+with Lorenz Curves and Income Shares." \emph{The Review of Economic Studies}, 50(4),
+723-735. \doi{10.2307/2297772}
 }

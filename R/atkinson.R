@@ -1,104 +1,68 @@
 #' Atkinson index
 #'
-#' Computes the Atkinson inequality index, which incorporates an explicit
-#' normative judgement about inequality aversion through the parameter
-#' epsilon. Higher epsilon gives more weight to transfers at the bottom
-#' of the distribution.
+#' Computes the Atkinson index: the share of total income that a society could
+#' give up and be just as well off, if what is left were shared equally. It runs
+#' from 0 (equality) to 1.
 #'
-#' The Atkinson index involves either a power transformation
-#' `x^(1 - epsilon)` or `log(x)` (when `epsilon = 1`) and so requires
-#' strictly positive values. Use the Gini, S-Gini, or Kolm index for
-#' distributions that include zeros or negatives.
+#' `epsilon` says how much the society dislikes inequality. A higher value gives
+#' more weight to people at the bottom. The choice is a value judgement, so it is
+#' good practice to show results for more than one.
 #'
-#' @param x Numeric vector of incomes (strictly positive).
-#' @param weights Optional numeric vector of survey weights.
-#' @param epsilon Numeric. Inequality aversion parameter (> 0). Default `0.5`.
-#'   Common values: 0.5 (moderate), 1.0 (high), 2.0 (very high aversion).
-#' @param na.rm Logical. Remove `NA` values? Default `FALSE`.
-#' @param ci Logical. Compute bootstrap confidence intervals? Default `FALSE`. People are
-#'   resampled with equal probability and keep their weight, so `weights` are
-#'   treated as sampling weights. Strata and clusters are not accounted for.
-#' @param R Integer. Number of bootstrap replicates. Default `1000`.
-#' @param level Numeric. Confidence level. Default `0.95`.
+#' Zeros are allowed when `epsilon` is below 1. From 1 upwards a single zero would
+#' set the index to 1 whatever everyone else has, so the function stops. Negative
+#' incomes are not accepted.
 #'
-#' @return An S3 object of class `"iq_atkinson"` with elements:
+#' @param x Numeric vector of incomes, one for each person or household. Zeros
+#'   are allowed when `epsilon` is below 1.
+#' @param epsilon Aversion to inequality, a number above 0. Default `0.5`.
+#' @inheritParams iq_gini
+#'
+#' @return An object of class `"iq_atkinson"`, a list with:
 #' \describe{
-#'   \item{value}{Numeric. The Atkinson index (0 to 1).}
-#'   \item{epsilon}{Numeric. The inequality aversion parameter used.}
-#'   \item{ede}{Numeric. The equally distributed equivalent income.}
-#'   \item{mean_income}{Numeric. The mean income.}
-#'   \item{n}{Integer. Number of observations.}
-#'   \item{se, ci_lower, ci_upper, level}{Bootstrap CI fields, `NULL` unless
-#'     `ci = TRUE`.}
+#'   \item{value}{The index.}
+#'   \item{epsilon}{The epsilon used.}
+#'   \item{ede}{The equally distributed equivalent income: the income that, if
+#'     everyone had it, would leave society as well off as now.}
+#'   \item{mean_income}{The mean income.}
+#'   \item{n}{Number of rows used.}
+#'   \item{se}{Standard error.}
+#'   \item{ci_lower, ci_upper, level}{The interval and its confidence level.}
 #' }
+#' `se`, `ci_lower`, `ci_upper` and `level` are `NULL` unless `ci = TRUE`.
 #'
 #' @references
-#' Atkinson, A. B. (1970). "On the Measurement of Inequality."
-#' \emph{Journal of Economic Theory}, 2(3), 244--263.
-#'
-#' Biewen, M. and Jenkins, S. P. (2006). "Variance Estimation for
-#' Generalized Entropy and Atkinson Inequality Indices: The Complex
-#' Survey Data Case." \emph{Oxford Bulletin of Economics and Statistics},
-#' 68(3), 371--383.
+#' Atkinson, A. B. (1970). "On the measurement of inequality." *Journal of
+#' Economic Theory*, 2(3), 244-263. \doi{10.1016/0022-0531(70)90039-6}
 #'
 #' @export
 #' @examples
 #' d <- iq_sample_data("income")
 #'
-#' # Moderate inequality aversion
+#' # A little and a lot of aversion to inequality
 #' iq_atkinson(d$income, epsilon = 0.5)
-#'
-#' # With bootstrap CIs
-#' iq_atkinson(d$income, epsilon = 0.5, ci = TRUE, R = 200)
-#'
-#' # High inequality aversion
-#' iq_atkinson(d$income, epsilon = 1)
-#'
-#' # Very high inequality aversion
 #' iq_atkinson(d$income, epsilon = 2)
+#'
+#' # With survey weights and a confidence interval
+#' iq_atkinson(d$income, weights = d$weight, ci = TRUE)
 iq_atkinson <- function(x, weights = NULL, epsilon = 0.5, na.rm = FALSE,
                         ci = FALSE, R = 1000L, level = 0.95) {
-  if (!is.numeric(epsilon) || length(epsilon) != 1L || epsilon <= 0) {
-    cli_abort("{.arg epsilon} must be a positive number.")
-  }
-
-  v <- validate_inputs(x, weights, na.rm, require_strictly_positive = TRUE)
-  x <- v$x
-  w <- v$weights
-
-  stat_fn <- function(x, w) .atkinson_weighted(x, w, epsilon)
-  value <- stat_fn(x, w)
-
-  mu <- sum(w * x)
-  if (epsilon == 1) {
-    ede <- exp(sum(w * log(x)))
-  } else {
-    ede <- sum(w * x^(1 - epsilon))^(1 / (1 - epsilon))
-  }
-
-  ci_block <- if (ci) .bootstrap_ci(stat_fn, x, w, R = R, level = level)
-              else list(se = NULL, ci_lower = NULL, ci_upper = NULL, level = NULL)
+  .check_number(epsilon, "epsilon", function(v) v > 0, "a number above 0")
+  .check_ci(ci, R, level)
+  d <- .sorted(.check_data(
+    x, weights, na.rm, zeros = epsilon <= 1 - 1e-7,
+    hint = "An {.arg epsilon} below 1 and {.fun iq_gini} accept zeros."
+  ))
+  measure <- .atkinson(epsilon)
+  s <- .sample(d$x, d$w)
+  value <- .warn_undefined(measure(s)$value)
+  mean_income <- sum(s$p * s$x)
 
   structure(
-    list(value = value, epsilon = epsilon, ede = ede, mean_income = mu,
-         n = length(x),
-         se = ci_block$se,
-         ci_lower = ci_block$ci_lower,
-         ci_upper = ci_block$ci_upper,
-         level = if (ci) level else NULL),
+    c(list(value = value, epsilon = epsilon, ede = (1 - value) * mean_income,
+           mean_income = mean_income, n = length(d$x)),
+      .ci_fields(ci, d, list(measure), R, level, needs = 200)),
     class = "iq_atkinson"
   )
-}
-
-#' @noRd
-.atkinson_weighted <- function(x, w, epsilon) {
-  mu <- sum(w * x)
-  if (epsilon == 1) {
-    ede <- exp(sum(w * log(x)))
-  } else {
-    ede <- sum(w * x^(1 - epsilon))^(1 / (1 - epsilon))
-  }
-  1 - ede / mu
 }
 
 #' @export
@@ -107,14 +71,10 @@ print.iq_atkinson <- function(x, ...) {
   cli_bullets(c(
     "*" = "Value: {.val {round(x$value, 4)}}",
     "*" = "Epsilon: {.val {x$epsilon}}",
-    "*" = "EDE income: {.val {round(x$ede, 2)}}",
+    "*" = "Equally distributed equivalent income: {.val {round(x$ede, 2)}}",
     "*" = "Mean income: {.val {round(x$mean_income, 2)}}",
     "*" = "Observations: {.val {x$n}}"
   ))
-  if (!is.null(x$ci_lower)) {
-    cli_bullets(c(
-      "*" = "Bootstrap {round(x$level * 100, 2)}% CI: [{.val {round(x$ci_lower, 4)}}, {.val {round(x$ci_upper, 4)}}]"
-    ))
-  }
+  .print_interval(x)
   invisible(x)
 }

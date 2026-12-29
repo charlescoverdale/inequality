@@ -9,11 +9,6 @@ src/*.dll
 Rplots.pdf
 
 # LaTeX byproducts from the working paper build
-paper/rj/*.aux
-paper/rj/*.bbl
-paper/rj/*.blg
-paper/rj/*.out
-paper/rj_submit/inequality.log
 .DS_Store
 paper/**/*.log
 paper/**/*.aux

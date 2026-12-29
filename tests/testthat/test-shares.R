@@ -1,60 +1,77 @@
-test_that("iq_shares returns correct class", {
-  d <- iq_sample_data("income")
-  s <- iq_shares(d$income)
-  expect_s3_class(s, "iq_shares")
+# Shares, ratios and the Lorenz curve
+
+x <- c(10, 20, 30, 40, 100)
+
+test_that("shares match sums by hand and add to 1", {
+  s <- iq_shares(1:200)$shares
+  expect_equal(s$income_share, c(sum(1:100), sum(101:180), sum(181:198), 199 + 200) / sum(1:200))
+  expect_equal(s$segment, c("Bottom 50%", "P50-P90", "P90-P99", "Top 1%"))
+  # The third of five people is split between two halves
+  expect_equal(iq_shares(x, breaks = c(0.5, 1))$shares$income_share, c(45, 155) / 200)
+  # Rounding used to leave out the richest person at sizes such as these
+  total <- vapply(c(29, 57, 100, 113), function(n) {
+    sum(suppressWarnings(iq_shares(exp(seq_len(n) / 9)))$shares$income_share)
+  }, numeric(1))
+  expect_equal(total, rep(1, 4))
 })
 
-test_that("default breaks produce 4 segments", {
-  d <- iq_sample_data("income")
-  s <- iq_shares(d$income)
-  expect_equal(nrow(s$shares), 4)
+test_that("segments are named as finely as the breaks", {
+  s <- iq_shares(1:5000, breaks = c(0.99, 0.999, 1))$shares
+  expect_equal(s$segment, c("Bottom 99%", "P99-P99.9", "Top 0.1%"))
 })
 
-test_that("shares sum to approximately 1", {
-  d <- iq_sample_data("income")
-  s <- iq_shares(d$income)
-  expect_equal(sum(s$shares$income_share), 1, tolerance = 0.05)
+test_that("the Palma ratio is the top tenth over the bottom four", {
+  expect_equal(iq_palma(1:10)$palma, 10 / (1 + 2 + 3 + 4))
+  expect_equal(iq_palma(rep(5, 10))$palma, 0.25)
+  expect_warning(p <- iq_palma(c(0, 0, 0, 0, 1)), "undefined")
+  expect_identical(p$palma, NA_real_)
 })
 
-test_that("equal distribution has proportional shares", {
-  s <- iq_shares(rep(100, 100))
-  # Bottom 50% should get ~50% of income in an equal distribution
-  expect_equal(s$shares$income_share[1], 0.50, tolerance = 0.05)
+test_that("percentiles are type 2 of quantile(), and weights are repeated rows", {
+  v <- c(3, 8, 8, 12, 20, 31, 50)
+  w <- c(2, 1, 3, 1, 4, 2, 1)
+  for (p in list(c(90, 10), c(80, 20), c(50, 10))) {
+    r <- iq_percentile_ratio(v, w, upper = p[1], lower = p[2])
+    q <- quantile(rep(v, w), p / 100, type = 2, names = FALSE)
+    expect_equal(c(r$upper_value, r$lower_value, r$ratio), c(q, q[1] / q[2]))
+  }
 })
 
-test_that("custom quintile breaks work", {
-  d <- iq_sample_data("income")
-  s <- iq_shares(d$income, breaks = c(0.20, 0.40, 0.60, 0.80, 1.00))
-  expect_equal(nrow(s$shares), 5)
+test_that("percentile ratios refuse shares and flag a base of zero or less", {
+  expect_error(iq_percentile_ratio(x, upper = 0.9, lower = 0.1), "0 to 100")
+  expect_error(iq_percentile_ratio(x, upper = 10, lower = 90), "above")
+  for (v in list(c(0, 0, 0, 1, 2), c(-5, 1, 2, 3))) {
+    expect_warning(r <- iq_percentile_ratio(v), "no meaning")
+    expect_identical(r$ratio, NA_real_)
+  }
 })
 
-test_that("top segments capture disproportionate share for skewed data", {
-  d <- iq_sample_data("income")
-  s <- iq_shares(d$income)
-  # Top 1% should hold more than 1% of income
-  top1 <- s$shares[s$shares$segment == "Top 1%", ]
-  expect_true(top1$income_share > top1$pop_share)
+test_that("the Lorenz curve matches running totals and the Gini", {
+  l <- iq_lorenz(sample(x))
+  expect_equal(l$curve$cum_pop, 0:5 / 5)
+  expect_equal(l$curve$cum_income, c(0, 10, 30, 60, 100, 200) / 200)
+  # Twice the area between the curve and the diagonal
+  area <- sum(diff(l$curve$cum_pop) * (head(l$curve$cum_income, -1) + l$curve$cum_income[-1]) / 2)
+  expect_equal(l$gini, 1 - 2 * area)
+  expect_error(iq_lorenz(c(0, 0)), "zero")
+  # Rounding error in the running totals must not carry the curve past 1
+  end <- tail(iq_lorenz(exp((1:2000) / 300))$curve, 1)
+  expect_identical(c(end$cum_pop, end$cum_income), c(1, 1))
 })
 
-test_that("print method runs without error", {
-  expect_no_error(print(iq_shares(iq_sample_data("income")$income)))
+test_that("plot() draws the curve and lets the title be changed", {
+  file <- tempfile(fileext = ".pdf")
+  grDevices::pdf(file)
+  on.exit({
+    grDevices::dev.off()
+    unlink(file)
+  })
+  expect_no_warning(plot(iq_lorenz(x), main = "Incomes", xlab = "People"))
 })
 
-test_that("bootstrap CIs are added to each segment", {
-  d <- iq_sample_data("income")
-  s <- iq_shares(d$income, ci = TRUE, R = 100)
-  expect_true("ci_lower" %in% names(s$shares))
-  expect_true("ci_upper" %in% names(s$shares))
-  expect_true(all(s$shares$ci_lower <= s$shares$ci_upper))
-})
-
-test_that("negatives = 'keep' permits negative values with warning", {
-  wealth <- c(-5000, -1000, 0, 5000, 20000, 80000, 250000, 1e6)
-  expect_warning(s <- iq_shares(wealth, negatives = "keep"), "outside")
-  expect_s3_class(s, "iq_shares")
-  expect_true(s$has_negatives)
-})
-
-test_that("negatives = 'error' rejects negatives", {
-  expect_error(iq_shares(c(-1, 2, 3, 4)), "non-negative")
+test_that("shares warn when a part is too small", {
+  expect_warning(iq_shares(1:20), "less than one person")
+  expect_warning(iq_shares(1:200, ci = TRUE, R = 100), "too narrow")
+  expect_warning(s <- iq_shares(c(-10, 1, 2), breaks = c(0.5, 1), negatives = "keep"), "undefined")
+  expect_identical(s$shares$income_share, c(NA_real_, NA_real_))
 })
