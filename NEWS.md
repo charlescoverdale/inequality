@@ -45,15 +45,15 @@ These faults are in version 0.2.2:
 
 ## Better intervals: results change
 
-* **Every interval has a new method, and most are wider.** The old one, a
+* **Almost every interval has a new method, and most are wider.** The old one, a
   percentile bootstrap, held the true value too rarely: 79% of the time for the
   Gini of 30 lognormal incomes and 91% for 200, where it should be 95%. The new
-  one manages 92% and 93%.
-  The Gini now follows Davidson (2009): a correction for small samples, his
-  standard error, and a studentised bootstrap. The other measures use the same
-  steps. Percentile ratios keep the percentile bootstrap, which works for them,
-  and the poverty headcount uses Wilson's interval. `?iq_intervals` explains the
-  method and shows how often each interval was right.
+  one manages 92% and 93%. The Gini now follows Davidson (2009): a correction for
+  small samples, his standard error, and a studentised bootstrap. The other
+  measures use the last two steps with their own formulas. The poverty headcount
+  uses Wilson's interval. Only percentile ratios keep the percentile bootstrap,
+  which works for them. `?iq_intervals` explains the method and shows how often
+  each interval was right.
 
 * `iq_gini()` also returns `gini_corrected`, the Gini corrected for the size of the
   sample. `gini` has not changed.
@@ -63,9 +63,9 @@ These faults are in version 0.2.2:
   weights add and made intervals too narrow.
 
 * A warning says when a sample is too small for its interval: below 30 people for the
-  Gini, Theil L, percentile ratios and poverty, and below 200 for the others. There is
-  also one when fewer than 10 people are below the poverty line, or the top part in
-  `iq_shares()`.
+  Gini, Theil L, the Hoover index, percentile ratios and poverty, and below 200 for the
+  others. There is also one when fewer than about 10 people are below the poverty line, or
+  in the top part of `iq_shares()`.
 
 * A measure that is `NA` has no interval. `iq_compare()` used to print one beside it.
 
