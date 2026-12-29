@@ -110,8 +110,11 @@
   z <- qnorm((1 + level) / 2)
   middle <- value + z^2 / (2 * n)
   half <- z * sqrt(value * (1 - value) / n + z^2 / (4 * n^2))
-  # The lower end is 0 when nobody is poor, apart from rounding error
-  pmin(pmax(c(middle - half, middle + half) / (1 + z^2 / n), 0), 1)
+  ends <- pmin(pmax(c(middle - half, middle + half) / (1 + z^2 / n), 0), 1)
+  # Exact when nobody or everybody is poor. Rounding can miss it by a hair
+  if (value == 0) ends[1] <- 0
+  if (value == 1) ends[2] <- 1
+  ends
 }
 
 # The interval fields shared by functions that return a single measure
