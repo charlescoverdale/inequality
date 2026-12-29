@@ -120,7 +120,7 @@ well off, if what is left were shared equally.
 off the Lorenz curve. The Palma ratio divides the share of the richest 10 per cent by
 that of the poorest 40 per cent. @palma2011homogeneous observed that the people in
 between tend to receive about half of national income and used the ratio to compare
-countries. @cobham2013palma named it after him. Percentile ratios such as P90/P10 compare two incomes. All of
+countries. @cobham2013palma gave it that name. Percentile ratios such as P90/P10 compare two incomes. All of
 these ignore transfers within the parts that they add up.
 
 **Poverty.** The measures of @foster1984class take a poverty line as given. The
@@ -254,7 +254,7 @@ table_style(k)
 Table \@ref(tab:davidson) repeats an experiment from @davidson2009reliable. The published
 figures are read from the working paper version of October 2009, GREQAM 2009-37.
 The package comes within `r formatC(100 * closest, format = "f", digits = 1)` percentage
-points of his figures for all `r c("one", "two", "three", "four", "five", "six", "seven")[nrow(davidson)]`
+points of those figures for all `r c("one", "two", "three", "four", "five", "six", "seven")[nrow(davidson)]`
 distributions.
 
 Table \@ref(tab:coverage) covers every measure in \code{iq\_compare()} except P80/P20 and

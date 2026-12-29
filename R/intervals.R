@@ -152,7 +152,7 @@
 #' incomes are very high.
 #'
 #' The standard errors come from each person's influence on the measure. For the
-#' Gini that is Davidson's equation 19, and the interval is built around his
+#' Gini that is Davidson's equation 19, and the interval is built around the
 #' corrected Gini. For the other measures it is the same step with their own
 #' formulas. Davidson and Flachaire (2007) tested this bootstrap for the Theil index
 #' and for poverty severity. For poverty it worked well. For Theil it did better than

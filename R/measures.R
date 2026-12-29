@@ -42,7 +42,7 @@
 # Davidson (2009). The corrected Gini is n / (n - 1) times the usual one; with
 # weights, the same argument gives 1 / (1 - sum of the squared shares), because
 # those are the pairs in which a person is compared with themselves. The terms
-# are his equation (18), and .se() then gives his equation (19).
+# are the paper's equation (18), and .se() then gives equation (19).
 .gini_corrected <- function(s) {
   if (!s$positive) return(.undefined)
   px <- s$p * s$x
