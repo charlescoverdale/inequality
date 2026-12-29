@@ -5,47 +5,49 @@
 
 <!-- badges: start -->
 
+[![CRAN
+status](https://www.r-pkg.org/badges/version/inequality)](https://CRAN.R-project.org/package=inequality)
+[![CRAN
+downloads](https://cranlogs.r-pkg.org/badges/inequality)](https://CRAN.R-project.org/package=inequality)
+[![Total
+Downloads](https://cranlogs.r-pkg.org/badges/grand-total/inequality)](https://CRAN.R-project.org/package=inequality)
 [![Lifecycle:
-stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
+experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 [![License:
 MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 <!-- badges: end -->
 
-Measure how unequal incomes are in R, with survey weights and an honest
-margin of error.
+**This package is experimental.** The measures are standard, but some of
+the confidence intervals are the package’s own extensions of published
+methods.
 
-## An average hides who gets what
+Measure how unequal incomes are in R, with survey weights and confidence
+intervals.
 
-Nine people in a room earn GBP 20,000 each. The tenth earns GBP 1m. The
-average income in the room is GBP 118,000, and nobody there earns
-anything like it.
+## What the package does
 
-Averages describe the middle of something. Inequality is about the shape
-of it: how much goes to the top, how far the bottom has fallen behind,
-and whether the gap runs between groups or inside them. Economists have
-worked on measuring that for over a century, and three things still trip
-people up:
+`inequality` calculates the usual measures of inequality and poverty
+from data on people or households: the Gini index, the Theil, Atkinson
+and generalised entropy indices, the Palma ratio, percentile ratios and
+income shares. It can also split inequality into the part between groups
+and the part within them.
 
-- **There is no single measure.** The Gini, the Palma ratio and the
-  Atkinson index each weigh the top, middle and bottom differently, and
-  they can disagree about which of two places is more unequal
-- **Surveys need weights.** Some people are more likely to answer than
-  others, so each answer stands for a different number of people. Leave
-  the weights out and you measure the survey, not the country
-- **The margin of error is hard to get right.** A few very high incomes
-  decide much of the answer, and a sample often misses them. In
-  simulations with 50 people, the “95%” interval from the usual
-  bootstrap held the true Gini only 84% of the time
+Three things to know when you measure inequality:
 
-`inequality` gives you the usual measures with one set of arguments.
-Every one takes weights. The intervals have been tested on simulated
-samples, and [the
-results](https://charlescoverdale.github.io/inequality/reference/iq_intervals.html)
-are published, including where they fall short.
+- The measures give different weight to the top, middle and bottom of
+  the distribution, so they can disagree about which of two places is
+  more unequal
+- Surveys come with weights, because some people are more likely to
+  answer than others. Every function takes them
+- Confidence intervals are often too narrow in small samples, because a
+  few very high incomes have a large effect. The intervals here were
+  tested on simulated samples, and [the
+  results](https://charlescoverdale.github.io/inequality/reference/iq_intervals.html)
+  show where they fall short
 
 A [working
 paper](https://charlescoverdale.github.io/files/coverdale_inequality_2026.pdf)
-and slides describe the methods.
+describes the methods.
 
 ## How is this different from what already exists?
 
@@ -122,10 +124,15 @@ iq_shares(d$income, weights = d$weight)
 ```
 
 ``` r
-plot(iq_lorenz(d$income, weights = d$weight))
+curve <- iq_lorenz(d$income, weights = d$weight)
+
+# plot(curve) draws a quick version of this chart
 ```
 
-<img src="man/figures/README-lorenz-1.png" alt="Lorenz curve of the sample data, below a dashed line for equal incomes"  />
+<img src="man/figures/README-lorenz-1.png" alt="Lorenz curve of the sample data, below a dashed line for equal incomes. The poorest half of people have about a fifth of the income."  />
+
+<sub>The code for the charts on this page is in
+[README.Rmd](https://github.com/charlescoverdale/inequality/blob/main/README.Rmd).</sub>
 
 The chart lines people up from poorest to richest and adds up their
 income. The poorest half receive 19% of it. The richest tenth, the last

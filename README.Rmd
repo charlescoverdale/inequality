@@ -8,12 +8,13 @@ output:
 <!-- README.md is made from README.Rmd by data-raw/readme.R. Edit README.Rmd. -->
 
 ```{r, include = FALSE}
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = TRUE, fig.path = "man/figures/README-",
-                      dev.args = list(type = "cairo"))
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = TRUE, fig.path = "man/figures/README-")
+# The style of the charts. Their code is in the chunks with echo = FALSE
+source(".github/chart-style.R")
+knitr::opts_chunk$set(dev = "ragg_png", dpi = 200, fig.width = 8, fig.height = 4.6)
 options(width = 100, cli.width = 80, cli.num_colors = 1, cli.unicode = FALSE)
 library(inequality)
 fmt <- function(x, d = 0) formatC(x, format = "f", digits = d, big.mark = ",")
-room <- c(rep(20000, 9), 1e6)
 
 cover <- read.csv("paper/rj_submit/tables/coverage.csv")
 held <- function(measure, n, population = "Lognormal") {
@@ -27,25 +28,27 @@ held <- function(measure, n, population = "Lognormal") {
 # inequality
 
 <!-- badges: start -->
-[![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![CRAN status](https://www.r-pkg.org/badges/version/inequality)](https://CRAN.R-project.org/package=inequality)
+[![CRAN downloads](https://cranlogs.r-pkg.org/badges/inequality)](https://CRAN.R-project.org/package=inequality)
+[![Total Downloads](https://cranlogs.r-pkg.org/badges/grand-total/inequality)](https://CRAN.R-project.org/package=inequality)
+[![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 <!-- badges: end -->
 
-Measure how unequal incomes are in R, with survey weights and an honest margin of error.
+**This package is experimental.** The measures are standard, but some of the confidence intervals are the package's own extensions of published methods.
 
-## An average hides who gets what
+Measure how unequal incomes are in R, with survey weights and confidence intervals.
 
-Nine people in a room earn GBP 20,000 each. The tenth earns GBP 1m. The average income in the room is GBP `r fmt(mean(room))`, and nobody there earns anything like it.
+## What the package does
 
-Averages describe the middle of something. Inequality is about the shape of it: how much goes to the top, how far the bottom has fallen behind, and whether the gap runs between groups or inside them. Economists have worked on measuring that for over a century, and three things still trip people up:
+`inequality` calculates the usual measures of inequality and poverty from data on people or households: the Gini index, the Theil, Atkinson and generalised entropy indices, the Palma ratio, percentile ratios and income shares. It can also split inequality into the part between groups and the part within them.
 
-- **There is no single measure.** The Gini, the Palma ratio and the Atkinson index each weigh the top, middle and bottom differently, and they can disagree about which of two places is more unequal
-- **Surveys need weights.** Some people are more likely to answer than others, so each answer stands for a different number of people. Leave the weights out and you measure the survey, not the country
-- **The margin of error is hard to get right.** A few very high incomes decide much of the answer, and a sample often misses them. In simulations with 50 people, the "95%" interval from the usual bootstrap held the true Gini only `r held("Gini, percentile bootstrap", 50)`% of the time
+Three things to know when you measure inequality:
 
-`inequality` gives you the usual measures with one set of arguments. Every one takes weights. The intervals have been tested on simulated samples, and [the results](https://charlescoverdale.github.io/inequality/reference/iq_intervals.html) are published, including where they fall short.
+- The measures give different weight to the top, middle and bottom of the distribution, so they can disagree about which of two places is more unequal
+- Surveys come with weights, because some people are more likely to answer than others. Every function takes them
+- Confidence intervals are often too narrow in small samples, because a few very high incomes have a large effect. The intervals here were tested on simulated samples, and [the results](https://charlescoverdale.github.io/inequality/reference/iq_intervals.html) show where they fall short
 
-A [working paper](https://charlescoverdale.github.io/files/coverdale_inequality_2026.pdf) and slides describe the methods.
+A [working paper](https://charlescoverdale.github.io/files/coverdale_inequality_2026.pdf) describes the methods.
 
 ## How is this different from what already exists?
 
@@ -96,9 +99,34 @@ The Gini runs from 0, where everyone has the same, towards 1, where one person h
 iq_shares(d$income, weights = d$weight)
 ```
 
-```{r lorenz, fig.width = 5.5, fig.height = 5, dpi = 150, fig.cap = "", fig.alt = "Lorenz curve of the sample data, below a dashed line for equal incomes"}
-plot(iq_lorenz(d$income, weights = d$weight))
+```{r}
+curve <- iq_lorenz(d$income, weights = d$weight)
+
+# plot(curve) draws a quick version of this chart
 ```
+
+```{r lorenz, echo = FALSE, fig.cap = "", fig.alt = "Lorenz curve of the sample data, below a dashed line for equal incomes. The poorest half of people have about a fifth of the income."}
+local({
+  line <- iq_lorenz(d$income, weights = d$weight)$curve
+  half <- approx(line$cum_pop, line$cum_income, 0.5)$y
+  ggplot(line, aes(cum_pop, cum_income)) +
+    geom_ribbon(aes(ymin = cum_income, ymax = cum_pop), fill = sky, alpha = 0.6) +
+    geom_line(aes(y = cum_pop), colour = muted, linewidth = 0.6, linetype = "42") +
+    geom_line(colour = blue, linewidth = 1.3) +
+    annotate("point", 0.5, half, colour = blue, size = 2.8) +
+    tag(0.53, half - 0.035, sprintf("Poorest half: %.0f%% of income", 100 * half), blue) +
+    tag(0.42, 0.52, "Equal incomes", muted, hjust = 1, bold = FALSE) +
+    scale_x_continuous(breaks = seq(0, 1, 0.25), labels = scales::percent, expand = c(0, 0)) +
+    scale_y_continuous(breaks = seq(0, 1, 0.25), labels = scales::percent, limits = c(0, 1), expand = c(0, 0)) +
+    coord_cartesian(clip = "off") +
+    words(sprintf("The poorest half of people have %.0f%% of the income", 100 * half),
+          "Lorenz curve: share of all income (vertical) held by the poorest share of people (horizontal)",
+          "Made-up survey of 1,000 people that comes with the package") +
+    theme_readme(right = 26)
+})
+```
+
+<sub>The code for the charts on this page is in [README.Rmd](https://github.com/charlescoverdale/inequality/blob/main/README.Rmd).</sub>
 
 ```{r, include = FALSE}
 s <- iq_shares(d$income, weights = d$weight)$shares$income_share
