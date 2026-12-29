@@ -73,6 +73,14 @@ An object of class `"iq_comparison"`, a list with:
 
   The confidence level, or `NULL`.
 
+- gini_corrected:
+
+  The Gini corrected for the size of the sample, as in
+  [`iq_gini()`](https://charlescoverdale.github.io/inequality/reference/iq_gini.md),
+  if `ci = TRUE`. Its interval is built around this value, which is a
+  little above the one in the table, so in a very small sample the value
+  in the table can lie below the interval.
+
 ## Details
 
 The Hoover index is the share of all income that would have to change
@@ -109,7 +117,7 @@ iq_compare(d$income, weights = d$weight)
 iq_compare(d$income, weights = d$weight, ci = TRUE)
 #> 
 #> ── Inequality Comparison (n = 1000) ────────────────────────────────────────────
-#> • Gini 0.4237, [0.4018, 0.4573]
+#> • Gini 0.4237, [0.4019, 0.4574]
 #> • Theil T (GE1) 0.3175, [0.2757, 0.3981]
 #> • Theil L (GE0) 0.3180, [0.2858, 0.3682]
 #> • Atkinson (e=0.5) 0.1464, [0.1313, 0.173]
@@ -119,4 +127,6 @@ iq_compare(d$income, weights = d$weight, ci = TRUE)
 #> • P90/P10 7.5608, [7.0588, 8.3457]
 #> • P80/P20 3.8166, [3.5084, 4.201]
 #> ℹ 95% intervals in brackets.
+#> ℹ The interval for the Gini is built around the Gini corrected for sample size,
+#>   0.4242.
 ```

@@ -124,6 +124,9 @@ averaged (type 2 in <code><a href="https://rdrr.io/r/stats/quantile.html" class=
 3 gives the same answer as three identical rows.</p>
 <p>If the lower percentile is zero or negative, the ratio has no meaning and the
 function returns <code>NA</code> with a warning.</p>
+<p>The interval cannot go past the highest or lowest income in the data, so it needs
+people beyond both percentiles: about 3 for a 95% interval and 5 for a 99% one. In
+a sample of 200 there are 2 above P99. The function warns when there are too few.</p>
     </div>
 
     <div class="section level2">

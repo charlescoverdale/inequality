@@ -94,10 +94,19 @@
 </ul></div>
 <div class="section level3">
 <h3 id="better-intervals-results-change-development-version">Better intervals: results change<a class="anchor" aria-label="anchor" href="#better-intervals-results-change-development-version"></a></h3>
-<ul><li><p><strong>Almost every interval has a new method, and most are wider.</strong> The old one, a percentile bootstrap, held the true value too rarely: 79% of the time for the Gini of 30 lognormal incomes and 91% for 200, where it should be 95%. The new one manages 92% and 93%. The Gini now follows Davidson (2009): a correction for small samples, a standard error to match, and a studentised bootstrap. The other measures use the last two steps with their own formulas. The poverty headcount uses Wilson’s interval. Only percentile ratios keep the percentile bootstrap, which works for them. <code><a href="../reference/iq_intervals.html">?iq_intervals</a></code> explains the method and shows how often each interval was right.</p></li>
-<li><p><code><a href="../reference/iq_gini.html">iq_gini()</a></code> also returns <code>gini_corrected</code>, the Gini corrected for the size of the sample. <code>gini</code> has not changed.</p></li>
+<ul><li><p><strong>Almost every interval has a new method, and most are wider.</strong> The old one, a percentile bootstrap, held the true value too rarely: 79% of the time for the Gini of 30 lognormal incomes and 91% for 200, where it should be 95%. The new one manages 92% and 93%. The Gini now follows Davidson (2009): a correction for small samples, a standard error to match, and a studentised bootstrap. The other measures use the last two steps with their own formulas. The poverty headcount uses Wilson’s interval. Only percentile ratios keep the percentile bootstrap, which works for them as long as a few people lie beyond each percentile. <code><a href="../reference/iq_intervals.html">?iq_intervals</a></code> explains the method and shows how often each interval was right.</p></li>
+<li><p><code><a href="../reference/iq_gini.html">iq_gini()</a></code> also returns <code>gini_corrected</code>, the Gini corrected for the size of the sample. <code>gini</code> has not changed. With weights the correction leaves out each person’s pair with themselves, so for incomes of zero or more it cannot pass 1. <code><a href="../reference/iq_compare.html">iq_compare()</a></code> prints the corrected Gini too when <code>ci = TRUE</code>, because the interval is built around it.</p></li>
 <li><p>With <code>weights</code>, people are drawn with equal probability and keep their weights. They were drawn in proportion to their weight, which left out the variation that weights add and made intervals too narrow.</p></li>
-<li><p>A warning says when a sample is too small for its interval: below 30 people for the Gini, Theil L, the Hoover index, percentile ratios and poverty, and below 200 for the others. There is also one when fewer than about 10 people are below the poverty line, or in the top part of <code><a href="../reference/iq_shares.html">iq_shares()</a></code>.</p></li>
+<li>
+<p>A warning says when an interval is likely to be too narrow:</p>
+<ul><li>the sample is worth fewer than 30 people for the Gini, Theil L, the Hoover index, percentile ratios and poverty, or fewer than 200 for the others</li>
+<li>the highest incomes have large weights, as when rich people are less likely to answer, so that few rows stand for the top</li>
+<li>fewer than 3 people lie beyond a percentile in <code><a href="../reference/iq_percentile_ratio.html">iq_percentile_ratio()</a></code>. The 95% interval for P99/P50 with 50 people was right about 60% of the time</li>
+<li>
+<code>epsilon</code> is above 2 in <code><a href="../reference/iq_atkinson.html">iq_atkinson()</a></code>. For Atkinson (3) and incomes with a heavy tail the interval was right 72% of the time, even with 1,000 people</li>
+<li>fewer than about 10 people are in a part of <code><a href="../reference/iq_shares.html">iq_shares()</a></code>, at either end, or below the poverty line. Uneven weights count as fewer people</li>
+</ul><p>Not every bad interval gets a warning. <code><a href="../reference/iq_intervals.html">?iq_intervals</a></code> says which do not.</p>
+</li>
 <li><p>A measure that is <code>NA</code> has no interval. <code><a href="../reference/iq_compare.html">iq_compare()</a></code> used to print one beside it.</p></li>
 </ul></div>
 <div class="section level3">
@@ -109,6 +118,8 @@
 <li><p><code>iq_percentile_ratio(upper = 0.9, lower = 0.1)</code> stops, because percentiles run from 0 to 100. It returned P0.9 over P0.1.</p></li>
 <li><p>Percentiles are the inverse of the weighted distribution function, averaged where it is flat (type 2 in <code><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">stats::quantile()</a></code>). The median of 1, 2, 3 was 1.5 and is now 2. On the sample data P90/P10 goes from 7.828 to 7.825 and P80/P20 from 3.921 to 3.918.</p></li>
 <li><p><code><a href="../reference/iq_atkinson.html">iq_atkinson()</a></code> works for any <code>epsilon</code>. It returned <code>-Inf</code> for very high values.</p></li>
+<li><p><code><a href="../reference/iq_theil.html">iq_theil()</a></code> and <code><a href="../reference/iq_decompose.html">iq_decompose()</a></code> stop when <code>index</code> is so high that the result is too large to store. They returned <code>Inf</code>.</p></li>
+<li><p>Equal incomes give exactly 0. Rounding made some results slightly negative.</p></li>
 <li><p><code><a href="../reference/iq_sample_data.html">iq_sample_data()</a></code> has unequal weights. They were all 1. The incomes are the same.</p></li>
 <li><p>Rows with a weight of zero are left out and no longer count as people.</p></li>
 </ul></div>
@@ -116,6 +127,7 @@
 <h3 id="fixes-development-version">Fixes<a class="anchor" aria-label="anchor" href="#fixes-development-version"></a></h3>
 <ul><li><p>Wrong input stops at once, with a message that names the argument: infinite incomes, <code>level = 95</code>, <code>R = 5</code>, <code>ci = NA</code>, breaks that repeat, and a missing or negative <code>index</code>. Some of these gave raw R errors and some gave numbers.</p></li>
 <li><p><code><a href="../reference/iq_decompose.html">iq_decompose()</a></code> accepts a factor for <code>group</code>, as documented. Printed group names appear as typed: one with braces was run as R code.</p></li>
+<li><p><code><a href="../reference/iq_shares.html">iq_shares()</a></code> accepts breaks that miss 1 by a rounding error, such as <code>cumsum(rep(0.1, 10))</code>.</p></li>
 <li><p><code><a href="../reference/iq_shares.html">iq_shares()</a></code> names small parts correctly. With breaks at 0.99 and 0.999 the last two were called “Top 1%” and “Top 0%”.</p></li>
 <li><p>Printed intervals show their own level. <code><a href="../reference/iq_poverty.html">iq_poverty()</a></code> always said 95%.</p></li>
 <li><p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> for a Lorenz curve accepts its own title and axis labels, and draws the grid behind the curve.</p></li>

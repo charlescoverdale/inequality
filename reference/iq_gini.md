@@ -91,7 +91,10 @@ With `n` people the highest possible value is `(n - 1) / n`, when one
 person has everything, so the Gini of a small sample is a little too
 low. `gini_corrected` multiplies it by `n / (n - 1)`, as Davidson (2009)
 suggests, and the interval is built around that value. In a sample of
-1,000 the two differ by a tenth of one percent.
+1,000 the two differ by a tenth of one percent. With weights it does the
+same job by leaving out the pairs in which a person is compared with
+themselves. That step is this package's own: see
+[iq_intervals](https://charlescoverdale.github.io/inequality/reference/iq_intervals.md).
 
 Wealth and business income can be negative. With `negatives = "keep"`
 the same formula is used and the result can be above 1. When the mean is
@@ -120,9 +123,9 @@ iq_gini(d$income, weights = d$weight, ci = TRUE)
 #> 
 #> ── Gini Coefficient ────────────────────────────────────────────────────────────
 #> • Gini: 0.4237
-#> • Corrected for sample size: 0.4241
+#> • Corrected for sample size: 0.4242
 #> • Observations: 1000
-#> • 95% interval: [0.4023, 0.4601]
+#> • 95% interval: [0.4023, 0.4602]
 
 # Wealth can be negative
 wealth <- c(-5000, -1000, 0, 5000, 20000, 80000, 250000)

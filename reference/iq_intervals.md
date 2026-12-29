@@ -38,10 +38,13 @@ or strata, so they are usually too narrow for surveys that have them.
 The [convey](https://CRAN.R-project.org/package=convey) package does
 that.
 
-With weights, the correction to the Gini is 1 / (1 - S), where S is the
-sum of the squared shares of the total weight. With equal weights that
-is Davidson's n / (n - 1). The step to unequal weights is this package's
-own. The second table below tests it.
+With weights, the correction to the Gini leaves out the pairs in which a
+person is compared with themselves. It divides the Gini by 1 - S, where
+S is the sum of p^2 x / m over all rows, p is a row's share of the total
+weight, x its income and m the mean income. With equal weights that is
+Davidson's n / (n - 1). The step to unequal weights is this package's
+own, and so is the use of weights in the bootstrap. The tables below
+test both.
 
 ## How often they were right
 
@@ -61,6 +64,8 @@ counts as a miss.
 | Theil T           | 88        | 91  | 92  | 94   | 77         | 78  | 82  | 87   |
 | Theil L           | 94        | 94  | 94  | 94   | 91         | 89  | 91  | 92   |
 | Atkinson (0.5)    | 93        | 93  | 93  | 94   | 86         | 85  | 89  | 90   |
+| Atkinson (2)      | 94        | 94  | 94  | 94   | 92         | 91  | 94  | 94   |
+| Atkinson (3)      | 92        | 92  | 93  | 94   | 80         | 79  | 77  | 72   |
 | Hoover            | 94        | 93  | 94  | 94   | 90         | 90  | 92  | 93   |
 | Palma ratio       | 91        | 93  | 93  | 94   | 86         | 88  | 92  | 92   |
 | Bottom 50% share  | 95        | 94  | 94  | 95   | 93         | 92  | 93  | 94   |
@@ -68,59 +73,121 @@ counts as a miss.
 | P90-P99 share     | 88        | 91  | 94  | 95   | 86         | 92  | 94  | 95   |
 | Top 1% share      | 55        | 57  | 80  | 93   | 41         | 48  | 76  | 89   |
 | P90/P10           | 96        | 97  | 97  | 96   | 97         | 96  | 97  | 96   |
+| P99/P50           | 58        | 66  | 89  | 95   | 40         | 57  | 88  | 94   |
 | Poverty headcount | 97        | 96  | 98  | 95   | 96         | 95  | 96  | 94   |
 | Poverty gap       | 94        | 97  | 96  | 96   | 93         | 98  | 96  | 95   |
 | Poverty severity  | 94        | 96  | 96  | 96   | 91         | 96  | 96  | 95   |
 
-With weights, in samples where the chance of answering rises with income
-and varies from person to person, and the weight is one over that
-chance:
+With weights it matters who answers the survey. This table is for 200
+people. The weight is one over the chance of answering, and there are
+four kinds of survey:
 
-|                   |           |     |     |      |            |     |     |      |
-|-------------------|-----------|-----|-----|------|------------|-----|-----|------|
-|                   | Lognormal |     |     |      | Heavy tail |     |     |      |
-| People            | 30        | 50  | 200 | 1000 | 30         | 50  | 200 | 1000 |
-| Gini              | 93        | 95  | 94  | 95   | 92         | 93  | 95  | 94   |
-| Theil T           | 91        | 92  | 92  | 94   | 82         | 84  | 86  | 89   |
-| Theil L           | 94        | 94  | 94  | 95   | 91         | 93  | 94  | 94   |
-| Atkinson (0.5)    | 92        | 94  | 94  | 94   | 88         | 90  | 91  | 92   |
-| Hoover            | 94        | 95  | 95  | 95   | 92         | 93  | 95  | 94   |
-| Palma ratio       | 92        | 94  | 94  | 94   | 90         | 91  | 94  | 94   |
-| Bottom 50% share  | 94        | 96  | 95  | 94   | 93         | 94  | 95  | 95   |
-| P50-P90 share     | 88        | 90  | 91  | 93   | 81         | 85  | 91  | 93   |
-| P90-P99 share     | 91        | 95  | 96  | 95   | 90         | 95  | 94  | 94   |
-| Top 1% share      | 57        | 58  | 82  | 93   | 47         | 54  | 82  | 90   |
-| P90/P10           | 95        | 97  | 96  | 95   | 95         | 97  | 97  | 97   |
-| Poverty headcount | 94        | 96  | 94  | 96   | 93         | 95  | 96  | 95   |
-| Poverty gap       | 82        | 96  | 95  | 95   | 81         | 97  | 96  | 96   |
-| Poverty severity  | 81        | 95  | 96  | 96   | 81         | 95  | 96  | 96   |
+- **rises**: the chance rises with income, from between 0.2 and 0.6 for
+  the poorest to between 0.6 and 1 for the richest
+
+- **falls**: the same, but it falls with income
+
+- **steep**: it falls fast, from 1 in 2 at the median to 1 in 5 at four
+  times the median
+
+- **few**: it has nothing to do with income, but a third of people are
+  ten times harder to reach, so about 1 row in 20 stands for a third of
+  the population
+
+|                   |           |       |       |     |            |       |       |     |
+|-------------------|-----------|-------|-------|-----|------------|-------|-------|-----|
+|                   | Lognormal |       |       |     | Heavy tail |       |       |     |
+| Weights           | rises     | falls | steep | few | rises      | falls | steep | few |
+| Gini              | 94        | 95    | 89    | 92  | 94         | 91    | 83    | 89  |
+| Theil T           | 92        | 90    | 82    | 90  | 86         | 81    | 69    | 82  |
+| Theil L           | 94        | 94    | 87    | 92  | 94         | 89    | 80    | 88  |
+| Atkinson (0.5)    | 94        | 93    | 85    | 92  | 91         | 85    | 75    | 86  |
+| Atkinson (2)      | 94        | 95    | 92    | 93  | 94         | 93    | 87    | 88  |
+| Atkinson (3)      | 90        | 94    | 93    | 90  | 73         | 79    | 77    | 74  |
+| Hoover            | 95        | 95    | 89    | 92  | 95         | 91    | 85    | 90  |
+| Palma ratio       | 94        | 94    | 87    | 91  | 94         | 89    | 82    | 88  |
+| Bottom 50% share  | 95        | 94    | 90    | 93  | 95         | 94    | 87    | 90  |
+| P50-P90 share     | 91        | 90    | 84    | 91  | 91         | 84    | 72    | 88  |
+| P90-P99 share     | 96        | 93    | 90    | 88  | 94         | 94    | 92    | 87  |
+| Top 1% share      | 82        | 70    | 52    | 79  | 82         | 66    | 46    | 72  |
+| P90/P10           | 96        | 97    | 95    | 92  | 97         | 97    | 96    | 91  |
+| P99/P50           | 94        | 84    | 52    | 91  | 93         | 79    | 44    | 90  |
+| Poverty headcount | 94        | 96    | 95    | 88  | 96         | 94    | 95    | 90  |
+| Poverty gap       | 95        | 96    | 95    | 89  | 96         | 95    | 96    | 90  |
+| Poverty severity  | 96        | 97    | 96    | 90  | 96         | 95    | 96    | 92  |
+
+The Gini in the same surveys by sample size. The rows in brackets show
+in what percentage of samples
+[`iq_gini()`](https://charlescoverdale.github.io/inequality/reference/iq_gini.md)
+gave a warning:
+
+|                 |           |     |     |      |            |     |     |      |
+|-----------------|-----------|-----|-----|------|------------|-----|-----|------|
+|                 | Lognormal |     |     |      | Heavy tail |     |     |      |
+| People          | 30        | 50  | 200 | 1000 | 30         | 50  | 200 | 1000 |
+| rises           | 93        | 95  | 94  | 95   | 92         | 93  | 94  | 94   |
+| (warned, rises) | 100       | 0   | 0   | 0    | 100        | 0   | 0   | 0    |
+| falls           | 84        | 89  | 95  | 93   | 82         | 86  | 91  | 92   |
+| (warned, falls) | 100       | 79  | 16  | 0    | 100        | 77  | 16  | 0    |
+| steep           | 71        | 74  | 89  | 92   | 67         | 69  | 83  | 85   |
+| (warned, steep) | 100       | 100 | 100 | 4    | 100        | 100 | 100 | 7    |
+| few             | 89        | 88  | 92  | 93   | 88         | 87  | 89  | 90   |
+| (warned, few)   | 78        | 92  | 28  | 0    | 78         | 90  | 29  | 0    |
 
 The percentile bootstrap, which earlier versions used, held the true
 Gini 79% of the time with 30 people and 91% with 200, in the lognormal
-population.
+population without weights.
 
 ## When to be careful
 
-- **Theil T**, and any generalised entropy index with a higher alpha,
-  when the top incomes have a heavy tail. With 1,000 people the interval
-  was still right only 87% of the time.
+- **Surveys that rich people are less likely to answer.** A few rows
+  with large weights then stand for the top, and most intervals are too
+  narrow. With 200 people and a chance that falls fast ("steep"), the
+  interval for the Gini was right 89% (lognormal) and 83% (heavy tail)
+  of the time, and with 1,000 people 92% and 85%. The functions warn
+  when the highest incomes have large weights and the sample is small
+  for that. Here they always did with 200 people, and seldom with 1,000,
+  although the heavy tail still needed it. The rule was found by trial.
 
-- **The share of a small group at the top.** The top 1% of 200 people is
-  2 people, and the interval was right 80% (lognormal) and 76% (heavy
-  tail) of the time. With 1,000 people, and so 10 at the top, it was 93%
-  and 89%, and with 5,000 it was 94% and 91%.
+- **Theil T**, and any generalised entropy index with a higher alpha,
+  when the top incomes have a heavy tail. With 1,000 people and no
+  weights the interval was still right only 87% of the time. There is no
+  warning for this in samples of 200 or more.
+
+- **The share of a small group at the top or bottom.** The top 1% of 200
+  people is 2 people, and the interval was right 80% (lognormal) and 76%
+  (heavy tail) of the time. With 1,000 people, and so 10 at the top, it
+  was 93% and 89%, and with 5,000 it was 94% and 91%.
   [`iq_shares()`](https://charlescoverdale.github.io/inequality/reference/iq_shares.md)
-  warns below about 10.
+  warns when a part has fewer than about 10.
+
+- **Percentile ratios far from the middle.** With 50 people there is
+  hardly anyone above P99, and the interval for P99/P50 was right 66%
+  and 57% of the time.
+  [`iq_percentile_ratio()`](https://charlescoverdale.github.io/inequality/reference/iq_percentile_ratio.md)
+  warns when fewer than 3 people are beyond a percentile, or more for a
+  level above 95%.
+
+- **The Atkinson index with `epsilon` above 2.** It rests on the very
+  lowest incomes. For Atkinson (3) and the heavy tail, which has many
+  incomes near zero, the interval was right 72% of the time with 1,000
+  people, no better than with 30.
+  [`iq_atkinson()`](https://charlescoverdale.github.io/inequality/reference/iq_atkinson.md)
+  always warns above 2.
 
 - **Poverty** when fewer than about 10 people in the sample are below
   the line.
 
-The functions warn below 30 people for the Gini, Theil L, the Hoover
-index, percentile ratios and poverty, and below 200 for everything else.
-From there up, and apart from the cases above, every interval was right
-at least 88% of the time. Uneven weights count as fewer people: the
-number is the sum of the weights, squared, over the sum of the squared
-weights.
+The functions also warn below 30 people for the Gini, Theil L, the
+Hoover index, percentile ratios and poverty, and below 200 for
+everything else. Uneven weights count as fewer people: the number is the
+sum of the weights, squared, over the sum of the squared weights.
+
+Leave out Theil T, P99/P50, the top 1% and Atkinson (3). Then, wherever
+fewer than half of the samples gave a warning, the intervals were right
+at least 88% of the time without weights and 87% with them, except in
+the "steep" survey with the heavy tail, where it was 80%. No warning is
+not a promise: nothing in a sample shows that it holds no rich people.
 
 ## References
 

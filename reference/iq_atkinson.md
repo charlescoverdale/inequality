@@ -99,6 +99,15 @@ Zeros are allowed when `epsilon` is below 1. From 1 upwards a single
 zero would set the index to 1 whatever everyone else has, so the
 function stops. Negative incomes are not accepted.
 
+At a high `epsilon` the index rests on a few of the lowest incomes, and
+most samples hold too few of them. The value from a sample is then
+usually too low and its interval too narrow, even with thousands of
+people. How high is too high depends on how common very low incomes are.
+In tests with a lognormal and a log-logistic population it went wrong
+somewhere between 2 and 4, and with `ci = TRUE` the function warns above
+2. See
+[iq_intervals](https://charlescoverdale.github.io/inequality/reference/iq_intervals.md).
+
 ## References
 
 Atkinson, A. B. (1970). "On the measurement of inequality." *Journal of

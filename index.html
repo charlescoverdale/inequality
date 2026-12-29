@@ -109,9 +109,9 @@
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; -- Gini Coefficient ------------------------------------------------------------</span></span>
 <span><span class="co">#&gt; * Gini: 0.477</span></span>
-<span><span class="co">#&gt; * Corrected for sample size: 0.4775</span></span>
+<span><span class="co">#&gt; * Corrected for sample size: 0.4776</span></span>
 <span><span class="co">#&gt; * Observations: 1000</span></span>
-<span><span class="co">#&gt; * 95% interval: [0.4395, 0.5513]</span></span></code></pre></div>
+<span><span class="co">#&gt; * 95% interval: [0.4395, 0.5514]</span></span></code></pre></div>
 <p>The Gini runs from 0, where everyone has the same, towards 1, where one person has everything. The interval reaches further up than down, because a sample is more likely to miss a very high income than to have one too many.</p>
 </div>
 <div class="section level3">
@@ -170,7 +170,7 @@
 <span><span class="co">#&gt; * A: n=400, mean=34772, pop=36.7%, income=20.6%</span></span>
 <span><span class="co">#&gt; * B: n=350, mean=49662, pop=34.8%, income=27.8%</span></span>
 <span><span class="co">#&gt; * C: n=250, mean=112553, pop=28.5%, income=51.6%</span></span></code></pre></div>
-<p>Average incomes differ a lot between the three groups. Even so, 73% of the inequality is among people in the same group. Closing the gaps between groups would leave most of it in place.</p>
+<p>Average incomes differ a lot between the three groups. Even so, 73% of the inequality is among people in the same group. That is not quite what would be left without the gaps between groups. If each group were scaled to the same average income, 59% of today’s figure would remain.</p>
 </div>
 <div class="section level3">
 <h3 id="id_5-how-many-people-are-poor">5. How many people are poor?<a class="anchor" aria-label="anchor" href="#id_5-how-many-people-are-poor"></a>
@@ -294,7 +294,7 @@
 <li>
 <strong>Intervals.</strong> Add <code>ci = TRUE</code>. The Lorenz curve and the group split have none. The bootstrap is random, so call <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> first if you need the same limits again</li>
 <li>
-<strong>How far to trust them.</strong> In samples of 200 lognormal incomes, 95% intervals held the true Gini 93% of the time and the true top 1% share 80%. The package warns when a sample is too small. <code><a href="reference/iq_intervals.html">?iq_intervals</a></code> has the full table</li>
+<strong>How far to trust them.</strong> In samples of 200 lognormal incomes, 95% intervals held the true Gini 93% of the time and the true top 1% share 80%. When rich people are less likely to answer, a few rows stand for the top and intervals are too narrow. The package warns when it can see a problem like that, but it cannot see that a sample holds no rich people. <code><a href="reference/iq_intervals.html">?iq_intervals</a></code> has the full tables</li>
 <li>
 <strong>Zeros</strong> are accepted wherever the measure is defined. Theil L and the Atkinson index at 1 or more need every income to be above zero</li>
 <li>

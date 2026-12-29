@@ -127,8 +127,9 @@ person at a threshold is split between the two parts, so the shares always add
 to 1.</p>
 <p>The top 1% of a small sample is a handful of people, and the very rich are
 often missing from it, so the share comes out too low and its interval too
-narrow. The function warns when a part stands for less than one person, and
-with <code>ci = TRUE</code> when the top part has fewer than about 10.</p>
+narrow. The function warns when a part rests on less than one person, and with
+<code>ci = TRUE</code> when any part rests on fewer than about 10. Uneven weights count as
+fewer people.</p>
 <p>With <code>negatives = "keep"</code>, a part can have a negative share and others more
 than 100%. The function warns when values are negative. If total income is
 zero or below, shares have no meaning and are <code>NA</code>, with a warning.</p>

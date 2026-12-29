@@ -125,7 +125,9 @@ allows them.</p></dd>
 has everything, so the Gini of a small sample is a little too low.
 <code>gini_corrected</code> multiplies it by <code>n / (n - 1)</code>, as Davidson (2009) suggests,
 and the interval is built around that value. In a sample of 1,000 the two
-differ by a tenth of one percent.</p>
+differ by a tenth of one percent. With weights it does the same job by leaving
+out the pairs in which a person is compared with themselves. That step is this
+package's own: see <a href="iq_intervals.html">iq_intervals</a>.</p>
 <p>Wealth and business income can be negative. With <code>negatives = "keep"</code> the same
 formula is used and the result can be above 1. When the mean is zero or below,
 the Gini has no meaning, and the function returns <code>NA</code> with a warning. The
@@ -151,9 +153,9 @@ Econometrics</em>, 150(1), 30-40. <a href="https://doi.org/10.1016/j.jeconom.200
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Gini Coefficient</span> <span style="color: #00BBBB;">────────────────────────────────────────────────────────────</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Gini: <span style="color: #0000BB;">0.4237</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Corrected for sample size: <span style="color: #0000BB;">0.4241</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Corrected for sample size: <span style="color: #0000BB;">0.4242</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">1000</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> 95% interval: [0.4023, 0.4601]</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> 95% interval: [0.4023, 0.4602]</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Wealth can be negative</span></span></span>
 <span class="r-in"><span><span class="va">wealth</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">5000</span>, <span class="op">-</span><span class="fl">1000</span>, <span class="fl">0</span>, <span class="fl">5000</span>, <span class="fl">20000</span>, <span class="fl">80000</span>, <span class="fl">250000</span><span class="op">)</span></span></span>

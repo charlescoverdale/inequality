@@ -108,6 +108,12 @@ and <code>ci_upper</code> if <code>ci = TRUE</code>.</p></dd>
 <dt>level</dt>
 <dd><p>The confidence level, or <code>NULL</code>.</p></dd>
 
+<dt>gini_corrected</dt>
+<dd><p>The Gini corrected for the size of the sample, as in
+<code><a href="iq_gini.html">iq_gini()</a></code>, if <code>ci = TRUE</code>. Its interval is built around this value, which
+is a little above the one in the table, so in a very small sample the value
+in the table can lie below the interval.</p></dd>
+
 
 </dl></div>
     <div class="section level2">
@@ -143,7 +149,7 @@ is quicker than calling each function.</p>
 <span class="r-in"><span><span class="fu">iq_compare</span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">income</span>, weights <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">weight</span>, ci <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">──</span> <span style="font-weight: bold;">Inequality Comparison (n = 1000)</span> <span style="color: #00BBBB;">────────────────────────────────────────────</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Gini 0.4237, [0.4018, 0.4573]</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Gini 0.4237, [0.4019, 0.4574]</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Theil T (GE1) 0.3175, [0.2757, 0.3981]</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Theil L (GE0) 0.3180, [0.2858, 0.3682]</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Atkinson (e=0.5) 0.1464, [0.1313, 0.173]</span>
@@ -153,6 +159,8 @@ is quicker than calling each function.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> P90/P10 7.5608, [7.0588, 8.3457]</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> P80/P20 3.8166, [3.5084, 4.201]</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 95% intervals in brackets.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> The interval for the Gini is built around the Gini corrected for sample size,</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   0.4242.</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
