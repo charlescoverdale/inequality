@@ -83,11 +83,11 @@ An object of class `"iq_palma"`, a list with:
 
 ## Details
 
-Palma (2011) used this ratio to compare countries. He found that the
+Palma (2011) used this ratio to compare countries, and found that the
 half of the population in between tends to get about half of national
 income, so that countries differ mainly in how the rest is split between
 the top and the bottom. Cobham and Sumner (2013) named the ratio after
-him and make the case for it as a measure for policy.
+Palma and make the case for it as a measure for policy.
 
 If the poorest 40% have no income between them, or a negative one, the
 ratio has no meaning and the function returns `NA` with a warning.

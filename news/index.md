@@ -56,11 +56,11 @@ These faults are in version 0.2.2:
   old one, a percentile bootstrap, held the true value too rarely: 79%
   of the time for the Gini of 30 lognormal incomes and 91% for 200,
   where it should be 95%. The new one manages 92% and 93%. The Gini now
-  follows Davidson (2009): a correction for small samples, his standard
-  error, and a studentised bootstrap. The other measures use the last
-  two steps with their own formulas. The poverty headcount uses Wilson’s
-  interval. Only percentile ratios keep the percentile bootstrap, which
-  works for them.
+  follows Davidson (2009): a correction for small samples, a standard
+  error to match, and a studentised bootstrap. The other measures use
+  the last two steps with their own formulas. The poverty headcount uses
+  Wilson’s interval. Only percentile ratios keep the percentile
+  bootstrap, which works for them.
   [`?iq_intervals`](https://charlescoverdale.github.io/inequality/reference/iq_intervals.md)
   explains the method and shows how often each interval was right.
 
