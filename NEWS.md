@@ -12,11 +12,11 @@ have gone measured something else, or are covered better by another package.
 | `iq_sgini()` | `iq_gini()`, which is the case `delta = 2` |
 | `iq_kolm()` | `wINEQ::Kolm()`, with a `parameter` that suits your units |
 | `iq_polarisation()` | `wINEQ::Wolfson()`, which gives twice the value |
-| `iq_concentration()` | The rineq package |
-| `iq_kakwani()` | `wINEQ::Kakwani()` or the agriEquity package |
+| `iq_concentration()` | `rineq::ci()` |
+| `iq_kakwani()` | `wINEQ::Kakwani(income, rate = FALSE, Tax = tax)`; for a benefit, `agriEquity::progressivity_index()` |
 | `iq_growth_incidence()` | `quantile(later, p) / quantile(earlier, p) - 1` |
 | Sen and Watts in `iq_poverty()` | `ineq::Sen()` and `ineq::Watts()` |
-| `iq_gini(normalised = TRUE)` | The GiniWegNeg package |
+| `iq_gini(normalised = TRUE)` | `GiniWegNeg::Gini_RSV()` |
 | `iq_gini(method = )` | One method now, described in `?iq_intervals` |
 | `iq_sample_data("panel")` | It was only used by `iq_growth_incidence()` |
 
@@ -28,14 +28,15 @@ These faults are in version 0.2.2:
 
 * `iq_growth_incidence()` took growth at the top of each bin and labelled it
   with the middle, so its last point was the growth of the single highest income.
-  On the sample panel, growth at percentile 97.5 was 5.8% and should be 7.7%.
+  On the sample panel, growth at percentile 97.5 was 5.8% and should be 7.9%.
   With `na.rm = TRUE` it dropped missing incomes from each period separately,
   which in a panel compares two different sets of people.
 * `iq_kakwani()` called benefits for the poor regressive and benefits for the
   rich progressive.
 * `iq_concentration()` and `iq_kakwani()` gave results that depended on the order
   of the rows when people had the same rank. The Wagstaff correction was wrong
-  when the lower bound was not zero. Negative outcomes reversed the sign.
+  when the lower bound was not zero. The sign was reversed when the outcome had a
+  negative mean.
 * `iq_kolm()` at its default says little about inequality. With incomes in the
   tens of thousands, it is almost exactly the mean less the lowest income.
 * `iq_sgini()` was slightly off in small samples unless `delta` was 2.
@@ -119,10 +120,12 @@ These faults are in version 0.2.2:
   behind the curve.
 
 * The help pages have been rewritten. Several statements were wrong: that generalised
-  entropy with a high alpha is most sensitive to low incomes (it is high ones), that the
+  entropy with an alpha above 1 is highly sensitive to low incomes (it is high ones), that the
   Palma ratio of an equal distribution is 0.625 (it is 0.25), and that `iq_shares()` returns
   a top 10% row. Version 0.2.2 credits its jackknife standard error to Davidson (2009), who
-  advises against the jackknife.
+  advises against the jackknife. Two older entries below are wrong too: the one for 0.1.0
+  gives the same credit, and the one for 0.2.0 says that the Gini of Raffinetti and others runs
+  from -1 to 1 (it is from 0 to 1).
 
 * The package now declares rlang. Its error messages needed it, and installing cli does not
   bring it in.
@@ -169,9 +172,11 @@ inequality measure returns a different number as a result of this release.
 
 # inequality 0.2.0
 
-This release closes two gaps in version 0.1.0: confidence intervals were
-available only for the Gini, and the package rejected non-positive values for
-the Gini and the top shares. It also has several smaller fixes.
+This release responds to feedback from Frank Cowell and Emmanuel Flachaire
+(personal communication, 1 May 2026) on the v0.1.0 release. Two gaps were
+flagged: confidence intervals were available only for the Gini, and the
+package rejected non-positive values for the Gini and the top shares. A
+follow-up internal audit produced several smaller fixes that ship together.
 
 ## Confidence intervals on every inequality measure
 
@@ -244,7 +249,7 @@ documents this explicitly.
 ## New features (audit follow-up)
 
 - `iq_gini()` gains a `normalised` flag implementing the Raffinetti,
-  Siletti and Vernizzi (2017) Gini variant, which is bounded in [0, 1]
+  Siletti and Vernizzi (2017) Gini variant, which is bounded in [-1, 1]
   for distributions containing negative values.
 - `iq_compare()` gains a `negatives` argument. With `negatives = "keep"`
   it permits zero or negative input and returns `NA` for the Theil and
@@ -265,6 +270,11 @@ documents this explicitly.
   and Atkinson values against the legacy `ineq` package on a fixed seed.
   Skipped when `ineq` is not installed and on CRAN.
 
+## Acknowledgements
+
+Thanks to Frank Cowell and Emmanuel Flachaire for the careful read and
+the two-line list of gaps.
+
 # inequality 0.1.0
 
 * Initial release.
@@ -272,7 +282,7 @@ documents this explicitly.
 ## Inequality indices
 
 * Gini coefficient with bootstrap or asymptotic (jackknife) confidence
-  intervals via `iq_gini()`.
+  intervals via `iq_gini()`, following Davidson (2009).
 * Extended S-Gini family with adjustable inequality aversion parameter
   via `iq_sgini()`, following Donaldson and Weymark (1980).
 * Theil T (GE(1)), mean log deviation (GE(0)), and general GE(alpha) via

@@ -4,12 +4,13 @@
 # Check a set of incomes and its weights, and drop what cannot be used.
 #
 # `negatives` is "error" or "keep". `zeros` is FALSE for an index that needs
-# every income above zero. `hint` says what to do about values that are refused.
+# every income above zero. `hint` says what to do about negative values that are
+# refused, and `zero_hint` about zeros.
 # Returns the incomes, the weights as shares that add to 1, and `keep`, the
 # positions of the rows used, so that a caller can cut a group variable down to
 # the same rows. Rows with zero weight stand for nobody and are left out.
 .check_data <- function(x, weights = NULL, na.rm = FALSE, negatives = "error",
-                        zeros = TRUE, hint = NULL, missing = NULL,
+                        zeros = TRUE, hint = NULL, zero_hint = NULL, missing = NULL,
                         call = caller_env()) {
   .check_flag(na.rm, "na.rm", call = call)
   if (!is.numeric(x)) {
@@ -54,7 +55,7 @@
   }
   if (!zeros && any(x == 0)) {
     cli_abort(c("{.arg x} contains {sum(x == 0)} zero{?s}, and this index needs every value to be above zero.",
-                "i" = hint), call = call)
+                "i" = zero_hint), call = call)
   }
 
   list(x = x, weights = weights / sum(weights), keep = keep)

@@ -19,10 +19,11 @@ incomes are very high.
 The standard errors come from each person's influence on the measure. For the
 Gini that is Davidson's equation 19, and the interval is built around his
 corrected Gini. For the other measures it is the same step with their own
-formulas. Davidson and Flachaire (2007) tested it for the Theil index and for
-poverty. It did better than the alternatives they tried, though it was still not
-reliable for Theil when the top incomes had a heavy tail, even in very large
-samples.
+formulas. Davidson and Flachaire (2007) tested this bootstrap for the Theil index
+and for poverty severity. For poverty it worked well. For Theil it did better than
+the other standard methods, but was still not accurate when the top incomes had a
+heavy tail, even in very large samples. A bootstrap with a model of the top of the
+distribution did better there. This package does not have that one.
 
 There are two exceptions. Percentile ratios use the plain percentile bootstrap.
 The poverty headcount uses Wilson's interval for a proportion, and needs no

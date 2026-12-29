@@ -43,6 +43,10 @@ test_that("negative incomes stop unless asked for", {
     expect_error(f(c(-1, x)), "negative")
   }
   expect_error(iq_gini(x, negatives = "drop"), "`negatives`")
+  # The advice is about negative values, not about zeros
+  expect_error(iq_theil(c(-1, x)), "iq_gini.*keep")
+  expect_error(iq_atkinson(c(-1, x)), "iq_gini.*keep")
+  expect_error(iq_theil(c(0, x), index = "L"), "accept zeros")
 })
 
 test_that("settings for the interval are checked", {

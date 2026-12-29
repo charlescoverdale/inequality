@@ -29,7 +29,7 @@ davidson <- read.csv("tables/davidson.csv")
 table_style <- function(k) kableExtra::kable_styling(k, latex_options = "HOLD_position")
 
 
-## ----lorenz, fig.cap = sprintf("Lorenz curves for three samples of 2,000 lognormal incomes with the same median and different spread. The dashed diagonal is equality. The Gini, from %s to %s, is twice the area between each curve and the diagonal.", num("gini_low"), num("gini_high")), fig.alt = sprintf("A chart of three Lorenz curves below a dashed diagonal. The curve closest to the diagonal has a Gini of %s, the middle one %s and the furthest %s.", num("gini_low"), num("gini_mid"), num("gini_high"))----
+## ----lorenz, out.width = "85%", fig.cap = sprintf("Lorenz curves for three samples of 2,000 lognormal incomes with the same median and different spread. The dashed diagonal is equality. The Gini, from %s to %s, is twice the area between each curve and the diagonal.", num("gini_low"), num("gini_high")), fig.alt = sprintf("A chart of three Lorenz curves below a dashed diagonal. The curve closest to the diagonal has a Gini of %s, the middle one %s and the furthest %s.", num("gini_low"), num("gini_mid"), num("gini_high"))----
 knitr::include_graphics("figures/fig1_lorenz.pdf")
 
 
@@ -86,7 +86,7 @@ stopifnot(value("width_100") > 5 * value("width_5000"))
 knitr::include_graphics("figures/fig2_gini_ci.pdf")
 
 
-## ----decompose, fig.cap = sprintf("Theil T split into the parts between and within groups. Each bar is 1,500 incomes in three equal groups, lognormal with sigma 0.6. The group medians are GBP 30,000, 32,000 and 34,000 on the left, 25,000, 35,000 and 55,000 in the middle, and 18,000, 40,000 and 80,000 on the right. The part between groups is %s, %s and %s per cent of the total.", pct("between_small"), pct("between_moderate", 0), pct("between_large", 0)), fig.alt = sprintf("Three stacked bars with a total Theil T of %s, %s and %s. The part between groups is hardly visible on the left, %s per cent of the middle bar and %s per cent of the right one.", num("theil_small"), num("theil_moderate"), num("theil_large"), pct("between_moderate", 0), pct("between_large", 0))----
+## ----decompose, out.width = "80%", fig.cap = sprintf("Theil T split into the parts between and within groups. Each bar is 1,500 incomes in three equal groups, lognormal with sigma 0.6. The group medians are GBP 30,000, 32,000 and 34,000 on the left, 25,000, 35,000 and 55,000 in the middle, and 18,000, 40,000 and 80,000 on the right. The part between groups is %s, %s and %s per cent of the total.", pct("between_small"), pct("between_moderate", 0), pct("between_large", 0)), fig.alt = sprintf("Three stacked bars with a total Theil T of %s, %s and %s. The part between groups is hardly visible on the left, %s per cent of the middle bar and %s per cent of the right one.", num("theil_small"), num("theil_moderate"), num("theil_large"), pct("between_moderate", 0), pct("between_large", 0))----
 stopifnot(value("between_small") < 0.01)
 knitr::include_graphics("figures/fig3_decompose.pdf")
 

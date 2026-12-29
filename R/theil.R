@@ -54,7 +54,8 @@ iq_theil <- function(x, weights = NULL, index = "T", na.rm = FALSE,
   .check_ci(ci, R, level)
   d <- .sorted(.check_data(
     x, weights, na.rm, zeros = index$alpha != 0,
-    hint = "{.code iq_theil(index = \"T\")} and {.fun iq_gini} accept zeros."
+    hint = .gini_hint,
+    zero_hint = "{.code iq_theil(index = \"T\")} and {.fun iq_gini} accept zeros."
   ))
   measure <- .entropy(index$alpha)
   value <- .warn_undefined(measure(.sample(d$x, d$w))$value)

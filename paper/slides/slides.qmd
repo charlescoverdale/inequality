@@ -3,7 +3,7 @@ title: "inequality"
 subtitle: "Inequality measurement, decomposition, and poverty analysis in R"
 author: "Charles Coverdale"
 institute: "London, United Kingdom"
-date: "2026-12-28"
+date: "2026-12-29"
 date-format: "MMMM YYYY"
 format:
   beamer:
@@ -74,7 +74,7 @@ that is usually skipped.
 
 ## Why it matters
 
-- **Statistical offices** publish Gini coefficients, Palma ratios and poverty rates every year
+- **Official statistics** report Gini coefficients, Palma ratios and poverty rates
 - **Policy analysts** ask how much of a gap lies between groups and how much within them
 - **Researchers** compare countries and years on differences of one or two Gini points
 
@@ -368,6 +368,9 @@ intervals. 45 seconds.
 \texttt{charles.f.coverdale@gmail.com}\\
 \texttt{github.com/charlescoverdale/inequality}\\
 \texttt{charlescoverdale.github.io/publications}
+\vspace{0.9em}
+
+\textbf{Acknowledgements.} Thanks to Frank Cowell and Emmanuel Flachaire for comments on version 0.1.0, which led to confidence intervals beyond the Gini and support for negative incomes, and to the CRAN maintainers.
 ```
 
 :::

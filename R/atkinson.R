@@ -50,7 +50,8 @@ iq_atkinson <- function(x, weights = NULL, epsilon = 0.5, na.rm = FALSE,
   .check_ci(ci, R, level)
   d <- .sorted(.check_data(
     x, weights, na.rm, zeros = epsilon <= 1 - 1e-7,
-    hint = "An {.arg epsilon} below 1 and {.fun iq_gini} accept zeros."
+    hint = .gini_hint,
+    zero_hint = "An {.arg epsilon} below 1 and {.fun iq_gini} accept zeros."
   ))
   measure <- .atkinson(epsilon)
   s <- .sample(d$x, d$w)

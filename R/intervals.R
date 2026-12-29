@@ -16,9 +16,10 @@
 
 # Warn when a sample is too small for a measure's interval. `needs` is the number
 # of people from which, in paper/coverage.R, the interval held the true value about
-# 90% of the time or more: 30 for some measures, and 200 for the rest and for any that
-# were not tested. Theil T with a heavy tail needs more still, as the help says. Uneven weights make a sample worth less than its number
-# of rows, so count equally weighted people. `needs` has names if there are several.
+# 90% of the time or more: 30 for some measures, and 200 for the rest and for any
+# that were not tested. Theil T with a heavy tail needs more still, as the help
+# says. Uneven weights make a sample worth less than its number of rows, so count
+# equally weighted people. `needs` has names if there are several.
 .warn_few <- function(w, needs, call = caller_env()) {
   worth <- floor(sum(w)^2 / sum(w^2) + 1e-6)
   short <- needs[worth < needs]
@@ -109,7 +110,8 @@
   z <- qnorm((1 + level) / 2)
   middle <- value + z^2 / (2 * n)
   half <- z * sqrt(value * (1 - value) / n + z^2 / (4 * n^2))
-  c(middle - half, middle + half) / (1 + z^2 / n)
+  # The lower end is 0 when nobody is poor, apart from rounding error
+  pmin(pmax(c(middle - half, middle + half) / (1 + z^2 / n), 0), 1)
 }
 
 # The interval fields shared by functions that return a single measure
@@ -149,10 +151,11 @@
 #' The standard errors come from each person's influence on the measure. For the
 #' Gini that is Davidson's equation 19, and the interval is built around his
 #' corrected Gini. For the other measures it is the same step with their own
-#' formulas. Davidson and Flachaire (2007) tested it for the Theil index and for
-#' poverty. It did better than the alternatives they tried, though it was still not
-#' reliable for Theil when the top incomes had a heavy tail, even in very large
-#' samples.
+#' formulas. Davidson and Flachaire (2007) tested this bootstrap for the Theil index
+#' and for poverty severity. For poverty it worked well. For Theil it did better than
+#' the other standard methods, but was still not accurate when the top incomes had a
+#' heavy tail, even in very large samples. A bootstrap with a model of the top of the
+#' distribution did better there. This package does not have that one.
 #'
 #' There are two exceptions. Percentile ratios use the plain percentile bootstrap.
 #' The poverty headcount uses Wilson's interval for a proportion, and needs no

@@ -51,10 +51,11 @@ of the poorest 40\%. A ratio of 2 means that the top tenth receives twice as
 much as the bottom four tenths. When everyone has the same it is 0.25.
 }
 \details{
-The idea comes from Palma (2011), who found that the half of the population in
-between tends to get about half of national income, so that countries differ
-mainly in how the rest is split between the top and the bottom. Cobham and
-Sumner (2013) turned this into a ratio and named it after him.
+Palma (2011) used this ratio to compare countries. He found that the half of the
+population in between tends to get about half of national income, so that
+countries differ mainly in how the rest is split between the top and the bottom.
+Cobham and Sumner (2013) named the ratio after him and make the case for it as a
+measure for policy.
 
 If the poorest 40\% have no income between them, or a negative one, the ratio
 has no meaning and the function returns \code{NA} with a warning.

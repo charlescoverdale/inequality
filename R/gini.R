@@ -79,6 +79,7 @@ iq_gini <- function(x, weights = NULL, na.rm = FALSE,
 }
 
 .keep_hint <- "Set {.code negatives = \"keep\"} to allow them."
+.gini_hint <- "{.fun iq_gini} accepts them with {.code negatives = \"keep\"}."
 
 #' @export
 print.iq_gini <- function(x, ...) {

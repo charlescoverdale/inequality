@@ -30,10 +30,9 @@ intervals for the Gini by several methods.
 
 \pkg{inequality} covers less than some of these. It puts weighted indices, income
 shares, group decomposition and poverty behind the same arguments, for data in a
-plain vector. It also reports how well its intervals work. Bootstrap intervals for
-inequality measures can fall far short of their nominal level, because a few very
-high incomes decide the answer and a sample often misses them
-\citep{davidson2007asymptotic}. The section on confidence intervals sets out the method and
+plain vector. It also reports how well its intervals work. The bootstrap can be
+inaccurate for inequality measures even in very large samples, because many of them
+depend heavily on the very top of the distribution \citep{davidson2007asymptotic}. The section on confidence intervals sets out the method and
 the results.
 
 This paper describes development version 0.2.2.9000, which is on GitHub. It has
@@ -64,8 +63,8 @@ well off, if what is left were shared equally.
 \textbf{Shares and ratios} look at chosen parts of the distribution. Income shares are read
 off the Lorenz curve. The Palma ratio divides the share of the richest 10 per cent by
 that of the poorest 40 per cent. \citet{palma2011homogeneous} observed that the people in
-between tend to receive about half of national income, and \citet{cobham2013palma} turned the
-observation into a ratio. Percentile ratios such as P90/P10 compare two incomes. All of
+between tend to receive about half of national income and used the ratio to compare
+countries. \citet{cobham2013palma} named it after him. Percentile ratios such as P90/P10 compare two incomes. All of
 these ignore transfers within the parts that they add up.
 
 \textbf{Poverty.} The measures of \citet{foster1984class} take a poverty line as given. The
@@ -107,7 +106,7 @@ Gini.
 
 \begin{figure}[H]
 
-{\centering \includegraphics[width=1\linewidth,alt={A chart of three Lorenz curves below a dashed diagonal. The curve closest to the diagonal has a Gini of 0.20, the middle one 0.43 and the furthest 0.69.},]{figures/fig1_lorenz} 
+{\centering \includegraphics[width=0.85\linewidth,alt={A chart of three Lorenz curves below a dashed diagonal. The curve closest to the diagonal has a Gini of 0.20, the middle one 0.43 and the furthest 0.69.},]{figures/fig1_lorenz} 
 
 }
 
@@ -177,10 +176,12 @@ incomes matter a great deal.
 
 The package does the same for the other measures, with \(\hat Z_i\) replaced by the
 influence of each person on the measure in question. \citet{davidson2007asymptotic} tested the
-studentised bootstrap for the Theil index and for poverty. It was more accurate than the
-other standard methods they compared, but still not reliable for the Theil index when
-incomes had a heavy tail, even in very large samples. For poverty it worked well once about
-10 people were below the line. For income shares and the Palma ratio the terms follow
+studentised bootstrap for the Theil index and for poverty severity, in hypothesis tests
+rather than intervals. For the Theil index it was more accurate than the other standard
+methods, but still not accurate when incomes had a heavy tail, even in very large samples. A
+bootstrap that models the top of the distribution did better, and the package does not have
+that one. For poverty the studentised bootstrap worked well once about 10 people were below
+the line. For income shares and the Palma ratio the terms follow
 from the Lorenz curve \citep{beach1983distribution}. There are two exceptions. The standard
 error of a percentile ratio depends on the density of incomes at each percentile, which is
 hard to estimate, so percentile ratios use the percentile bootstrap. The poverty headcount
@@ -214,7 +215,8 @@ Lognormal, sigma 1.5 & 88.8 & 88.6\\
 \end{tabular}
 \end{table}
 
-Table \ref{tab:davidson} repeats an experiment that \citet{davidson2009reliable} published.
+Table \ref{tab:davidson} repeats an experiment from \citet{davidson2009reliable}. The published
+figures are read from the working paper version of October 2009, GREQAM 2009-37.
 The package comes within 1.2 percentage
 points of his figures for all seven
 distributions.
@@ -333,7 +335,7 @@ each group and different averages.
 
 \begin{figure}[H]
 
-{\centering \includegraphics[width=1\linewidth,alt={Three stacked bars with a total Theil T of 0.19, 0.22 and 0.33. The part between groups is hardly visible on the left, 20 per cent of the middle bar and 45 per cent of the right one.},]{figures/fig3_decompose} 
+{\centering \includegraphics[width=0.8\linewidth,alt={Three stacked bars with a total Theil T of 0.19, 0.22 and 0.33. The part between groups is hardly visible on the left, 20 per cent of the middle bar and 45 per cent of the right one.},]{figures/fig3_decompose} 
 
 }
 
@@ -343,8 +345,9 @@ each group and different averages.
 \section{Poverty}\label{poverty}
 
 \code{iq\_poverty()} takes a poverty line and returns the headcount, the gap and the
-severity. Someone exactly on the line does not count as poor. For the sample data and a line
-of 20,000:
+severity. Someone exactly on the line does not count as poor. \citet{foster1984class} did count
+them; the same authors' later review \citep{foster2010fgt} does not. For the sample data and a line of
+20,000:
 
 \begin{verbatim}
 d <- iq_sample_data("income")
@@ -446,17 +449,17 @@ functions to 11, and its intervals have changed.
   Sections and figures on growth incidence, tax progressivity, polarisation, health
   concentration and the S-Gini and Kolm indices are gone, with the functions behind them.
 \item
-  Earlier versions used the percentile bootstrap by default and said that intervals for the
-  Gini fell short in small samples. The interval now follows \citet{davidson2009reliable}. With 50
+  Earlier versions used the percentile bootstrap by default. The interval now follows \citet{davidson2009reliable}. With 50
   lognormal incomes it holds the true Gini 94.1 per cent of the
   time, where the percentile bootstrap manages
   83.8.
 \item
-  Earlier versions gave coverage for the Gini alone. Table \ref{tab:coverage} gives it for
+  The version of 26 December gave coverage for the Gini alone, and the one before gave none. Table \ref{tab:coverage} gives it for
   the other measures as well.
 \item
-  The version of 5 December credited a jackknife standard error to \citet{davidson2009reliable}. That
-  paper advises against the jackknife. The package no longer uses one.
+  The version of 5 December said that the package's other interval for the Gini used the
+  variance of \citet{davidson2009reliable}. It used a jackknife, which that paper advises against. The
+  package no longer has it.
 \item
   Table \ref{tab:compare} now uses survey weights, so its values differ from before. Without
   weights, all nine are the same as in the version of 26 December.
@@ -466,6 +469,13 @@ functions to 11, and its intervals have changed.
   that no Atkinson index could reverse the order. It gave a definition of the part within groups
   that holds only for Theil L. It said that percentiles were Type 7.
 \end{itemize}
+
+\section*{Acknowledgements}\label{acknowledgements}
+\addcontentsline{toc}{section}{Acknowledgements}
+
+The author thanks Frank Cowell and Emmanuel Flachaire for comments on version 0.1.0, which led
+to confidence intervals beyond the Gini and to support for negative incomes, and the R Core Team
+and CRAN maintainers for the infrastructure that supports open-source statistical software.
 
 \bibliography{RJreferences.bib}
 

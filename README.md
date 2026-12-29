@@ -33,9 +33,9 @@ people up:
   others, so each answer stands for a different number of people. Leave
   the weights out and you measure the survey, not the country
 - **The margin of error is hard to get right.** A few very high incomes
-  decide much of the answer, and a sample often misses them. The usual
-  bootstrap gives a “95%” interval for the Gini that holds the true
-  value only 84% of the time with 50 people
+  decide much of the answer, and a sample often misses them. In
+  simulations with 50 people, the “95%” interval from the usual
+  bootstrap held the true Gini only 84% of the time
 
 `inequality` gives you the usual measures with one set of arguments.
 Every one takes weights. The intervals have been tested on simulated
@@ -62,8 +62,8 @@ data:
   `survey` package. Use it if your sample is clustered or stratified and
   you know the design
 - `inequality` is for a plain column of incomes and a column of weights.
-  It adds income shares and the split between and within groups to the
-  usual indices, and its intervals follow the method that
+  It puts income shares, poverty and the split between and within groups
+  beside the usual indices, and its intervals follow the method that
   Davidson (2009) recommends for the Gini
 
 ## Installation
@@ -253,26 +253,32 @@ shortfall, as a share of the line and counting everyone else as zero, is
 
 - Bourguignon, F. (1979). Decomposable Income Inequality Measures.
   *Econometrica*, 47(4), 901-920.
-  [doi:10.2307/1914138](https://doi.org/10.2307/1914138)
+  [doi:10.2307/1914138](https://doi.org/10.2307/1914138). How inequality
+  splits between and within groups, and why Theil T and Theil L do it
+  most neatly
 - Davidson, R. (2009). Reliable inference for the Gini index. *Journal
   of Econometrics*, 150(1), 30-40.
-  [doi:10.1016/j.jeconom.2008.11.004](https://doi.org/10.1016/j.jeconom.2008.11.004)
+  [doi:10.1016/j.jeconom.2008.11.004](https://doi.org/10.1016/j.jeconom.2008.11.004).
+  The correction for small samples, the standard error and the bootstrap
+  used here for the Gini
 - Davidson, R. and Flachaire, E. (2007). Asymptotic and bootstrap
   inference for inequality and poverty measures. *Journal of
   Econometrics*, 141(1), 141-166.
-  [doi:10.1016/j.jeconom.2007.01.009](https://doi.org/10.1016/j.jeconom.2007.01.009)
+  [doi:10.1016/j.jeconom.2007.01.009](https://doi.org/10.1016/j.jeconom.2007.01.009).
+  Tests the bootstrap on the Theil index, where very high incomes make
+  it unreliable, and on poverty, where it works well
 - Foster, J., Greer, J. and Thorbecke, E. (1984). A Class of
   Decomposable Poverty Measures. *Econometrica*, 52(3), 761-766.
-  [doi:10.2307/1913475](https://doi.org/10.2307/1913475)
+  [doi:10.2307/1913475](https://doi.org/10.2307/1913475). The family of
+  poverty measures that the headcount, gap and severity belong to
 
 ## Related packages
 
 | Package | What it adds |
 |----|----|
-| [readoecd](https://github.com/charlescoverdale/readoecd) | Official Gini coefficients for OECD countries |
 | [hmrc](https://github.com/charlescoverdale/hmrc) | UK taxpayers and tax by band of income |
 | [ato](https://github.com/charlescoverdale/ato) | Australian incomes and tax by postcode and occupation |
-| [inflationkit](https://github.com/charlescoverdale/inflationkit) | Measures of inflation, for incomes in more than one year |
+| [inflateR](https://github.com/charlescoverdale/inflateR) | Puts incomes from different years into the prices of one year |
 
 ## Licence
 

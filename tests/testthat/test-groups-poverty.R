@@ -64,6 +64,9 @@ test_that("the headcount interval is Wilson's", {
 test_that("nobody poor gives zeros, a headcount interval and a warning", {
   expect_warning(p <- iq_poverty(1:40 + 100, line = 50, ci = TRUE), "Nobody")
   expect_equal(c(p$headcount, p$gap, p$severity), c(0, 0, 0))
+  # Rounding used to put it a hair below 0
+  p1 <- suppressWarnings(iq_poverty(iq_sample_data()$income, line = 1, ci = TRUE))
+  expect_identical(p1$ci$headcount$lower, 0)
   expect_equal(p$ci$headcount$lower, 0)
   expect_gt(p$ci$headcount$upper, 0)
   expect_identical(p$ci$gap$lower, NA_real_)

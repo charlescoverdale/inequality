@@ -1,6 +1,6 @@
 ---
 title: "inequality: Inequality Measurement, Decomposition, and Poverty Analysis in R"
-date: "2026-12-28"
+date: "2026-12-29"
 abstract: >
   The inequality package measures how unequal a set of incomes is, with
   survey weights and confidence intervals. It computes the Gini
@@ -86,10 +86,9 @@ intervals for the Gini by several methods.
 
 \pkg{inequality} covers less than some of these. It puts weighted indices, income
 shares, group decomposition and poverty behind the same arguments, for data in a
-plain vector. It also reports how well its intervals work. Bootstrap intervals for
-inequality measures can fall far short of their nominal level, because a few very
-high incomes decide the answer and a sample often misses them
-[@davidson2007asymptotic]. The section on confidence intervals sets out the method and
+plain vector. It also reports how well its intervals work. The bootstrap can be
+inaccurate for inequality measures even in very large samples, because many of them
+depend heavily on the very top of the distribution [@davidson2007asymptotic]. The section on confidence intervals sets out the method and
 the results.
 
 This paper describes development version 0.2.2.9000, which is on GitHub. It has
@@ -120,8 +119,8 @@ well off, if what is left were shared equally.
 **Shares and ratios** look at chosen parts of the distribution. Income shares are read
 off the Lorenz curve. The Palma ratio divides the share of the richest 10 per cent by
 that of the poorest 40 per cent. @palma2011homogeneous observed that the people in
-between tend to receive about half of national income, and @cobham2013palma turned the
-observation into a ratio. Percentile ratios such as P90/P10 compare two incomes. All of
+between tend to receive about half of national income and used the ratio to compare
+countries. @cobham2013palma named it after him. Percentile ratios such as P90/P10 compare two incomes. All of
 these ignore transfers within the parts that they add up.
 
 **Poverty.** The measures of @foster1984class take a poverty line as given. The
@@ -161,7 +160,7 @@ Figure \@ref(fig:lorenz) shows the Lorenz curves of three samples, from
 \code{iq\_lorenz()}. The further the curve hangs below the diagonal, the higher the
 Gini.
 
-```{r lorenz, fig.cap = sprintf("Lorenz curves for three samples of 2,000 lognormal incomes with the same median and different spread. The dashed diagonal is equality. The Gini, from %s to %s, is twice the area between each curve and the diagonal.", num("gini_low"), num("gini_high")), fig.alt = sprintf("A chart of three Lorenz curves below a dashed diagonal. The curve closest to the diagonal has a Gini of %s, the middle one %s and the furthest %s.", num("gini_low"), num("gini_mid"), num("gini_high"))}
+```{r lorenz, out.width = "85%", fig.cap = sprintf("Lorenz curves for three samples of 2,000 lognormal incomes with the same median and different spread. The dashed diagonal is equality. The Gini, from %s to %s, is twice the area between each curve and the diagonal.", num("gini_low"), num("gini_high")), fig.alt = sprintf("A chart of three Lorenz curves below a dashed diagonal. The curve closest to the diagonal has a Gini of %s, the middle one %s and the furthest %s.", num("gini_low"), num("gini_mid"), num("gini_high"))}
 knitr::include_graphics("figures/fig1_lorenz.pdf")
 ```
 
@@ -221,10 +220,12 @@ incomes matter a great deal.
 
 The package does the same for the other measures, with $\hat Z_i$ replaced by the
 influence of each person on the measure in question. @davidson2007asymptotic tested the
-studentised bootstrap for the Theil index and for poverty. It was more accurate than the
-other standard methods they compared, but still not reliable for the Theil index when
-incomes had a heavy tail, even in very large samples. For poverty it worked well once about
-10 people were below the line. For income shares and the Palma ratio the terms follow
+studentised bootstrap for the Theil index and for poverty severity, in hypothesis tests
+rather than intervals. For the Theil index it was more accurate than the other standard
+methods, but still not accurate when incomes had a heavy tail, even in very large samples. A
+bootstrap that models the top of the distribution did better, and the package does not have
+that one. For poverty the studentised bootstrap worked well once about 10 people were below
+the line. For income shares and the Palma ratio the terms follow
 from the Lorenz curve [@beach1983distribution]. There are two exceptions. The standard
 error of a percentile ratio depends on the density of incomes at each percentile, which is
 hard to estimate, so percentile ratios use the percentile bootstrap. The poverty headcount
@@ -250,7 +251,8 @@ k <- knitr::kable(
 table_style(k)
 ```
 
-Table \@ref(tab:davidson) repeats an experiment that @davidson2009reliable published.
+Table \@ref(tab:davidson) repeats an experiment from @davidson2009reliable. The published
+figures are read from the working paper version of October 2009, GREQAM 2009-37.
 The package comes within `r formatC(100 * closest, format = "f", digits = 1)` percentage
 points of his figures for all `r c("one", "two", "three", "four", "five", "six", "seven")[nrow(davidson)]`
 distributions.
@@ -340,7 +342,7 @@ population shares for Theil L. The two parts add up exactly. Figure
 \@ref(fig:decompose) shows Theil T for three sets of groups that have the same spread inside
 each group and different averages.
 
-```{r decompose, fig.cap = sprintf("Theil T split into the parts between and within groups. Each bar is 1,500 incomes in three equal groups, lognormal with sigma 0.6. The group medians are GBP 30,000, 32,000 and 34,000 on the left, 25,000, 35,000 and 55,000 in the middle, and 18,000, 40,000 and 80,000 on the right. The part between groups is %s, %s and %s per cent of the total.", pct("between_small"), pct("between_moderate", 0), pct("between_large", 0)), fig.alt = sprintf("Three stacked bars with a total Theil T of %s, %s and %s. The part between groups is hardly visible on the left, %s per cent of the middle bar and %s per cent of the right one.", num("theil_small"), num("theil_moderate"), num("theil_large"), pct("between_moderate", 0), pct("between_large", 0))}
+```{r decompose, out.width = "80%", fig.cap = sprintf("Theil T split into the parts between and within groups. Each bar is 1,500 incomes in three equal groups, lognormal with sigma 0.6. The group medians are GBP 30,000, 32,000 and 34,000 on the left, 25,000, 35,000 and 55,000 in the middle, and 18,000, 40,000 and 80,000 on the right. The part between groups is %s, %s and %s per cent of the total.", pct("between_small"), pct("between_moderate", 0), pct("between_large", 0)), fig.alt = sprintf("Three stacked bars with a total Theil T of %s, %s and %s. The part between groups is hardly visible on the left, %s per cent of the middle bar and %s per cent of the right one.", num("theil_small"), num("theil_moderate"), num("theil_large"), pct("between_moderate", 0), pct("between_large", 0))}
 stopifnot(value("between_small") < 0.01)
 knitr::include_graphics("figures/fig3_decompose.pdf")
 ```
@@ -348,8 +350,9 @@ knitr::include_graphics("figures/fig3_decompose.pdf")
 # Poverty
 
 \code{iq\_poverty()} takes a poverty line and returns the headcount, the gap and the
-severity. Someone exactly on the line does not count as poor. For the sample data and a line
-of 20,000:
+severity. Someone exactly on the line does not count as poor. @foster1984class did count
+them; the same authors' later review [@foster2010fgt] does not. For the sample data and a line of
+20,000:
 
 ```{r poverty, echo = TRUE}
 d <- iq_sample_data("income")
@@ -446,18 +449,24 @@ functions to `r length(getNamespaceExports("inequality"))`, and its intervals ha
 
 - Sections and figures on growth incidence, tax progressivity, polarisation, health
   concentration and the S-Gini and Kolm indices are gone, with the functions behind them.
-- Earlier versions used the percentile bootstrap by default and said that intervals for the
-  Gini fell short in small samples. The interval now follows @davidson2009reliable. With 50
+- Earlier versions used the percentile bootstrap by default. The interval now follows @davidson2009reliable. With 50
   lognormal incomes it holds the true Gini `r held("Gini", "Lognormal", 50)` per cent of the
   time, where the percentile bootstrap manages
   `r held("Gini, percentile bootstrap", "Lognormal", 50)`.
-- Earlier versions gave coverage for the Gini alone. Table \@ref(tab:coverage) gives it for
+- The version of 26 December gave coverage for the Gini alone, and the one before gave none. Table \@ref(tab:coverage) gives it for
   the other measures as well.
-- The version of 5 December credited a jackknife standard error to @davidson2009reliable. That
-  paper advises against the jackknife. The package no longer uses one.
+- The version of 5 December said that the package's other interval for the Gini used the
+  variance of @davidson2009reliable. It used a jackknife, which that paper advises against. The
+  package no longer has it.
 - Table \@ref(tab:compare) now uses survey weights, so its values differ from before. Without
   weights, all nine are the same as in the version of 26 December.
 - The version of 5 December had several wrong statements about results that remain here. It said
   that the lognormal's Lorenz curve in the case study lies above the mixture's everywhere, so
   that no Atkinson index could reverse the order. It gave a definition of the part within groups
   that holds only for Theil L. It said that percentiles were Type 7.
+
+# Acknowledgements {-}
+
+The author thanks Frank Cowell and Emmanuel Flachaire for comments on version 0.1.0, which led
+to confidence intervals beyond the Gini and to support for negative incomes, and the R Core Team
+and CRAN maintainers for the infrastructure that supports open-source statistical software.

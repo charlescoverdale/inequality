@@ -10,7 +10,9 @@
 #' * **Severity**: the average of the squared shortfalls, which counts people far
 #'   below the line for more.
 #'
-#' Someone exactly on the line does not count as poor.
+#' Someone exactly on the line does not count as poor. Foster, Greer and Thorbecke
+#' (1984) did count them; their review of 2010 does as this function does. Only the
+#' headcount depends on it.
 #'
 #' Intervals take the line as known. If you set it from the same data, for example
 #' at 60% of the median, they leave out that extra uncertainty.
@@ -41,6 +43,10 @@
 #'
 #' Foster, J., Greer, J. and Thorbecke, E. (1984). "A Class of Decomposable Poverty
 #' Measures." *Econometrica*, 52(3), 761-766. \doi{10.2307/1913475}
+#'
+#' Foster, J., Greer, J. and Thorbecke, E. (2010). "The Foster-Greer-Thorbecke (FGT)
+#' poverty measures: 25 years later." *The Journal of Economic Inequality*, 8(4),
+#' 491-524. \doi{10.1007/s10888-010-9136-1}
 #'
 #' Wilson, E. B. (1927). "Probable Inference, the Law of Succession, and
 #' Statistical Inference." *Journal of the American Statistical Association*,

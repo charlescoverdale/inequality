@@ -43,7 +43,7 @@ iq_decompose <- function(x, group, weights = NULL, index = "T", na.rm = FALSE) {
   group <- as.character(group)
   index <- .check_index(index)
   d <- .check_data(x, weights, na.rm, zeros = index$alpha != 0,
-                   hint = "{.code index = \"T\"} accepts zeros.",
+                   zero_hint = "{.code index = \"T\"} accepts zeros.",
                    missing = is.na(group))
   group <- group[d$keep]
   if (!any(d$x > 0)) {
