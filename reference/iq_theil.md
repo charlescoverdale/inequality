@@ -1,8 +1,8 @@
-# Theil index and generalised entropy measures
+# Theil and other generalised entropy indices
 
-Computes the Theil T index (GE(1)), Theil L / mean log deviation
-(GE(0)), or a generalised entropy index GE(alpha) for any non-negative
-alpha.
+Computes the Theil T index, the Theil L index (also called the mean log
+deviation), or any other generalised entropy index GE(alpha). They are 0
+when everyone has the same and have no fixed upper limit.
 
 ## Usage
 
@@ -22,135 +22,115 @@ iq_theil(
 
 - x:
 
-  Numeric vector of incomes (strictly positive).
+  Numeric vector of incomes, one for each person or household. Zeros are
+  allowed except for Theil L.
 
 - weights:
 
-  Optional numeric vector of survey weights.
+  Optional numeric vector of survey weights: how many people each row
+  stands for. Rows with a weight of zero are left out.
 
 - index:
 
-  Character or numeric. `"T"` for Theil T (GE(1)), `"L"` for mean log
-  deviation (GE(0)), or a numeric value for GE(alpha). Default `"T"`.
+  `"T"` for Theil T (the default), `"L"` for Theil L, or a number of 0
+  or more for GE(alpha).
 
 - na.rm:
 
-  Logical. Remove `NA` values? Default `FALSE`.
+  Remove rows with missing values? Default `FALSE`, which stops if there
+  are any.
 
 - ci:
 
-  Logical. Compute bootstrap confidence intervals? Default `FALSE`.
-  People are resampled with equal probability and keep their weight, so
-  `weights` are treated as sampling weights. Strata and clusters are not
-  accounted for.
+  Compute a confidence interval? Default `FALSE`. See
+  [iq_intervals](https://charlescoverdale.github.io/inequality/reference/iq_intervals.md)
+  for the method, and for how often the intervals held the true value in
+  tests.
 
 - R:
 
-  Integer. Number of bootstrap replicates. Default `1000`.
+  Number of bootstrap samples, 100 or more. Default `1000`.
 
 - level:
 
-  Numeric. Confidence level. Default `0.95`.
+  Confidence level, between 0 and 1. Default `0.95`.
 
 ## Value
 
-An S3 object of class `"iq_theil"` with elements:
+An object of class `"iq_theil"`, a list with:
 
 - value:
 
-  Numeric. The index value.
+  The index.
 
 - alpha:
 
-  Numeric. The alpha parameter used.
+  The alpha used.
 
 - index_name:
 
-  Character. Human-readable name of the index.
+  The name of the index.
 
 - n:
 
-  Integer. Number of observations.
+  Number of rows used.
 
 - se:
 
-  Numeric or `NULL`. Bootstrap standard error.
+  Standard error.
 
-- ci_lower:
+- ci_lower, ci_upper, level:
 
-  Numeric or `NULL`. Lower bound of the CI.
+  The interval and its confidence level.
 
-- ci_upper:
-
-  Numeric or `NULL`. Upper bound of the CI.
-
-- level:
-
-  Numeric or `NULL`. Confidence level.
+`se`, `ci_lower`, `ci_upper` and `level` are `NULL` unless `ci = TRUE`.
 
 ## Details
 
-Generalised entropy indices are the only class of inequality measures
-that are both decomposable by population subgroups and satisfy the
-transfer principle. Higher values indicate more inequality.
+These are the only inequality measures that ignore the units of income,
+fall when a richer person gives to a poorer one, and split exactly into
+inequality between and within groups (Shorrocks 1980).
+[`iq_decompose()`](https://charlescoverdale.github.io/inequality/reference/iq_decompose.md)
+does the split.
 
-Theil T (GE(1)) and Theil L (GE(0)) involve `log(x)` and so require
-strictly positive values. GE(alpha) for `alpha > 1` is well-defined for
-non-negative `x` but is highly sensitive to small or zero values. For
-wealth or income net of taxes/transfers (which can be zero or negative)
-use the Gini, S-Gini, or Kolm index instead.
+A higher alpha makes the index more sensitive to very high incomes;
+close to 0 it is most sensitive to very low ones. Theil T is GE(1) and
+Theil L is GE(0). GE(2) is half the squared coefficient of variation.
 
-Note on cross-validation against
-[ineq](https://CRAN.R-project.org/package=ineq): this package uses the
-textbook GE(alpha) convention, where `index = "T"` is GE(1) (Theil T)
-and `index = "L"` is GE(0) (mean log deviation). The legacy
-[ineq](https://CRAN.R-project.org/package=ineq) package uses the
-opposite indexing, so `ineq::Theil(x, parameter = 0)` matches
-`iq_theil(x, "T")` and `ineq::Theil(x, parameter = 1)` matches
-`iq_theil(x, "L")`.
+Theil L needs every income to be above zero, because it takes logs. The
+others accept zeros. None accepts negative incomes.
+
+The [ineq](https://CRAN.R-project.org/package=ineq) package numbers the
+two Theil indices the other way round: `ineq::Theil(x, parameter = 0)`
+is Theil T here, and `parameter = 1` is Theil L.
 
 ## References
 
-Theil, H. (1967). *Economics and Information Theory*. Amsterdam:
-North-Holland.
-
-Cowell, F. A. (2011). *Measuring Inequality*. 3rd edition. Oxford
-University Press.
-
 Shorrocks, A. F. (1980). "The Class of Additively Decomposable
-Inequality Measures." *Econometrica*, 48(3), 613–625.
+Inequality Measures." *Econometrica*, 48(3), 613-625.
+[doi:10.2307/1913126](https://doi.org/10.2307/1913126)
 
 ## Examples
 
 ``` r
 d <- iq_sample_data("income")
 
-# Theil T (GE(1))
-iq_theil(d$income, index = "T")
+iq_theil(d$income)
 #> 
 #> ── Theil T (GE(1)) ─────────────────────────────────────────────────────────────
 #> • Value: 0.3307
 #> • Observations: 1000
-
-# With bootstrap CIs
-iq_theil(d$income, index = "T", ci = TRUE, R = 200)
-#> 
-#> ── Theil T (GE(1)) ─────────────────────────────────────────────────────────────
-#> • Value: 0.3307
-#> • Observations: 1000
-#> • Bootstrap 95% CI: [0.2848, 0.3777]
-
-# Mean log deviation (GE(0))
 iq_theil(d$income, index = "L")
 #> 
-#> ── Theil L / Mean Log Deviation (GE(0)) ────────────────────────────────────────
+#> ── Theil L (GE(0)) ─────────────────────────────────────────────────────────────
 #> • Value: 0.3241
 #> • Observations: 1000
 
-# GE(2): half the squared coefficient of variation
-iq_theil(d$income, index = 2)
+# With survey weights and a confidence interval
+iq_theil(d$income, weights = d$weight, ci = TRUE)
 #> 
-#> ── GE(2) ───────────────────────────────────────────────────────────────────────
-#> • Value: 0.4951
+#> ── Theil T (GE(1)) ─────────────────────────────────────────────────────────────
+#> • Value: 0.3175
 #> • Observations: 1000
+#> • 95% interval: [0.2758, 0.3937]
 ```

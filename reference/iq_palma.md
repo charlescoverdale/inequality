@@ -1,7 +1,9 @@
 # Palma ratio
 
-Computes the Palma ratio: the share of total income received by the top
-10 percent divided by the share received by the bottom 40 percent.
+Computes the Palma ratio: the income share of the richest 10% divided by
+that of the poorest 40%. A ratio of 2 means that the top tenth receives
+twice as much as the bottom four tenths. When everyone has the same it
+is 0.25.
 
 ## Usage
 
@@ -21,77 +23,85 @@ iq_palma(
 
 - x:
 
-  Numeric vector of incomes.
+  Numeric vector of incomes, one for each person or household.
 
 - weights:
 
-  Optional numeric vector of survey weights.
+  Optional numeric vector of survey weights: how many people each row
+  stands for. Rows with a weight of zero are left out.
 
 - na.rm:
 
-  Logical. Remove `NA` values? Default `FALSE`.
+  Remove rows with missing values? Default `FALSE`, which stops if there
+  are any.
 
 - ci:
 
-  Logical. Compute bootstrap confidence intervals? Default `FALSE`.
-  People are resampled with equal probability and keep their weight, so
-  `weights` are treated as sampling weights. Strata and clusters are not
-  accounted for.
+  Compute a confidence interval? Default `FALSE`. See
+  [iq_intervals](https://charlescoverdale.github.io/inequality/reference/iq_intervals.md)
+  for the method, and for how often the intervals held the true value in
+  tests.
 
 - R:
 
-  Integer. Number of bootstrap replicates. Default `1000`.
+  Number of bootstrap samples, 100 or more. Default `1000`.
 
 - level:
 
-  Numeric. Confidence level. Default `0.95`.
+  Confidence level, between 0 and 1. Default `0.95`.
 
 - negatives:
 
-  Character. `"error"` (default) aborts on negatives; `"keep"` permits
+  `"error"` (default) stops if `x` has negative values. `"keep"` allows
   them.
 
 ## Value
 
-An S3 object of class `"iq_palma"` with elements:
+An object of class `"iq_palma"`, a list with:
 
 - palma:
 
-  Numeric. The Palma ratio.
+  The Palma ratio, or `NA` if it is undefined.
 
-- top10_share:
+- top10_share, bottom40_share:
 
-  Numeric. Share of income held by the top 10 percent.
-
-- bottom40_share:
-
-  Numeric. Share of income held by the bottom 40 percent.
+  The two income shares, from 0 to 1.
 
 - n:
 
-  Integer. Number of observations.
+  Number of rows used.
 
-- se, ci_lower, ci_upper, level:
+- se:
 
-  Bootstrap CI fields, `NULL` unless `ci = TRUE`.
+  Standard error.
+
+- ci_lower, ci_upper, level:
+
+  The interval and its confidence level.
+
+`se`, `ci_lower`, `ci_upper` and `level` are `NULL` unless `ci = TRUE`.
 
 ## Details
 
-The Palma ratio is motivated by Palma's (2011) observation that the
-"middle" 50 percent (deciles 5–9) tends to capture a remarkably stable
-share of income across countries, so inequality is driven by what
-happens at the tails. A Palma ratio of 1 means the top 10 percent and
-bottom 40 percent receive equal shares.
+Palma (2011) used this ratio to compare countries. He found that the
+half of the population in between tends to get about half of national
+income, so that countries differ mainly in how the rest is split between
+the top and the bottom. Cobham and Sumner (2013) named the ratio after
+him and make the case for it as a measure for policy.
 
-Distributions containing negative values may produce a non-positive
-bottom-40 share, in which case the Palma ratio is undefined. The
-function returns `NA` with a warning rather than aborting.
+If the poorest 40% have no income between them, or a negative one, the
+ratio has no meaning and the function returns `NA` with a warning.
 
 ## References
 
 Palma, J. G. (2011). "Homogeneous Middles vs. Heterogeneous Tails, and
 the End of the 'Inverted-U': It's All About the Share of the Rich."
-*Development and Change*, 42(1), 87–153.
+*Development and Change*, 42(1), 87-153.
+[doi:10.1111/j.1467-7660.2011.01694.x](https://doi.org/10.1111/j.1467-7660.2011.01694.x)
+
+Cobham, A. and Sumner, A. (2013). "Is It All About the Tails? The Palma
+Measure of Income Inequality." *SSRN Electronic Journal*.
+[doi:10.2139/ssrn.2366974](https://doi.org/10.2139/ssrn.2366974)
 
 ## Examples
 
@@ -105,22 +115,13 @@ iq_palma(d$income)
 #> • Bottom 40% share: 14.6%
 #> • Observations: 1000
 
-# With bootstrap CIs
-iq_palma(d$income, ci = TRUE, R = 200)
+# With survey weights and a confidence interval
+iq_palma(d$income, weights = d$weight, ci = TRUE)
 #> 
 #> ── Palma Ratio ─────────────────────────────────────────────────────────────────
-#> • Palma ratio: 2.1528
-#> • Top 10% share: 31.5%
-#> • Bottom 40% share: 14.6%
+#> • Palma ratio: 2.0767
+#> • Top 10% share: 30.6%
+#> • Bottom 40% share: 14.7%
 #> • Observations: 1000
-#> • Bootstrap 95% CI: [1.847, 2.455]
-
-# Equal distribution: Palma = 0.10/0.40 = 0.25
-iq_palma(rep(100, 100))
-#> 
-#> ── Palma Ratio ─────────────────────────────────────────────────────────────────
-#> • Palma ratio: 0.25
-#> • Top 10% share: 10%
-#> • Bottom 40% share: 40%
-#> • Observations: 100
+#> • 95% interval: [1.835, 2.4637]
 ```

@@ -1,7 +1,9 @@
 # Gini coefficient
 
-Computes the Gini coefficient of a distribution, with optional survey
-weights and confidence intervals (bootstrap or asymptotic).
+Computes the Gini coefficient of a set of incomes. It is 0 when everyone
+has the same and higher the more unequal incomes are. It equals twice
+the area between the Lorenz curve and the line of equality, and half the
+average gap between two people's incomes divided by the mean.
 
 ## Usage
 
@@ -11,11 +13,9 @@ iq_gini(
   weights = NULL,
   na.rm = FALSE,
   ci = FALSE,
-  method = c("bootstrap", "asymptotic"),
   R = 1000L,
   level = 0.95,
-  negatives = c("error", "keep"),
-  normalised = FALSE
+  negatives = c("error", "keep")
 )
 ```
 
@@ -23,119 +23,87 @@ iq_gini(
 
 - x:
 
-  Numeric vector of incomes or values.
+  Numeric vector of incomes, one for each person or household.
 
 - weights:
 
-  Optional numeric vector of survey weights.
+  Optional numeric vector of survey weights: how many people each row
+  stands for. Rows with a weight of zero are left out.
 
 - na.rm:
 
-  Logical. Remove `NA` values? Default `FALSE`.
+  Remove rows with missing values? Default `FALSE`, which stops if there
+  are any.
 
 - ci:
 
-  Logical. Compute confidence intervals? Default `FALSE`. The bootstrap
-  resamples people with equal probability and keeps their weight, so
-  `weights` are treated as sampling weights. Strata and clusters are not
-  accounted for by either method.
-
-- method:
-
-  Character. CI method: `"bootstrap"` (default) or `"asymptotic"`
-  (jackknife-based, faster for large samples).
+  Compute a confidence interval? Default `FALSE`. See
+  [iq_intervals](https://charlescoverdale.github.io/inequality/reference/iq_intervals.md)
+  for the method, and for how often the intervals held the true value in
+  tests.
 
 - R:
 
-  Integer. Number of bootstrap replicates (ignored for asymptotic).
-  Default `1000`.
+  Number of bootstrap samples, 100 or more. Default `1000`.
 
 - level:
 
-  Numeric. Confidence level. Default `0.95`.
+  Confidence level, between 0 and 1. Default `0.95`.
 
 - negatives:
 
-  Character. `"error"` (default) aborts when `x` contains negative
-  values; `"keep"` permits negatives.
-
-- normalised:
-
-  Logical. Use the Raffinetti, Siletti and Vernizzi (2017) normalised
-  Gini? Default `FALSE`. Only meaningful when `negatives = "keep"`.
+  `"error"` (default) stops if `x` has negative values. `"keep"` allows
+  them.
 
 ## Value
 
-An S3 object of class `"iq_gini"` with elements:
+An object of class `"iq_gini"`, a list with:
 
 - gini:
 
-  Numeric. The Gini coefficient (or `NA` when undefined).
+  The Gini coefficient, or `NA` if it is undefined.
+
+- gini_corrected:
+
+  The Gini corrected for the size of the sample.
 
 - n:
 
-  Integer. Number of observations.
+  Number of rows used.
 
 - se:
 
-  Numeric or `NULL`. Standard error.
+  Standard error, from equation 19 of Davidson (2009).
 
-- ci_lower:
+- ci_lower, ci_upper, level:
 
-  Numeric or `NULL`. Lower bound of the CI.
-
-- ci_upper:
-
-  Numeric or `NULL`. Upper bound of the CI.
-
-- level:
-
-  Numeric or `NULL`. Confidence level.
-
-- method:
-
-  Character or `NULL`. CI method used.
+  The interval and its confidence level.
 
 - has_negatives:
 
-  Logical. Whether the input contained negatives.
+  `TRUE` if `x` has negative values.
 
-- normalised:
-
-  Logical. Whether the Raffinetti et al. normalisation was applied.
+`se`, `ci_lower`, `ci_upper` and `level` are `NULL` unless `ci = TRUE`.
 
 ## Details
 
-For a strictly non-negative distribution the Gini ranges from 0 (perfect
-equality) to 1 (perfect inequality) and equals twice the area between
-the Lorenz curve and the 45-degree line.
+With `n` people the highest possible value is `(n - 1) / n`, when one
+person has everything, so the Gini of a small sample is a little too
+low. `gini_corrected` multiplies it by `n / (n - 1)`, as Davidson (2009)
+suggests, and the interval is built around that value. In a sample of
+1,000 the two differ by a tenth of one percent.
 
-Following feedback from Cowell and Flachaire (personal communication,
-2026) the package permits negative values via `negatives = "keep"`. Two
-policies are then available:
-
-- `normalised = FALSE` (default): the standard formula is applied. With
-  negatives present the index is no longer bounded in the unit interval.
-  When the population mean is non-positive the Gini has no inequality
-  interpretation and the function returns `NA` with a warning.
-
-- `normalised = TRUE`: the Raffinetti, Siletti and Vernizzi (2017)
-  normalised Gini, which rescales the index back into the unit interval
-  for distributions containing negatives. The denominator is replaced by
-  `mean(|x|)` so the index is well-defined whenever any observation is
-  non-zero.
+Wealth and business income can be negative. With `negatives = "keep"`
+the same formula is used and the result can be above 1. When the mean is
+zero or below, the Gini has no meaning, and the function returns `NA`
+with a warning. The GiniWegNeg package has versions of the Gini made for
+negative values.
 
 ## References
 
-Gini, C. (1912). *Variabilita e mutabilita*. Bologna: C. Cuppini.
-
-Davidson, R. (2009). "Reliable Inference for the Gini Index." *Journal
-of Econometrics*, 150(1), 30–40.
-
-Raffinetti, E., Siletti, E. and Vernizzi, A. (2017). "Analyzing the
-Effects of Negative and Non-negative Values on Income Inequality:
-Evidence from the Survey of Household Income and Wealth of the Bank of
-Italy (2012)." *Social Indicators Research*, 133(1), 185–207.
+Davidson, R. (2009). "Reliable inference for the Gini index." *Journal
+of Econometrics*, 150(1), 30-40.
+[doi:10.1016/j.jeconom.2008.11.004](https://doi.org/10.1016/j.jeconom.2008.11.004)
 
 ## Examples
 
@@ -147,43 +115,21 @@ iq_gini(d$income)
 #> • Gini: 0.43
 #> • Observations: 1000
 
-# Bootstrap CIs
-iq_gini(d$income, ci = TRUE, R = 500)
+# With survey weights and a confidence interval
+iq_gini(d$income, weights = d$weight, ci = TRUE)
 #> 
 #> ── Gini Coefficient ────────────────────────────────────────────────────────────
-#> • Gini: 0.43
+#> • Gini: 0.4237
+#> • Corrected for sample size: 0.4241
 #> • Observations: 1000
-#> • Bootstrap 95% CI: [0.4054, 0.4527]
+#> • 95% interval: [0.4023, 0.4601]
 
-# Asymptotic CIs (faster for large samples)
-iq_gini(d$income, ci = TRUE, method = "asymptotic")
-#> 
-#> ── Gini Coefficient ────────────────────────────────────────────────────────────
-#> • Gini: 0.43
-#> • Observations: 1000
-#> • Asymptotic 95% CI: [0.4065, 0.4534]
-
-# Wealth distributions can include negative net worth
+# Wealth can be negative
 wealth <- c(-5000, -1000, 0, 5000, 20000, 80000, 250000)
 iq_gini(wealth, negatives = "keep")
 #> 
 #> ── Gini Coefficient ────────────────────────────────────────────────────────────
 #> • Gini: 0.7753
 #> • Observations: 7
-#> ! Input contains negative values; the standard Gini is not bounded in the unit
-#>   interval.
-
-# Same data with the Raffinetti et al. (2017) normalisation
-iq_gini(wealth, negatives = "keep", normalised = TRUE)
-#> 
-#> ── Gini Coefficient (Raffinetti et al. normalised) ─────────────────────────────
-#> • Gini: 0.7495
-#> • Observations: 7
-
-# Perfect equality
-iq_gini(rep(100, 50))
-#> 
-#> ── Gini Coefficient ────────────────────────────────────────────────────────────
-#> • Gini: 0
-#> • Observations: 50
+#> ! Some values are negative, so the Gini can be above 1.
 ```

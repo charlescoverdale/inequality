@@ -1,8 +1,8 @@
 # Poverty measures
 
-Computes the Foster-Greer-Thorbecke (FGT) family of poverty measures,
-plus the Sen index and the Watts index. All measures require a poverty
-line.
+Computes three measures of poverty for a poverty line that you choose.
+They are the Foster, Greer and Thorbecke (1984) family, each answering
+one more question than the last:
 
 ## Usage
 
@@ -22,117 +22,129 @@ iq_poverty(
 
 - x:
 
-  Numeric vector of incomes (non-negative).
+  Numeric vector of incomes, one for each person or household.
 
 - line:
 
-  Numeric. The poverty line. Required.
+  The poverty line: one number above zero, in the units of `x`.
 
 - weights:
 
-  Optional numeric vector of survey weights.
+  Optional numeric vector of survey weights: how many people each row
+  stands for. Rows with a weight of zero are left out.
 
 - na.rm:
 
-  Logical. Remove `NA` values? Default `FALSE`.
+  Remove rows with missing values? Default `FALSE`, which stops if there
+  are any.
 
 - ci:
 
-  Logical. Compute bootstrap confidence intervals on the headcount, gap,
-  severity, and Sen indices? Default `FALSE`. People are resampled with
-  equal probability and keep their weight, so `weights` are treated as
-  sampling weights. Strata and clusters are not accounted for.
+  Compute a confidence interval? Default `FALSE`. See
+  [iq_intervals](https://charlescoverdale.github.io/inequality/reference/iq_intervals.md)
+  for the method, and for how often the intervals held the true value in
+  tests.
 
 - R:
 
-  Integer. Number of bootstrap replicates. Default `1000`.
+  Number of bootstrap samples, 100 or more. Default `1000`.
 
 - level:
 
-  Numeric. Confidence level. Default `0.95`.
+  Confidence level, between 0 and 1. Default `0.95`.
 
 ## Value
 
-An S3 object of class `"iq_poverty"` with elements:
+An object of class `"iq_poverty"`, a list with:
 
-- headcount:
+- headcount, gap, severity:
 
-  Numeric. FGT(0): proportion below the poverty line.
-
-- gap:
-
-  Numeric. FGT(1): average normalised gap.
-
-- severity:
-
-  Numeric. FGT(2): average squared normalised gap.
-
-- sen:
-
-  Numeric. Sen index.
-
-- watts:
-
-  Numeric. Watts index.
+  The three measures, from 0 to 1.
 
 - line:
 
-  Numeric. The poverty line used.
+  The poverty line.
 
 - n:
 
-  Integer. Number of observations.
+  Number of rows used.
 
 - n_poor:
 
-  Integer. Number of observations below the line.
+  Number of rows below the line.
 
 - ci:
 
-  Optional list of bootstrap CIs for the four standard FGT/Sen measures
-  (each a list with `lower` and `upper`).
+  If `ci = TRUE`, a list with `headcount`, `gap` and `severity`, each
+  with `lower` and `upper`. Otherwise `NULL`.
 
 - level:
 
-  Numeric or `NULL`. Confidence level.
+  The confidence level, or `NULL`.
+
+## Details
+
+- **Headcount**: what share of people are below the line?
+
+- **Gap**: how far below? The average shortfall as a share of the line,
+  with a shortfall of zero for people above it.
+
+- **Severity**: the average of the squared shortfalls, which counts
+  people far below the line for more.
+
+Someone exactly on the line does not count as poor. Foster, Greer and
+Thorbecke (1984) did count them; their review of 2010 does as this
+function does. Only the headcount depends on it.
+
+Intervals take the line as known. If you set it from the same data, for
+example at 60% of the median, they leave out that extra uncertainty.
+
+The interval for the headcount is Wilson's, which also works when nobody
+in the sample is poor. The other two use the bootstrap; see
+[iq_intervals](https://charlescoverdale.github.io/inequality/reference/iq_intervals.md).
+They need about 10 people below the line to be reliable (Davidson and
+Flachaire 2007), and the function warns when there are fewer.
 
 ## References
 
-Foster, J., Greer, J. and Thorbecke, E. (1984). "A Class of Decomposable
-Poverty Measures." *Econometrica*, 52(3), 761–766.
+Davidson, R. and Flachaire, E. (2007). "Asymptotic and bootstrap
+inference for inequality and poverty measures." *Journal of
+Econometrics*, 141(1), 141-166.
+[doi:10.1016/j.jeconom.2007.01.009](https://doi.org/10.1016/j.jeconom.2007.01.009)
 
-Sen, A. (1976). "Poverty: An Ordinal Approach to Measurement."
-*Econometrica*, 44(2), 219–231.
+Foster, J., Greer, J. and Thorbecke, E. (1984). "A Class of Decomposable
+Poverty Measures." *Econometrica*, 52(3), 761-766.
+[doi:10.2307/1913475](https://doi.org/10.2307/1913475)
+
+Foster, J., Greer, J. and Thorbecke, E. (2010). "The
+Foster-Greer-Thorbecke (FGT) poverty measures: 25 years later." *The
+Journal of Economic Inequality*, 8(4), 491-524.
+[doi:10.1007/s10888-010-9136-1](https://doi.org/10.1007/s10888-010-9136-1)
+
+Wilson, E. B. (1927). "Probable Inference, the Law of Succession, and
+Statistical Inference." *Journal of the American Statistical
+Association*, 22(158), 209-212.
+[doi:10.1080/01621459.1927.10502953](https://doi.org/10.1080/01621459.1927.10502953)
 
 ## Examples
 
 ``` r
 d <- iq_sample_data("income")
-# Poverty line at the 20th percentile
-p20 <- quantile(d$income, 0.20)
-iq_poverty(d$income, line = p20)
+iq_poverty(d$income, line = 20000)
 #> 
-#> ── Poverty Measures (line = 17977.94) ──────────────────────────────────────────
-#> • Headcount (FGT0): 20%
-#> • Poverty gap (FGT1): 0.0639
-#> • Severity (FGT2): 0.029
-#> • Sen index: 0.0874
-#> • Watts index: 0.0891
-#> • Poor: 200 of 1000 observations
+#> ── Poverty Measures (line = 20000) ─────────────────────────────────────────────
+#> • Headcount: 23.5%
+#> • Gap: 0.0795
+#> • Severity: 0.0372
+#> • Below the line: 235 of 1000 observations
 
-# With bootstrap CIs
-iq_poverty(d$income, line = p20, ci = TRUE, R = 200)
+# With survey weights and confidence intervals
+iq_poverty(d$income, line = 20000, weights = d$weight, ci = TRUE)
 #> 
-#> ── Poverty Measures (line = 17977.94) ──────────────────────────────────────────
-#> • Headcount (FGT0): 20%
-#> • Poverty gap (FGT1): 0.0639
-#> • Severity (FGT2): 0.029
-#> • Sen index: 0.0874
-#> • Watts index: 0.0891
-#> • Poor: 200 of 1000 observations
-#> • Bootstrap 95% CIs:
-#>   Headcount: [0.1749, 0.2231]
-#>   Gap: [0.0531, 0.0738]
-#>   Severity: [0.0233, 0.0352]
-#>   Sen: [0.0729, 0.1006]
+#> ── Poverty Measures (line = 20000) ─────────────────────────────────────────────
+#> • Headcount: 18.1%, [16, 20.4]
+#> • Gap: 0.0597, [0.0519, 0.0688]
+#> • Severity: 0.0274, [0.023, 0.0329]
+#> • Below the line: 235 of 1000 observations
+#> ℹ 95% intervals in brackets.
 ```

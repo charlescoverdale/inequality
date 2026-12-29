@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Inequality Measurement, Decomposition, and Poverty Analysis • inequality</title>
+<title>Measure Income Inequality and Poverty with Survey Weights • inequality</title>
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Inequality Measurement, Decomposition, and Poverty Analysis">
-<meta name="description" content="Tools for measuring income and wealth inequality. Computes the Gini coefficient with bootstrap or asymptotic confidence intervals following Davidson (2009) &lt;doi:10.1016/j.jeconom.2008.11.004&gt;, the extended S-Gini family, Theil T and L indices (generalised entropy family), the Atkinson index, the Kolm absolute inequality index, Palma ratio, Hoover index, percentile ratios, and Lorenz curves. Supports between-within group decomposition following Bourguignon (1979) &lt;doi:10.2307/1914138&gt;, income share tabulation, concentration indices for health inequality with Erreygers (2009) correction, Kakwani tax progressivity and Reynolds-Smolensky redistribution indices, Foster-Greer-Thorbecke poverty measures including the Sen index, growth incidence curves following Ravallion and Chen (2003) &lt;doi:10.1016/S0165-1765(02)00205-7&gt;, and Wolfson polarisation. All functions accept optional survey weights and work with data from any source.">
-<meta property="og:description" content="Tools for measuring income and wealth inequality. Computes the Gini coefficient with bootstrap or asymptotic confidence intervals following Davidson (2009) &lt;doi:10.1016/j.jeconom.2008.11.004&gt;, the extended S-Gini family, Theil T and L indices (generalised entropy family), the Atkinson index, the Kolm absolute inequality index, Palma ratio, Hoover index, percentile ratios, and Lorenz curves. Supports between-within group decomposition following Bourguignon (1979) &lt;doi:10.2307/1914138&gt;, income share tabulation, concentration indices for health inequality with Erreygers (2009) correction, Kakwani tax progressivity and Reynolds-Smolensky redistribution indices, Foster-Greer-Thorbecke poverty measures including the Sen index, growth incidence curves following Ravallion and Chen (2003) &lt;doi:10.1016/S0165-1765(02)00205-7&gt;, and Wolfson polarisation. All functions accept optional survey weights and work with data from any source.">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Measure Income Inequality and Poverty with Survey Weights">
+<meta name="description" content="Measures how unequal a set of incomes is, with survey weights and confidence intervals. Computes the Gini coefficient, Theil and other generalised entropy indices, the Atkinson index, income shares, the Palma ratio, percentile ratios and the Lorenz curve. Splits inequality into the part between groups and the part within them, following Bourguignon (1979) &lt;doi:10.2307/1914138&gt;, and computes the poverty headcount, gap and severity of Foster, Greer and Thorbecke (1984) &lt;doi:10.2307/1913475&gt;. Intervals use the standard error, small-sample correction and studentised bootstrap that Davidson (2009) &lt;doi:10.1016/j.jeconom.2008.11.004&gt; recommends for the Gini, extended to weights and to the other measures. The help pages report how often the intervals held the true value in simulations.">
+<meta property="og:description" content="Measures how unequal a set of incomes is, with survey weights and confidence intervals. Computes the Gini coefficient, Theil and other generalised entropy indices, the Atkinson index, income shares, the Palma ratio, percentile ratios and the Lorenz curve. Splits inequality into the part between groups and the part within them, following Bourguignon (1979) &lt;doi:10.2307/1914138&gt;, and computes the poverty headcount, gap and severity of Foster, Greer and Thorbecke (1984) &lt;doi:10.2307/1913475&gt;. Intervals use the standard error, small-sample correction and studentised bootstrap that Davidson (2009) &lt;doi:10.1016/j.jeconom.2008.11.004&gt; recommends for the Gini, extended to weights and to the other measures. The help pages report how often the intervals held the true value in simulations.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -50,24 +50,36 @@
 </h1></div>
 <!-- badges: start -->
 
-<p>A technical working paper for this package can be found <a href="https://charlescoverdale.github.io/files/coverdale_inequality_2026.pdf" class="external-link">here</a>.</p>
-<p>Measure income and wealth inequality in R. Gini coefficients with confidence intervals, Theil indices, Atkinson indices, Palma ratios, Lorenz curves, poverty measures, tax progressivity, and more. All functions accept optional survey weights, and <strong>every measure now exposes bootstrap confidence intervals</strong> via <code>ci = TRUE</code>.</p>
+<p>Measure how unequal incomes are in R, with survey weights and an honest margin of error.</p>
 <div class="section level2">
-<h2 id="whats-new">What’s new<a class="anchor" aria-label="anchor" href="#whats-new"></a>
+<h2 id="an-average-hides-who-gets-what">An average hides who gets what<a class="anchor" aria-label="anchor" href="#an-average-hides-who-gets-what"></a>
 </h2>
-<p><strong>0.2.1</strong> fixes a side effect: <code><a href="reference/iq_sample_data.html">iq_sample_data()</a></code> reseeded the caller’s random number stream, so every later random draw in the session was reset to a fixed sequence. It now restores the caller’s state. No returned value changes.</p>
-<p><strong>0.2.0</strong> responds to feedback from Frank Cowell and Emmanuel Flachaire on the v0.1.0 release.</p>
+<p>Nine people in a room earn GBP 20,000 each. The tenth earns GBP 1m. The average income in the room is GBP 118,000, and nobody there earns anything like it.</p>
+<p>Averages describe the middle of something. Inequality is about the shape of it: how much goes to the top, how far the bottom has fallen behind, and whether the gap runs between groups or inside them. Economists have worked on measuring that for over a century, and three things still trip people up:</p>
 <ul>
 <li>
-<strong>Bootstrap CIs on every measure.</strong> <code>iq_theil</code>, <code>iq_atkinson</code>, <code>iq_sgini</code>, <code>iq_palma</code>, <code>iq_hoover</code>, <code>iq_kolm</code>, <code>iq_percentile_ratio</code>, <code>iq_polarisation</code>, <code>iq_shares</code>, <code>iq_concentration</code>, <code>iq_kakwani</code>, and <code>iq_poverty</code> all gain <code>ci</code>, <code>R</code>, and <code>level</code> arguments. <code><a href="reference/iq_compare.html">iq_compare()</a></code> runs a single bootstrap loop and propagates CIs to every row.</li>
+<strong>There is no single measure.</strong> The Gini, the Palma ratio and the Atkinson index each weigh the top, middle and bottom differently, and they can disagree about which of two places is more unequal</li>
 <li>
-<strong>Negative values supported.</strong> Gini, S-Gini, top shares, Palma, Hoover, Wolfson, Kakwani, and <code><a href="reference/iq_compare.html">iq_compare()</a></code> accept <code>negatives = "keep"</code> for distributions containing negatives (wealth, post-tax income).</li>
+<strong>Surveys need weights.</strong> Some people are more likely to answer than others, so each answer stands for a different number of people. Leave the weights out and you measure the survey, not the country</li>
 <li>
-<strong>Raffinetti et al. (2017) normalised Gini.</strong> <code>iq_gini(x, negatives = "keep", normalised = TRUE)</code> rescales the index back into [0, 1] when negatives are present.</li>
+<strong>The margin of error is hard to get right.</strong> A few very high incomes decide much of the answer, and a sample often misses them. In simulations with 50 people, the “95%” interval from the usual bootstrap held the true Gini only 84% of the time</li>
+</ul>
+<p><code>inequality</code> gives you the usual measures with one set of arguments. Every one takes weights. The intervals have been tested on simulated samples, and <a href="https://charlescoverdale.github.io/inequality/reference/iq_intervals.html">the results</a> are published, including where they fall short.</p>
+<p>A <a href="https://charlescoverdale.github.io/files/coverdale_inequality_2026.pdf" class="external-link">working paper</a> and slides describe the methods.</p>
+</div>
+<div class="section level2">
+<h2 id="how-is-this-different-from-what-already-exists">How is this different from what already exists?<a class="anchor" aria-label="anchor" href="#how-is-this-different-from-what-already-exists"></a>
+</h2>
+<p>R has several good packages for this, and the right one depends on your data:</p>
+<ul>
 <li>
-<strong>Wagstaff correction added to <code>iq_concentration</code></strong> alongside the existing Erreygers correction.</li>
+<a href="https://CRAN.R-project.org/package=ineq" class="external-link">ineq</a> has the classic indices, Lorenz curves and poverty measures. It takes no survey weights for its indices and gives no intervals</li>
 <li>
-<strong><code>iq_kakwani</code> bug fix.</strong> The post-tax Gini no longer takes the absolute value of negative net incomes, so the Reynolds-Smolensky index is honest under high tax burdens.</li>
+<a href="https://CRAN.R-project.org/package=wINEQ" class="external-link">wINEQ</a> takes weights, has a bootstrap, and covers many more indices than this package, including ones for ordered categories such as health ratings</li>
+<li>
+<a href="https://CRAN.R-project.org/package=convey" class="external-link">convey</a> works with the <code>survey</code> package. Use it if your sample is clustered or stratified and you know the design</li>
+<li>
+<code>inequality</code> is for a plain column of incomes and a column of weights. It puts income shares, poverty and the split between and within groups beside the usual indices, and its intervals follow the method that Davidson (2009) recommends for the Gini</li>
 </ul>
 </div>
 <div class="section level2">
@@ -76,392 +88,271 @@
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"inequality"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Development version</span></span>
+<span><span class="co"># Or install the development version from GitHub</span></span>
 <span><span class="co"># install.packages("devtools")</span></span>
 <span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"charlescoverdale/inequality"</span><span class="op">)</span></span></code></pre></div>
+<p>This page describes the development version, which has fewer functions than the one on CRAN and better intervals. The <a href="https://charlescoverdale.github.io/inequality/news/">change log</a> says what to use in place of the functions that have gone.</p>
 </div>
 <div class="section level2">
-<h2 id="why-this-package">Why this package?<a class="anchor" aria-label="anchor" href="#why-this-package"></a>
+<h2 id="examples">Examples<a class="anchor" aria-label="anchor" href="#examples"></a>
 </h2>
-<p>The main CRAN package for inequality measurement (<code>ineq</code>) was last updated in 2014. It computes basic Gini and Theil indices but has no support for survey weights, no confidence intervals, no subgroup decomposition, no poverty measures, no Palma ratio, and no tax progressivity analysis.</p>
-<p><code>inequality</code> fills these gaps. You bring income or wealth data from any source (household surveys, tax records, administrative data, simulations) and the package handles measurement, decomposition, and comparison. Every function accepts optional weights, returns a clean S3 object with a print method, and cites the underlying academic paper.</p>
-</div>
-<div class="section level2">
-<h2 id="quick-start">Quick start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
-</h2>
+<p>The examples use made-up data that come with the package: 1,000 people in three groups, with weights that say how many people each one stands for.</p>
+<div class="section level3">
+<h3 id="id_1-how-unequal-are-these-incomes">1. How unequal are these incomes?<a class="anchor" aria-label="anchor" href="#id_1-how-unequal-are-these-incomes"></a>
+</h3>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://charlescoverdale.github.io/inequality/">inequality</a></span><span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/iq_sample_data.html">iq_sample_data</a></span><span class="op">(</span><span class="st">"grouped"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Built-in sample data: 1000 synthetic incomes</span></span>
-<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/iq_sample_data.html">iq_sample_data</a></span><span class="op">(</span><span class="st">"income"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># How unequal is this distribution?</span></span>
-<span><span class="fu"><a href="reference/iq_gini.html">iq_gini</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">income</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/iq_gini.html">iq_gini</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">income</span>, weights <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">weight</span>, ci <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; -- Gini Coefficient ------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; * Gini: 0.43</span></span>
+<span><span class="co">#&gt; * Gini: 0.477</span></span>
+<span><span class="co">#&gt; * Corrected for sample size: 0.4775</span></span>
 <span><span class="co">#&gt; * Observations: 1000</span></span>
-<span></span>
-<span><span class="co"># With confidence intervals</span></span>
-<span><span class="fu"><a href="reference/iq_gini.html">iq_gini</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">income</span>, ci <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; -- Gini Coefficient ------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; * Gini: 0.43</span></span>
-<span><span class="co">#&gt; * Observations: 1000</span></span>
-<span><span class="co">#&gt; * Bootstrap 95% CI: [0.407, 0.4542]</span></span></code></pre></div>
-<p>With <code>weights</code>, the bootstrap draws people with equal probability and keeps each person’s weight, so weights are treated as sampling weights. It does not account for strata or clusters.</p>
+<span><span class="co">#&gt; * 95% interval: [0.4395, 0.5513]</span></span></code></pre></div>
+<p>The Gini runs from 0, where everyone has the same, towards 1, where one person has everything. The interval reaches further up than down, because a sample is more likely to miss a very high income than to have one too many.</p>
 </div>
-<div class="section level2">
-<h2 id="what-can-it-do">What can it do?<a class="anchor" aria-label="anchor" href="#what-can-it-do"></a>
-</h2>
 <div class="section level3">
-<h3 id="compare-indices-side-by-side">Compare indices side by side<a class="anchor" aria-label="anchor" href="#compare-indices-side-by-side"></a>
+<h3 id="id_2-who-gets-what">2. Who gets what?<a class="anchor" aria-label="anchor" href="#id_2-who-gets-what"></a>
 </h3>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/iq_compare.html">iq_compare</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">income</span><span class="op">)</span></span>
-<span><span class="co">#&gt; -- Inequality Comparison (n = 1000) --------------------------------------------</span></span>
-<span><span class="co">#&gt; * Gini 0.4300</span></span>
-<span><span class="co">#&gt; * S-Gini (delta=3) 0.5627</span></span>
-<span><span class="co">#&gt; * Theil T (GE1) 0.3307</span></span>
-<span><span class="co">#&gt; * Theil L (GE0) 0.3241</span></span>
-<span><span class="co">#&gt; * Atkinson (e=0.5) 0.1506</span></span>
-<span><span class="co">#&gt; * Atkinson (e=1.0) 0.2768</span></span>
-<span><span class="co">#&gt; * Kolm (a=1) 46736.2301</span></span>
-<span><span class="co">#&gt; * Wolfson 0.1987</span></span>
-<span><span class="co">#&gt; * Palma ratio 2.1528</span></span>
-<span><span class="co">#&gt; * Hoover 0.3126</span></span>
-<span><span class="co">#&gt; * P90/P10 7.8254</span></span>
-<span><span class="co">#&gt; * P80/P20 3.9181</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="who-gets-what-income-shares">Who gets what? Income shares<a class="anchor" aria-label="anchor" href="#who-gets-what-income-shares"></a>
-</h3>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/iq_shares.html">iq_shares</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">income</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/iq_shares.html">iq_shares</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">income</span>, weights <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">weight</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; -- Income Shares ---------------------------------------------------------------</span></span>
-<span><span class="co">#&gt; * Bottom 50%: 21.2% of income (50% of population)</span></span>
-<span><span class="co">#&gt; * P50-P90: 47.2% of income (40% of population)</span></span>
-<span><span class="co">#&gt; * P90-P99: 24.2% of income (9% of population)</span></span>
-<span><span class="co">#&gt; * Top 1%: 7.3% of income (1% of population)</span></span>
+<span><span class="co">#&gt; * Bottom 50%: 19.3% of income (50% of population)</span></span>
+<span><span class="co">#&gt; * P50-P90: 43% of income (40% of population)</span></span>
+<span><span class="co">#&gt; * P90-P99: 26.5% of income (9% of population)</span></span>
+<span><span class="co">#&gt; * Top 1%: 11.2% of income (1% of population)</span></span>
 <span><span class="co">#&gt; * Observations: 1000</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="reference/iq_lorenz.html">iq_lorenz</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">income</span>, weights <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">weight</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-lorenz-1.png" alt="Lorenz curve of the sample data, below a dashed line for equal incomes"></p>
+<p>The chart lines people up from poorest to richest and adds up their income. The poorest half receive 19% of it. The richest tenth, the last two rows of the table added together, receive 38%.</p>
 </div>
 <div class="section level3">
-<h3 id="between-group-vs-within-group-inequality">Between-group vs within-group inequality<a class="anchor" aria-label="anchor" href="#between-group-vs-within-group-inequality"></a>
+<h3 id="id_3-do-other-measures-tell-the-same-story">3. Do other measures tell the same story?<a class="anchor" aria-label="anchor" href="#id_3-do-other-measures-tell-the-same-story"></a>
 </h3>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/iq_sample_data.html">iq_sample_data</a></span><span class="op">(</span><span class="st">"grouped"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/iq_decompose.html">iq_decompose</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">income</span>, <span class="va">d</span><span class="op">$</span><span class="va">group</span><span class="op">)</span></span>
-<span><span class="co">#&gt; -- Between-Within Decomposition (Theil T (GE(1))) ------------------------------</span></span>
-<span><span class="co">#&gt; * Total: 0.463</span></span>
-<span><span class="co">#&gt; * Between: 0.116 (25.1%)</span></span>
-<span><span class="co">#&gt; * Within: 0.347 (74.9%)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; -- Group Detail --</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; * A: n=400, mean=31572, pop=40%, income=24.1%</span></span>
-<span><span class="co">#&gt; * B: n=350, mean=44006, pop=35%, income=29.4%</span></span>
-<span><span class="co">#&gt; * C: n=250, mean=97783, pop=25%, income=46.6%</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">in_a</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">group</span> <span class="op">==</span> <span class="st">"A"</span>, <span class="op">]</span></span>
+<span><span class="va">in_c</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">group</span> <span class="op">==</span> <span class="st">"C"</span>, <span class="op">]</span></span>
+<span></span>
+<span><span class="va">group_a</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/iq_compare.html">iq_compare</a></span><span class="op">(</span><span class="va">in_a</span><span class="op">$</span><span class="va">income</span>, weights <span class="op">=</span> <span class="va">in_a</span><span class="op">$</span><span class="va">weight</span><span class="op">)</span><span class="op">$</span><span class="va">table</span></span>
+<span><span class="va">group_c</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/iq_compare.html">iq_compare</a></span><span class="op">(</span><span class="va">in_c</span><span class="op">$</span><span class="va">income</span>, weights <span class="op">=</span> <span class="va">in_c</span><span class="op">$</span><span class="va">weight</span><span class="op">)</span><span class="op">$</span><span class="va">table</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>measure <span class="op">=</span> <span class="va">group_a</span><span class="op">$</span><span class="va">measure</span>,</span>
+<span>           group_a <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">group_a</span><span class="op">$</span><span class="va">value</span>, <span class="fl">2</span><span class="op">)</span>, group_c <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">group_c</span><span class="op">$</span><span class="va">value</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;            measure group_a group_c</span></span>
+<span><span class="co">#&gt; 1             Gini    0.32    0.49</span></span>
+<span><span class="co">#&gt; 2    Theil T (GE1)    0.17    0.46</span></span>
+<span><span class="co">#&gt; 3    Theil L (GE0)    0.17    0.44</span></span>
+<span><span class="co">#&gt; 4 Atkinson (e=0.5)    0.08    0.20</span></span>
+<span><span class="co">#&gt; 5 Atkinson (e=1.0)    0.16    0.35</span></span>
+<span><span class="co">#&gt; 6      Palma ratio    1.17    3.01</span></span>
+<span><span class="co">#&gt; 7           Hoover    0.23    0.35</span></span>
+<span><span class="co">#&gt; 8          P90/P10    4.48    9.64</span></span>
+<span><span class="co">#&gt; 9          P80/P20    2.81    4.52</span></span></code></pre></div>
+<p>Group C is more unequal than group A on all nine. By how much depends on the question: its Gini is 1.5 times as high, and its Palma ratio, which sets the richest tenth against the poorest four tenths, 2.6 times.</p>
 </div>
 <div class="section level3">
-<h3 id="poverty-measurement">Poverty measurement<a class="anchor" aria-label="anchor" href="#poverty-measurement"></a>
+<h3 id="id_4-is-the-gap-between-groups-or-inside-them">4. Is the gap between groups or inside them?<a class="anchor" aria-label="anchor" href="#id_4-is-the-gap-between-groups-or-inside-them"></a>
 </h3>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/iq_sample_data.html">iq_sample_data</a></span><span class="op">(</span><span class="st">"income"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/iq_poverty.html">iq_poverty</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">income</span>, line <span class="op">=</span> <span class="fl">20000</span><span class="op">)</span></span>
-<span><span class="co">#&gt; -- Poverty Measures (line = 20000) ---------------------------------------------</span></span>
-<span><span class="co">#&gt; * Headcount (FGT0): 23.5%</span></span>
-<span><span class="co">#&gt; * Poverty gap (FGT1): 0.0795</span></span>
-<span><span class="co">#&gt; * Severity (FGT2): 0.0372</span></span>
-<span><span class="co">#&gt; * Sen index: 0.1075</span></span>
-<span><span class="co">#&gt; * Watts index: 0.1124</span></span>
-<span><span class="co">#&gt; * Poor: 235 of 1000 observations</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/iq_decompose.html">iq_decompose</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">income</span>, <span class="va">d</span><span class="op">$</span><span class="va">group</span>, weights <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">weight</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; -- Between and Within Groups (Theil T (GE(1))) ---------------------------------</span></span>
+<span><span class="co">#&gt; * Total: 0.4649</span></span>
+<span><span class="co">#&gt; * Between: 0.1254 (27%)</span></span>
+<span><span class="co">#&gt; * Within: 0.3395 (73%)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; -- Groups --</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; * A: n=400, mean=34772, pop=36.7%, income=20.6%</span></span>
+<span><span class="co">#&gt; * B: n=350, mean=49662, pop=34.8%, income=27.8%</span></span>
+<span><span class="co">#&gt; * C: n=250, mean=112553, pop=28.5%, income=51.6%</span></span></code></pre></div>
+<p>Average incomes differ a lot between the three groups. Even so, 73% of the inequality is among people in the same group. Closing the gaps between groups would leave most of it in place.</p>
 </div>
 <div class="section level3">
-<h3 id="is-a-tax-progressive">Is a tax progressive?<a class="anchor" aria-label="anchor" href="#is-a-tax-progressive"></a>
+<h3 id="id_5-how-many-people-are-poor">5. How many people are poor?<a class="anchor" aria-label="anchor" href="#id_5-how-many-people-are-poor"></a>
 </h3>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">pre_tax</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">income</span></span>
-<span><span class="va">tax</span> <span class="op">&lt;-</span> <span class="va">pre_tax</span> <span class="op">*</span> <span class="op">(</span><span class="fl">0.10</span> <span class="op">+</span> <span class="fl">0.15</span> <span class="op">*</span> <span class="op">(</span><span class="va">pre_tax</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">pre_tax</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/iq_kakwani.html">iq_kakwani</a></span><span class="op">(</span><span class="va">pre_tax</span>, <span class="va">tax</span><span class="op">)</span></span>
-<span><span class="co">#&gt; -- Fiscal Progressivity (Progressive) ------------------------------------------</span></span>
-<span><span class="co">#&gt; * Kakwani index: 0.0646</span></span>
-<span><span class="co">#&gt; * Reynolds-Smolensky index: 0.0092</span></span>
-<span><span class="co">#&gt; * Redistributive effect: 0.0092 (reranking 0)</span></span>
-<span><span class="co">#&gt; * Pre-tax Gini: 0.43</span></span>
-<span><span class="co">#&gt; * Post-tax Gini: 0.4208</span></span>
-<span><span class="co">#&gt; * Tax concentration coefficient: 0.4946</span></span>
-<span><span class="co">#&gt; * Average tax rate: 12.5%</span></span>
-<span><span class="co">#&gt; * Observations: 1000</span></span></code></pre></div>
-</div>
-<div class="section level3">
-<h3 id="lorenz-curve-and-growth-incidence">Lorenz curve and growth incidence<a class="anchor" aria-label="anchor" href="#lorenz-curve-and-growth-incidence"></a>
-</h3>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Lorenz curve</span></span>
-<span><span class="va">lc</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/iq_lorenz.html">iq_lorenz</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">income</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">lc</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Growth incidence curve</span></span>
-<span><span class="va">panel</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/iq_sample_data.html">iq_sample_data</a></span><span class="op">(</span><span class="st">"panel"</span><span class="op">)</span></span>
-<span><span class="va">gic</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/iq_growth_incidence.html">iq_growth_incidence</a></span><span class="op">(</span><span class="va">panel</span><span class="op">$</span><span class="va">income_t0</span>, <span class="va">panel</span><span class="op">$</span><span class="va">income_t1</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">gic</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/iq_poverty.html">iq_poverty</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">income</span>, line <span class="op">=</span> <span class="fl">20000</span>, weights <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">weight</span>, ci <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; -- Poverty Measures (line = 20000) ---------------------------------------------</span></span>
+<span><span class="co">#&gt; * Headcount: 16.5%, [14.5, 18.7]</span></span>
+<span><span class="co">#&gt; * Gap: 0.0501, [0.0427, 0.0584]</span></span>
+<span><span class="co">#&gt; * Severity: 0.0212, [0.0174, 0.0259]</span></span>
+<span><span class="co">#&gt; * Below the line: 216 of 1000 observations</span></span>
+<span><span class="co">#&gt; i 95% intervals in brackets.</span></span></code></pre></div>
+<p>About 16.5% of people are below a line of 20,000. Without the weights it would look like 21.6%, because poorer people were more likely to answer this survey. The gap says how far below they are: their average shortfall, as a share of the line and counting everyone else as zero, is 5.0%.</p>
 </div>
 </div>
 <div class="section level2">
 <h2 id="functions">Functions<a class="anchor" aria-label="anchor" href="#functions"></a>
 </h2>
 <div class="section level3">
-<h3 id="inequality-indices">Inequality indices<a class="anchor" aria-label="anchor" href="#inequality-indices"></a>
+<h3 id="indices">Indices<a class="anchor" aria-label="anchor" href="#indices"></a>
 </h3>
 <table class="table">
 <colgroup>
-<col width="50%">
-<col width="50%">
+<col width="23%">
+<col width="76%">
 </colgroup>
 <thead><tr>
 <th>Function</th>
-<th>What it measures</th>
+<th>What it gives you</th>
 </tr></thead>
 <tbody>
 <tr>
 <td><code><a href="reference/iq_gini.html">iq_gini()</a></code></td>
-<td>Gini coefficient (bootstrap or asymptotic CIs)</td>
-</tr>
-<tr>
-<td><code><a href="reference/iq_sgini.html">iq_sgini()</a></code></td>
-<td>Extended Gini family (adjustable inequality aversion)</td>
+<td>Gini coefficient</td>
 </tr>
 <tr>
 <td><code><a href="reference/iq_theil.html">iq_theil()</a></code></td>
-<td>Theil T, Theil L, and generalised entropy GE(alpha)</td>
+<td>Theil T, Theil L and other generalised entropy indices</td>
 </tr>
 <tr>
 <td><code><a href="reference/iq_atkinson.html">iq_atkinson()</a></code></td>
-<td>Atkinson index (with equally distributed equivalent income)</td>
+<td>Atkinson index, for a chosen aversion to inequality</td>
 </tr>
 <tr>
-<td><code><a href="reference/iq_kolm.html">iq_kolm()</a></code></td>
-<td>Kolm index (absolute inequality, translation invariant)</td>
+<td><code><a href="reference/iq_compare.html">iq_compare()</a></code></td>
+<td>Nine measures in one table</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level3">
+<h3 id="shares-and-ratios">Shares and ratios<a class="anchor" aria-label="anchor" href="#shares-and-ratios"></a>
+</h3>
+<table class="table">
+<thead><tr>
+<th>Function</th>
+<th>What it gives you</th>
+</tr></thead>
+<tbody>
+<tr>
+<td><code><a href="reference/iq_shares.html">iq_shares()</a></code></td>
+<td>Share of income going to each part of the population</td>
+</tr>
+<tr>
+<td><code><a href="reference/iq_lorenz.html">iq_lorenz()</a></code></td>
+<td>Lorenz curve, with a plot</td>
 </tr>
 <tr>
 <td><code><a href="reference/iq_palma.html">iq_palma()</a></code></td>
-<td>Palma ratio (top 10% share / bottom 40% share)</td>
-</tr>
-<tr>
-<td><code><a href="reference/iq_hoover.html">iq_hoover()</a></code></td>
-<td>Hoover index (Robin Hood index, Pietra index)</td>
+<td>Palma ratio: the richest 10% over the poorest 40%</td>
 </tr>
 <tr>
 <td><code><a href="reference/iq_percentile_ratio.html">iq_percentile_ratio()</a></code></td>
-<td>P90/P10, P80/P20, or custom ratios</td>
+<td>P90/P10, P80/P20 or any other pair</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level3">
-<h3 id="distribution-and-decomposition">Distribution and decomposition<a class="anchor" aria-label="anchor" href="#distribution-and-decomposition"></a>
+<h3 id="groups-and-poverty">Groups and poverty<a class="anchor" aria-label="anchor" href="#groups-and-poverty"></a>
 </h3>
 <table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
 <thead><tr>
 <th>Function</th>
-<th>What it measures</th>
+<th>What it gives you</th>
 </tr></thead>
 <tbody>
-<tr>
-<td><code><a href="reference/iq_lorenz.html">iq_lorenz()</a></code></td>
-<td>Lorenz curve with plot method</td>
-</tr>
-<tr>
-<td><code><a href="reference/iq_shares.html">iq_shares()</a></code></td>
-<td>Income shares by quantile (top 1%, top 10%, etc.)</td>
-</tr>
 <tr>
 <td><code><a href="reference/iq_decompose.html">iq_decompose()</a></code></td>
-<td>Between-within group decomposition (GE family)</td>
+<td>Inequality between and within groups</td>
 </tr>
-<tr>
-<td><code><a href="reference/iq_concentration.html">iq_concentration()</a></code></td>
-<td>Concentration index with optional Erreygers correction</td>
-</tr>
-<tr>
-<td><code><a href="reference/iq_polarisation.html">iq_polarisation()</a></code></td>
-<td>Wolfson bipolarisation index</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="section level3">
-<h3 id="poverty">Poverty<a class="anchor" aria-label="anchor" href="#poverty"></a>
-</h3>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<thead><tr>
-<th>Function</th>
-<th>What it measures</th>
-</tr></thead>
-<tbody>
 <tr>
 <td><code><a href="reference/iq_poverty.html">iq_poverty()</a></code></td>
-<td>FGT family (headcount, gap, severity), Sen and Watts indices</td>
-</tr>
-<tr>
-<td><code><a href="reference/iq_growth_incidence.html">iq_growth_incidence()</a></code></td>
-<td>Growth incidence curve (is growth pro-poor?)</td>
+<td>Poverty headcount, gap and severity</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level3">
-<h3 id="fiscal">Fiscal<a class="anchor" aria-label="anchor" href="#fiscal"></a>
+<h3 id="sample-data">Sample data<a class="anchor" aria-label="anchor" href="#sample-data"></a>
 </h3>
 <table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
 <thead><tr>
 <th>Function</th>
-<th>What it measures</th>
+<th>What it gives you</th>
 </tr></thead>
 <tbody><tr>
-<td><code><a href="reference/iq_kakwani.html">iq_kakwani()</a></code></td>
-<td>Kakwani progressivity + Reynolds-Smolensky redistribution</td>
+<td><code><a href="reference/iq_sample_data.html">iq_sample_data()</a></code></td>
+<td>Made-up incomes and weights to try things on</td>
 </tr></tbody>
 </table>
 </div>
 <div class="section level3">
-<h3 id="utilities">Utilities<a class="anchor" aria-label="anchor" href="#utilities"></a>
+<h3 id="good-to-know">Good to know<a class="anchor" aria-label="anchor" href="#good-to-know"></a>
 </h3>
-<table class="table">
-<thead><tr>
-<th>Function</th>
-<th>What it does</th>
-</tr></thead>
-<tbody>
-<tr>
-<td><code><a href="reference/iq_compare.html">iq_compare()</a></code></td>
-<td>All major indices in one table</td>
-</tr>
-<tr>
-<td><code><a href="reference/iq_sample_data.html">iq_sample_data()</a></code></td>
-<td>Built-in synthetic data for examples</td>
-</tr>
-</tbody>
-</table>
+<ul>
+<li>
+<strong>Getting at the numbers.</strong> Each function returns a list. <code>iq_gini(x)$gini</code> is the number itself, and <code>iq_compare(x)$table</code> a data frame</li>
+<li>
+<strong>Intervals.</strong> Add <code>ci = TRUE</code>. The Lorenz curve and the group split have none. The bootstrap is random, so call <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> first if you need the same limits again</li>
+<li>
+<strong>How far to trust them.</strong> In samples of 200 lognormal incomes, 95% intervals held the true Gini 93% of the time and the true top 1% share 80%. The package warns when a sample is too small. <code><a href="reference/iq_intervals.html">?iq_intervals</a></code> has the full table</li>
+<li>
+<strong>Zeros</strong> are accepted wherever the measure is defined. Theil L and the Atkinson index at 1 or more need every income to be above zero</li>
+<li>
+<strong>Negative values,</strong> such as net debts, stop with an error unless you set <code>negatives = "keep"</code>
+</li>
+<li>
+<strong>Missing values</strong> stop with an error unless you set <code>na.rm = TRUE</code>
+</li>
+</ul>
 </div>
 </div>
 <div class="section level2">
-<h2 id="where-to-find-inequality-data">Where to find inequality data<a class="anchor" aria-label="anchor" href="#where-to-find-inequality-data"></a>
+<h2 id="academic-references">Academic references<a class="anchor" aria-label="anchor" href="#academic-references"></a>
 </h2>
-<table class="table">
-<colgroup>
-<col width="27%">
-<col width="34%">
-<col width="37%">
-</colgroup>
-<thead><tr>
-<th>Source</th>
-<th>Coverage</th>
-<th>R package</th>
-</tr></thead>
-<tbody>
-<tr>
-<td><a href="https://datanalytics.worldbank.org/PIP-Methodology/" class="external-link">World Bank PIP</a></td>
-<td>Global poverty and inequality</td>
-<td><code>pipr</code></td>
-</tr>
-<tr>
-<td><a href="https://wid.world/" class="external-link">World Inequality Database</a></td>
-<td>Top income shares, 100+ countries</td>
-<td><code>wid</code></td>
-</tr>
-<tr>
-<td><a href="https://www.lisdatacenter.org/" class="external-link">Luxembourg Income Study</a></td>
-<td>Harmonised household surveys</td>
-<td><code>lissyrtools</code></td>
-</tr>
-<tr>
-<td><a href="https://stats.oecd.org/" class="external-link">OECD Income Distribution</a></td>
-<td>OECD member Gini, P90/P10, shares</td>
-<td><code>readoecd</code></td>
-</tr>
-<tr>
-<td><a href="https://ec.europa.eu/eurostat" class="external-link">Eurostat EU-SILC</a></td>
-<td>European household income</td>
-<td><code>eurostat</code></td>
-</tr>
-<tr>
-<td><a href="https://www.gov.uk/government/collections/family-resources-survey--2" class="external-link">UK Family Resources Survey</a></td>
-<td>UK income distribution</td>
-<td>Download CSV</td>
-</tr>
-<tr>
-<td><a href="https://www.census.gov/programs-surveys/cps.html" class="external-link">US Current Population Survey</a></td>
-<td>US income and poverty</td>
-<td><code>ipumsr</code></td>
-</tr>
-<tr>
-<td><a href="https://www.wider.unu.edu/database/world-income-inequality-database-wiid" class="external-link">UN WIDER WIID</a></td>
-<td>Cross-country inequality database</td>
-<td>Download CSV</td>
-</tr>
-</tbody>
-</table>
+<ul>
+<li>Bourguignon, F. (1979). Decomposable Income Inequality Measures. <em>Econometrica</em>, 47(4), 901-920. <a href="https://doi.org/10.2307/1914138" class="external-link">doi:10.2307/1914138</a>. How inequality splits between and within groups, and why Theil T and Theil L do it most neatly</li>
+<li>Davidson, R. (2009). Reliable inference for the Gini index. <em>Journal of Econometrics</em>, 150(1), 30-40. <a href="https://doi.org/10.1016/j.jeconom.2008.11.004" class="external-link">doi:10.1016/j.jeconom.2008.11.004</a>. The correction for small samples, the standard error and the bootstrap used here for the Gini</li>
+<li>Davidson, R. and Flachaire, E. (2007). Asymptotic and bootstrap inference for inequality and poverty measures. <em>Journal of Econometrics</em>, 141(1), 141-166. <a href="https://doi.org/10.1016/j.jeconom.2007.01.009" class="external-link">doi:10.1016/j.jeconom.2007.01.009</a>. Tests the bootstrap on the Theil index, where very high incomes make it unreliable, and on poverty, where it works well</li>
+<li>Foster, J., Greer, J. and Thorbecke, E. (1984). A Class of Decomposable Poverty Measures. <em>Econometrica</em>, 52(3), 761-766. <a href="https://doi.org/10.2307/1913475" class="external-link">doi:10.2307/1913475</a>. The family of poverty measures that the headcount, gap and severity belong to</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="related-packages">Related packages<a class="anchor" aria-label="anchor" href="#related-packages"></a>
 </h2>
 <table class="table">
 <colgroup>
-<col width="40%">
-<col width="59%">
+<col width="50%">
+<col width="50%">
 </colgroup>
 <thead><tr>
 <th>Package</th>
-<th>Description</th>
+<th>What it adds</th>
 </tr></thead>
 <tbody>
 <tr>
 <td><a href="https://github.com/charlescoverdale/hmrc" class="external-link">hmrc</a></td>
-<td>UK income tax data (Income Tax by income range)</td>
+<td>UK taxpayers and tax by band of income</td>
 </tr>
 <tr>
 <td><a href="https://github.com/charlescoverdale/ato" class="external-link">ato</a></td>
-<td>Australian Taxation Office (income distributions)</td>
+<td>Australian incomes and tax by postcode and occupation</td>
 </tr>
 <tr>
-<td><a href="https://github.com/charlescoverdale/ons" class="external-link">ons</a></td>
-<td>UK Office for National Statistics data (household income, ASHE)</td>
-</tr>
-<tr>
-<td><a href="https://github.com/charlescoverdale/ukhousing" class="external-link">ukhousing</a></td>
-<td>UK Land Registry and planning data (housing wealth)</td>
-</tr>
-<tr>
-<td><a href="https://github.com/charlescoverdale/ivcheck" class="external-link">ivcheck</a></td>
-<td>IV diagnostics (for distributional treatment effects)</td>
-</tr>
-<tr>
-<td><a href="https://github.com/charlescoverdale/inflationkit" class="external-link">inflationkit</a></td>
-<td>Inflation analysis (real-terms incomes)</td>
+<td><a href="https://github.com/charlescoverdale/inflateR" class="external-link">inflateR</a></td>
+<td>Puts incomes from different years into the prices of one year</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level2">
-<h2 id="issues">Issues<a class="anchor" aria-label="anchor" href="#issues"></a>
+<h2 id="licence">Licence<a class="anchor" aria-label="anchor" href="#licence"></a>
 </h2>
-<p>Report bugs or request features at <a href="https://github.com/charlescoverdale/inequality/issues" class="external-link">GitHub Issues</a>.</p>
+<p>MIT. Please report problems at <a href="https://github.com/charlescoverdale/inequality/issues" class="external-link">GitHub Issues</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="keywords">Keywords<a class="anchor" aria-label="anchor" href="#keywords"></a>
 </h2>
-<p>inequality, Gini, Theil, Atkinson, Kolm, Lorenz, Palma, Kakwani, poverty, FGT, decomposition, income distribution, wealth, survey weights, economics, progressivity</p>
+<p>inequality, Gini, Theil, Atkinson, Lorenz curve, Palma ratio, income shares, poverty, headcount, decomposition, income distribution, wealth, survey weights, confidence intervals, bootstrap</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

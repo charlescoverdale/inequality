@@ -1,7 +1,8 @@
 # Percentile ratio
 
-Computes the ratio of two percentiles of the distribution. Common
-choices include P90/P10 (interdecile ratio), P80/P20, and P50/P10.
+Divides the income at one percentile by the income at another. P90/P10
+is the most common: the income that 90% of people fall below, over the
+income that 10% fall below. P80/P20 and P50/P10 are also used.
 
 ## Usage
 
@@ -22,85 +23,83 @@ iq_percentile_ratio(
 
 - x:
 
-  Numeric vector of incomes.
+  Numeric vector of incomes, one for each person or household.
 
 - weights:
 
-  Optional numeric vector of survey weights.
+  Optional numeric vector of survey weights: how many people each row
+  stands for. Rows with a weight of zero are left out.
 
-- upper:
+- upper, lower:
 
-  Numeric. Upper percentile (0 to 100). Default `90`.
-
-- lower:
-
-  Numeric. Lower percentile (0 to 100). Default `10`.
+  The two percentiles, from 0 to 100. Defaults `90` and `10`.
 
 - na.rm:
 
-  Logical. Remove `NA` values? Default `FALSE`.
+  Remove rows with missing values? Default `FALSE`, which stops if there
+  are any.
 
 - ci:
 
-  Logical. Compute bootstrap confidence intervals? Default `FALSE`.
-  People are resampled with equal probability and keep their weight, so
-  `weights` are treated as sampling weights. Strata and clusters are not
-  accounted for.
+  Compute a confidence interval? Default `FALSE`. See
+  [iq_intervals](https://charlescoverdale.github.io/inequality/reference/iq_intervals.md)
+  for the method, and for how often the intervals held the true value in
+  tests.
 
 - R:
 
-  Integer. Number of bootstrap replicates. Default `1000`.
+  Number of bootstrap samples, 100 or more. Default `1000`.
 
 - level:
 
-  Numeric. Confidence level. Default `0.95`.
+  Confidence level, between 0 and 1. Default `0.95`.
 
 ## Value
 
-An S3 object of class `"iq_percentile_ratio"` with elements:
+An object of class `"iq_percentile_ratio"`, a list with:
 
 - ratio:
 
-  Numeric. The percentile ratio.
+  The ratio, or `NA` if it is undefined.
 
-- upper_value:
+- upper_value, lower_value:
 
-  Numeric. The value at the upper percentile.
+  The incomes at the two percentiles.
 
-- lower_value:
+- upper, lower:
 
-  Numeric. The value at the lower percentile.
-
-- upper:
-
-  Numeric. The upper percentile used.
-
-- lower:
-
-  Numeric. The lower percentile used.
+  The percentiles used.
 
 - n:
 
-  Integer. Number of observations.
+  Number of rows used.
 
-- se, ci_lower, ci_upper, level:
+- se:
 
-  Bootstrap CI fields, `NULL` unless `ci = TRUE`.
+  Standard error, from the bootstrap.
+
+- ci_lower, ci_upper, level:
+
+  The interval and its confidence level.
+
+`se`, `ci_lower`, `ci_upper` and `level` are `NULL` unless `ci = TRUE`.
 
 ## Details
 
-Percentiles are the inverse of the weighted distribution function. Where
-it is flat at the percentile, the two neighbouring values are averaged
-(type 2 in
-[`stats::quantile()`](https://rdrr.io/r/stats/quantile.html)). Whole
-number weights give the same answer as repeated rows.
+A percentile is the first income at which that share of the people has
+been counted. If the count lands exactly between two people, their
+incomes are averaged (type 2 in
+[`stats::quantile()`](https://rdrr.io/r/stats/quantile.html), whose
+default is type 7). A weight of 3 gives the same answer as three
+identical rows.
+
+If the lower percentile is zero or negative, the ratio has no meaning
+and the function returns `NA` with a warning.
 
 ## Examples
 
 ``` r
 d <- iq_sample_data("income")
-
-# P90/P10 (interdecile ratio)
 iq_percentile_ratio(d$income)
 #> 
 #> ── Percentile Ratio (P90/P10) ──────────────────────────────────────────────────
@@ -109,22 +108,14 @@ iq_percentile_ratio(d$income)
 #> • P10: 12973.82
 #> • Observations: 1000
 
-# With bootstrap CIs
-iq_percentile_ratio(d$income, ci = TRUE, R = 200)
-#> 
-#> ── Percentile Ratio (P90/P10) ──────────────────────────────────────────────────
-#> • Ratio: 7.83
-#> • P90: 101525.23
-#> • P10: 12973.82
-#> • Observations: 1000
-#> • Bootstrap 95% CI: [7.03, 8.73]
-
-# P80/P20
-iq_percentile_ratio(d$income, upper = 80, lower = 20)
+# P80/P20, with survey weights and a confidence interval
+iq_percentile_ratio(d$income, weights = d$weight, upper = 80, lower = 20,
+                    ci = TRUE)
 #> 
 #> ── Percentile Ratio (P80/P20) ──────────────────────────────────────────────────
-#> • Ratio: 3.92
-#> • P80: 70336.74
-#> • P20: 17951.83
+#> • Ratio: 3.82
+#> • P80: 81919.99
+#> • P20: 21463.86
 #> • Observations: 1000
+#> • 95% interval: [3.5, 4.23]
 ```

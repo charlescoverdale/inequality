@@ -35,26 +35,92 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="inequality-development-version">inequality (development version)<a class="anchor" aria-label="anchor" href="#inequality-development-version"></a></h2>
 <div class="section level3">
-<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<p>These came from an audit of every exported function against independent calculations. The Gini, Theil, Atkinson, Kolm, Hoover, Palma and poverty point estimates were correct and have not changed, apart from the edge cases below.</p>
-<ul><li><p><code><a href="../reference/iq_shares.html">iq_shares()</a></code> takes shares from the interpolated Lorenz curve. <strong>Results change</strong>: rounding error left out the richest person for about half of all sample sizes, so shares did not add to 1. On the sample data the top 1% share was 6.6% and is now 7.3%. A person at a threshold is now split between the two segments, and the order of tied rows no longer matters.</p></li>
-<li><p>Bootstrap intervals with <code>weights</code> draw people with equal probability and keep their weights, in every function with a <code>ci</code> argument. <strong>Results change</strong>: people were drawn in proportion to their weight, which left out the variation that weights add, so intervals were too narrow. In a simulation with 300 people and log-normal weights, 95% intervals for the Gini covered the true value 72% of the time and now do so 89% of the time. With weights of 1 or 4 the figures are 88% and 93%. Intervals without weights are the same as before. The help says that weights are treated as sampling weights and that strata and clusters are not accounted for.</p></li>
-<li><p><code><a href="../reference/iq_growth_incidence.html">iq_growth_incidence()</a></code> measures growth at the percentile it reports. <strong>Results change</strong>: growth was taken at the top of each bin but labelled with the midpoint, so the last point was the growth of the single highest income. On the sample panel, growth at percentile 97.5 was 5.8% and is now 7.7%. The print method names the percentile and the width of the bin, instead of calling every end bin a decile.</p></li>
-<li><p><code><a href="../reference/iq_concentration.html">iq_concentration()</a></code> and <code><a href="../reference/iq_kakwani.html">iq_kakwani()</a></code> give units with the same rank their weighted average rank. <strong>Results change</strong> when the ranking variable has ties: the concentration index, Kakwani index, Reynolds-Smolensky index and reranking depended on the order of the rows.</p></li>
-<li><p><code><a href="../reference/iq_decompose.html">iq_decompose()</a></code> accepts a factor for <code>group</code>, as documented. With <code>na.rm = TRUE</code> it removes the same rows from <code>group</code> as from <code>x</code>. <strong>Results change</strong> in that case: group labels moved by a row for each missing income, so group means were wrong and the components were <code>NA</code>. A missing group now stops, or is removed with <code>na.rm = TRUE</code>.</p></li>
-<li><p><code>iq_concentration(correction = "wagstaff")</code> is right when the lower bound is not zero. <strong>Results change</strong> in that case: a score on a scale of 20 to 80 gave 0.259 and now gives 0.431, the same as the score rescaled to 0 to 1.</p></li>
-<li><p><code><a href="../reference/iq_concentration.html">iq_concentration()</a></code> stops if <code>x</code> has values outside <code>bounds</code> when a correction is used. Leaving <code>bounds</code> at 0 to 1 for a score of 20 to 80 used to give an Erreygers index of 26.</p></li>
-<li><p><code><a href="../reference/iq_sgini.html">iq_sgini()</a></code> is exact for every <code>delta</code>. <strong>Results change</strong> in small samples unless <code>delta</code> is 2: five equal incomes gave 0.033 with <code>delta = 5</code> and now give 0. With 1000 observations the change is under 0.000001.</p></li>
-<li><p>Percentiles are the inverse of the weighted distribution function, averaged where it is flat (type 2 in <code><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">stats::quantile()</a></code>). <strong>Results change</strong> for <code><a href="../reference/iq_percentile_ratio.html">iq_percentile_ratio()</a></code>, <code><a href="../reference/iq_polarisation.html">iq_polarisation()</a></code>, <code><a href="../reference/iq_growth_incidence.html">iq_growth_incidence()</a></code> and the matching rows of <code><a href="../reference/iq_compare.html">iq_compare()</a></code>: the median of 1, 2, 3 was 1.5 and is now 2. Whole number weights now agree with repeated rows. The change is small in large samples. On the sample data P90/P10 goes from 7.828 to 7.825 and P80/P20 from 3.921 to 3.918, and the Wolfson index changes by 0.000005.</p></li>
-<li><p><code><a href="../reference/iq_shares.html">iq_shares()</a></code> names small segments correctly. With breaks at 0.99 and 0.999 the last two were called “Top 1%” and “Top 0%”, and are now “P99-P99.9” and “Top 0.1%”.</p></li>
-<li><p><code>iq_gini(method = "asymptotic")</code> is as fast as the help says. It recomputed the Gini once per person, so with 5,000 incomes it took over twice as long as the default bootstrap. It now needs one sort: 100,000 incomes take a fraction of a second. The intervals are the same.</p></li>
-<li><p>Printed intervals show their own level. <code><a href="../reference/iq_poverty.html">iq_poverty()</a></code> always said 95%, and 97.5% was rounded to 98% everywhere.</p></li>
-<li><p><code><a href="../reference/iq_hoover.html">iq_hoover()</a></code> and <code><a href="../reference/iq_concentration.html">iq_concentration()</a></code> return <code>NA</code> with a warning where the index is undefined. <strong>Results change</strong>: they returned 0 when the mean was zero, and <code><a href="../reference/iq_hoover.html">iq_hoover()</a></code> returned a number when it was negative. <code><a href="../reference/iq_gini.html">iq_gini()</a></code>, <code><a href="../reference/iq_sgini.html">iq_sgini()</a></code>, <code><a href="../reference/iq_polarisation.html">iq_polarisation()</a></code>, <code><a href="../reference/iq_kakwani.html">iq_kakwani()</a></code> and <code><a href="../reference/iq_lorenz.html">iq_lorenz()</a></code> now warn as well when they return <code>NA</code>.</p></li>
-<li><p><code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> for <code><a href="../reference/iq_decompose.html">iq_decompose()</a></code> shows group names as typed. A name with braces was run as R code or stopped the print.</p></li>
-<li><p>Rows with zero weight no longer cause a warning in <code><a href="../reference/iq_palma.html">iq_palma()</a></code> and <code><a href="../reference/iq_polarisation.html">iq_polarisation()</a></code>, an error in <code><a href="../reference/iq_poverty.html">iq_poverty()</a></code> or <code>NA</code> in <code><a href="../reference/iq_decompose.html">iq_decompose()</a></code>. Weights that are all zero stop with a clear message.</p></li>
-<li><p><code><a href="../reference/iq_palma.html">iq_palma()</a></code>, <code><a href="../reference/iq_shares.html">iq_shares()</a></code> and <code><a href="../reference/iq_polarisation.html">iq_polarisation()</a></code> interpolate the Lorenz curve from the origin. <strong>Results change</strong> only if the poorest row stands for more people than the threshold being measured.</p></li>
-<li><p><code><a href="../reference/iq_poverty.html">iq_poverty()</a></code> and <code><a href="../reference/iq_lorenz.html">iq_lorenz()</a></code> no longer suggest a <code>negatives</code> argument, which they do not have.</p></li>
-<li><p>Help pages: <code><a href="../reference/iq_polarisation.html">iq_polarisation()</a></code> says that its scale is half that of Wolfson (1994), so multiply by 2 to compare with software that uses that scale. <code><a href="../reference/iq_growth_incidence.html">iq_growth_incidence()</a></code> no longer promises annualised growth. The Palma ratio of an equal distribution is 0.25, not 0.625. <code><a href="../reference/iq_sample_data.html">iq_sample_data()</a></code> says that its values depend on R’s default random number generator.</p></li>
+<h3 id="cut-to-eleven-functions-development-version">Cut to eleven functions<a class="anchor" aria-label="anchor" href="#cut-to-eleven-functions-development-version"></a></h3>
+<p>The package had 18 functions. It now does one thing: say how unequal a set of incomes is, with weights and an interval that has been tested. The seven that have gone measured something else, or are covered better by another package.</p>
+<table class="table"><colgroup><col width="50%"><col width="50%"></colgroup><thead><tr><th>Removed</th>
+<th>Use instead</th>
+</tr></thead><tbody><tr><td><code>iq_hoover()</code></td>
+<td>The Hoover row of <code><a href="../reference/iq_compare.html">iq_compare()</a></code>
+</td>
+</tr><tr><td><code>iq_sgini()</code></td>
+<td>
+<code><a href="../reference/iq_gini.html">iq_gini()</a></code>, which is the case <code>delta = 2</code>
+</td>
+</tr><tr><td><code>iq_kolm()</code></td>
+<td>
+<code>wINEQ::Kolm()</code>, with a <code>parameter</code> that suits your units</td>
+</tr><tr><td><code>iq_polarisation()</code></td>
+<td>
+<code>wINEQ::Wolfson()</code>, which gives twice the value</td>
+</tr><tr><td><code>iq_concentration()</code></td>
+<td><code>rineq::ci()</code></td>
+</tr><tr><td><code>iq_kakwani()</code></td>
+<td>
+<code>wINEQ::Kakwani(income, rate = FALSE, Tax = tax)</code>; for a benefit, <code>agriEquity::progressivity_index()</code>
+</td>
+</tr><tr><td><code>iq_growth_incidence()</code></td>
+<td><code>quantile(later, p) / quantile(earlier, p) - 1</code></td>
+</tr><tr><td>Sen and Watts in <code><a href="../reference/iq_poverty.html">iq_poverty()</a></code>
+</td>
+<td>
+<code><a href="https://rdrr.io/pkg/ineq/man/pov.html" class="external-link">ineq::Sen()</a></code> and <code><a href="https://rdrr.io/pkg/ineq/man/pov.html" class="external-link">ineq::Watts()</a></code>
+</td>
+</tr><tr><td><code>iq_gini(normalised = TRUE)</code></td>
+<td><code>GiniWegNeg::Gini_RSV()</code></td>
+</tr><tr><td><code>iq_gini(method = )</code></td>
+<td>One method now, described in <code><a href="../reference/iq_intervals.html">?iq_intervals</a></code>
+</td>
+</tr><tr><td><code>iq_sample_data("panel")</code></td>
+<td>It was only used by <code>iq_growth_incidence()</code>
+</td>
+</tr></tbody></table><p><code><a href="../reference/iq_compare.html">iq_compare()</a></code> has nine rows, without the S-Gini, Kolm and Wolfson ones.</p>
+</div>
+<div class="section level3">
+<h3 id="if-you-used-a-removed-function-development-version">If you used a removed function<a class="anchor" aria-label="anchor" href="#if-you-used-a-removed-function-development-version"></a></h3>
+<p>These faults are in version 0.2.2:</p>
+<ul><li>
+<code>iq_growth_incidence()</code> took growth at the top of each bin and labelled it with the middle, so its last point was the growth of the single highest income. On the sample panel, growth at percentile 97.5 was 5.8% and should be 7.9%. With <code>na.rm = TRUE</code> it dropped missing incomes from each period separately, which in a panel compares two different sets of people.</li>
+<li>
+<code>iq_kakwani()</code> called benefits for the poor regressive and benefits for the rich progressive.</li>
+<li>
+<code>iq_concentration()</code> and <code>iq_kakwani()</code> gave results that depended on the order of the rows when people had the same rank. The Wagstaff correction was wrong when the lower bound was not zero. The sign was reversed when the outcome had a negative mean.</li>
+<li>
+<code>iq_kolm()</code> at its default says little about inequality. With incomes in the tens of thousands, it is almost exactly the mean less the lowest income.</li>
+<li>
+<code>iq_sgini()</code> was slightly off in small samples unless <code>delta</code> was 2.</li>
+<li>
+<code>iq_hoover()</code> returned 0 when the mean was zero, and a number when it was negative. The index has no meaning in either case.</li>
+<li>Their intervals were too narrow, for the reasons below.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="better-intervals-results-change-development-version">Better intervals: results change<a class="anchor" aria-label="anchor" href="#better-intervals-results-change-development-version"></a></h3>
+<ul><li><p><strong>Almost every interval has a new method, and most are wider.</strong> The old one, a percentile bootstrap, held the true value too rarely: 79% of the time for the Gini of 30 lognormal incomes and 91% for 200, where it should be 95%. The new one manages 92% and 93%. The Gini now follows Davidson (2009): a correction for small samples, his standard error, and a studentised bootstrap. The other measures use the last two steps with their own formulas. The poverty headcount uses Wilson’s interval. Only percentile ratios keep the percentile bootstrap, which works for them. <code><a href="../reference/iq_intervals.html">?iq_intervals</a></code> explains the method and shows how often each interval was right.</p></li>
+<li><p><code><a href="../reference/iq_gini.html">iq_gini()</a></code> also returns <code>gini_corrected</code>, the Gini corrected for the size of the sample. <code>gini</code> has not changed.</p></li>
+<li><p>With <code>weights</code>, people are drawn with equal probability and keep their weights. They were drawn in proportion to their weight, which left out the variation that weights add and made intervals too narrow.</p></li>
+<li><p>A warning says when a sample is too small for its interval: below 30 people for the Gini, Theil L, the Hoover index, percentile ratios and poverty, and below 200 for the others. There is also one when fewer than about 10 people are below the poverty line, or in the top part of <code><a href="../reference/iq_shares.html">iq_shares()</a></code>.</p></li>
+<li><p>A measure that is <code>NA</code> has no interval. <code><a href="../reference/iq_compare.html">iq_compare()</a></code> used to print one beside it.</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="other-results-that-change-development-version">Other results that change<a class="anchor" aria-label="anchor" href="#other-results-that-change-development-version"></a></h3>
+<ul><li><p><code><a href="../reference/iq_shares.html">iq_shares()</a></code> takes shares from the interpolated Lorenz curve. Rounding error left out the richest person for about half of all sample sizes, so shares did not add to 1. On the sample data the top 1% share was 6.6% and is now 7.3%. Tied incomes in a different order no longer change the answer.</p></li>
+<li><p><code><a href="../reference/iq_decompose.html">iq_decompose()</a></code> with <code>na.rm = TRUE</code> removes the same rows from <code>group</code> as from <code>x</code>. Group labels moved by a row for each missing income, so group means were wrong. A missing group now stops, or is removed with <code>na.rm = TRUE</code>.</p></li>
+<li><p><code><a href="../reference/iq_theil.html">iq_theil()</a></code>, <code><a href="../reference/iq_atkinson.html">iq_atkinson()</a></code>, <code><a href="../reference/iq_decompose.html">iq_decompose()</a></code> and <code><a href="../reference/iq_compare.html">iq_compare()</a></code> accept zeros wherever the index is defined: everything except Theil L and the Atkinson index at 1 or more. They stopped, or gave <code>NA</code>.</p></li>
+<li><p><code><a href="../reference/iq_percentile_ratio.html">iq_percentile_ratio()</a></code> returns <code>NA</code> with a warning when the lower percentile is zero or negative, and so does <code><a href="../reference/iq_compare.html">iq_compare()</a></code>. The example in <code><a href="../reference/iq_compare.html">?iq_compare</a></code> gave a P90/P10 of -95.</p></li>
+<li><p><code>iq_percentile_ratio(upper = 0.9, lower = 0.1)</code> stops, because percentiles run from 0 to 100. It returned P0.9 over P0.1.</p></li>
+<li><p>Percentiles are the inverse of the weighted distribution function, averaged where it is flat (type 2 in <code><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">stats::quantile()</a></code>). The median of 1, 2, 3 was 1.5 and is now 2. On the sample data P90/P10 goes from 7.828 to 7.825 and P80/P20 from 3.921 to 3.918.</p></li>
+<li><p><code><a href="../reference/iq_atkinson.html">iq_atkinson()</a></code> works for any <code>epsilon</code>. It returned <code>-Inf</code> for very high values.</p></li>
+<li><p><code><a href="../reference/iq_sample_data.html">iq_sample_data()</a></code> has unequal weights. They were all 1. The incomes are the same.</p></li>
+<li><p>Rows with a weight of zero are left out and no longer count as people.</p></li>
+</ul></div>
+<div class="section level3">
+<h3 id="fixes-development-version">Fixes<a class="anchor" aria-label="anchor" href="#fixes-development-version"></a></h3>
+<ul><li><p>Wrong input stops at once, with a message that names the argument: infinite incomes, <code>level = 95</code>, <code>R = 5</code>, <code>ci = NA</code>, breaks that repeat, and a missing or negative <code>index</code>. Some of these gave raw R errors and some gave numbers.</p></li>
+<li><p><code><a href="../reference/iq_decompose.html">iq_decompose()</a></code> accepts a factor for <code>group</code>, as documented. Printed group names appear as typed: one with braces was run as R code.</p></li>
+<li><p><code><a href="../reference/iq_shares.html">iq_shares()</a></code> names small parts correctly. With breaks at 0.99 and 0.999 the last two were called “Top 1%” and “Top 0%”.</p></li>
+<li><p>Printed intervals show their own level. <code><a href="../reference/iq_poverty.html">iq_poverty()</a></code> always said 95%.</p></li>
+<li><p><code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> for a Lorenz curve accepts its own title and axis labels, and draws the grid behind the curve.</p></li>
+<li><p>The help pages have been rewritten. Several statements were wrong: that generalised entropy with an alpha above 1 is highly sensitive to low incomes (it is high ones), that the Palma ratio of an equal distribution is 0.625 (it is 0.25), and that <code><a href="../reference/iq_shares.html">iq_shares()</a></code> returns a top 10% row. Version 0.2.2 credits its jackknife standard error to Davidson (2009), who advises against the jackknife. Two older entries below are wrong too: the one for 0.1.0 gives the same credit, and the one for 0.2.0 says that the Gini of Raffinetti and others runs from -1 to 1 (it is from 0 to 1).</p></li>
+<li><p>The package now declares rlang. Its error messages needed it, and installing cli does not bring it in.</p></li>
 </ul></div>
 </div>
     <div class="section level2">
@@ -79,7 +145,7 @@
 <div class="section level3">
 <h3 id="confidence-intervals-on-every-inequality-measure-0-2-0">Confidence intervals on every inequality measure<a class="anchor" aria-label="anchor" href="#confidence-intervals-on-every-inequality-measure-0-2-0"></a></h3>
 <p>Bootstrap confidence intervals are now available on every inequality function via <code>ci = TRUE</code>. Each function gains <code>ci</code>, <code>R</code>, and <code>level</code> arguments matching the existing Gini API. Results are returned in <code>ci_lower</code>, <code>ci_upper</code>, and <code>se</code> fields on the output object and shown by the print method.</p>
-<p>Functions extended: <code><a href="../reference/iq_theil.html">iq_theil()</a></code>, <code><a href="../reference/iq_atkinson.html">iq_atkinson()</a></code>, <code><a href="../reference/iq_sgini.html">iq_sgini()</a></code>, <code><a href="../reference/iq_palma.html">iq_palma()</a></code>, <code><a href="../reference/iq_hoover.html">iq_hoover()</a></code>, <code><a href="../reference/iq_kolm.html">iq_kolm()</a></code>, <code><a href="../reference/iq_percentile_ratio.html">iq_percentile_ratio()</a></code>, <code><a href="../reference/iq_polarisation.html">iq_polarisation()</a></code>, <code><a href="../reference/iq_shares.html">iq_shares()</a></code>, <code><a href="../reference/iq_concentration.html">iq_concentration()</a></code>, <code><a href="../reference/iq_kakwani.html">iq_kakwani()</a></code>, and <code><a href="../reference/iq_poverty.html">iq_poverty()</a></code>.</p>
+<p>Functions extended: <code><a href="../reference/iq_theil.html">iq_theil()</a></code>, <code><a href="../reference/iq_atkinson.html">iq_atkinson()</a></code>, <code>iq_sgini()</code>, <code><a href="../reference/iq_palma.html">iq_palma()</a></code>, <code>iq_hoover()</code>, <code>iq_kolm()</code>, <code><a href="../reference/iq_percentile_ratio.html">iq_percentile_ratio()</a></code>, <code>iq_polarisation()</code>, <code><a href="../reference/iq_shares.html">iq_shares()</a></code>, <code>iq_concentration()</code>, <code>iq_kakwani()</code>, and <code><a href="../reference/iq_poverty.html">iq_poverty()</a></code>.</p>
 <p>The bootstrap uses probability-proportional resampling, so survey weights flow through to the variance, not just the point estimate.</p>
 </div>
 <div class="section level3">
@@ -92,20 +158,20 @@
 <a class="anchor" aria-label="anchor" href="#negative-values-are-now-supported-via-negatives--keep-0-2-0"></a></h3>
 <p>Functions that are mathematically defined for distributions containing negative values now accept <code>negatives = c("error", "keep")</code>, with <code>"error"</code> as the default for back-compatibility. With <code>negatives = "keep"</code>:</p>
 <ul><li>
-<code><a href="../reference/iq_gini.html">iq_gini()</a></code> and <code><a href="../reference/iq_sgini.html">iq_sgini()</a></code> permit negatives; the index is still computed by the standard formula but is no longer bounded in [0, 1]. The print method emits a note when the input contains negatives.</li>
+<code><a href="../reference/iq_gini.html">iq_gini()</a></code> and <code>iq_sgini()</code> permit negatives; the index is still computed by the standard formula but is no longer bounded in [0, 1]. The print method emits a note when the input contains negatives.</li>
 <li>
 <code><a href="../reference/iq_shares.html">iq_shares()</a></code> permits negatives; segment shares may fall outside [0, 1] and a warning is issued. If total income is non-positive, the function returns <code>NA</code> shares with a warning.</li>
 <li>
-<code><a href="../reference/iq_palma.html">iq_palma()</a></code>, <code><a href="../reference/iq_hoover.html">iq_hoover()</a></code>, and <code><a href="../reference/iq_polarisation.html">iq_polarisation()</a></code> similarly accept negatives.</li>
-</ul><p><code><a href="../reference/iq_kolm.html">iq_kolm()</a></code> already worked for negative values and is unchanged.</p>
+<code><a href="../reference/iq_palma.html">iq_palma()</a></code>, <code>iq_hoover()</code>, and <code>iq_polarisation()</code> similarly accept negatives.</li>
+</ul><p><code>iq_kolm()</code> already worked for negative values and is unchanged.</p>
 <p><code><a href="../reference/iq_atkinson.html">iq_atkinson()</a></code> and <code><a href="../reference/iq_theil.html">iq_theil()</a></code> continue to require strictly positive values: they involve <code>log(x)</code> or <code>x^(1 - epsilon)</code> for which the formula is mathematically undefined at zero or below. The error message now documents this explicitly.</p>
 </div>
 <div class="section level3">
 <h3 id="bug-fixes-0-2-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-2-0"></a></h3>
 <ul><li>
-<code><a href="../reference/iq_kakwani.html">iq_kakwani()</a></code> no longer takes the absolute value of post-tax income before computing the post-tax Gini. Households whose post-tax income is negative are now reflected honestly in the Reynolds-Smolensky index.</li>
+<code>iq_kakwani()</code> no longer takes the absolute value of post-tax income before computing the post-tax Gini. Households whose post-tax income is negative are now reflected honestly in the Reynolds-Smolensky index.</li>
 <li>
-<code><a href="../reference/iq_palma.html">iq_palma()</a></code> and <code><a href="../reference/iq_polarisation.html">iq_polarisation()</a></code> now warn rather than abort when the relevant denominator is non-positive (returning <code>NA</code>).</li>
+<code><a href="../reference/iq_palma.html">iq_palma()</a></code> and <code>iq_polarisation()</code> now warn rather than abort when the relevant denominator is non-positive (returning <code>NA</code>).</li>
 <li>The standard Gini now returns <code>NA</code> (with a warning) when the population mean is non-positive. Previously the function returned <code>0</code> when <code>mu == 0</code>, which conflated “perfect equality” with “undefined”. With <code>negatives = "keep"</code> set, the user is pointed at <code>normalised = TRUE</code> for the Raffinetti et al. (2017) bounded variant.</li>
 <li>The Watts poverty index drops observations with <code>x = 0</code> from the Watts sum (since <code>log(line / 0)</code> diverges) and emits a one-time warning. FGT measures and the Sen index continue to include all poor observations.</li>
 <li>
@@ -119,7 +185,7 @@
 <li>
 <code><a href="../reference/iq_compare.html">iq_compare()</a></code> gains a <code>negatives</code> argument. With <code>negatives = "keep"</code> it permits zero or negative input and returns <code>NA</code> for the Theil and Atkinson rows (which are mathematically undefined for non-positive values), while still computing Gini, S-Gini, Kolm, Wolfson, Hoover, Palma and percentile-ratio rows.</li>
 <li>
-<code><a href="../reference/iq_concentration.html">iq_concentration()</a></code> gains a <code>correction = "wagstaff"</code> option for the Wagstaff (2005) normalised concentration index, alongside the existing Erreygers (2009) correction.</li>
+<code>iq_concentration()</code> gains a <code>correction = "wagstaff"</code> option for the Wagstaff (2005) normalised concentration index, alongside the existing Erreygers (2009) correction.</li>
 <li>
 <code><a href="../reference/iq_theil.html">?iq_theil</a></code> now documents the convention difference vs the legacy <code>ineq</code> package (<code>ineq::Theil(x, parameter = 0)</code> corresponds to GE(1) / Theil T here, not to GE(0) / Theil L).</li>
 <li>New <code>tests/testthat/test-axioms.R</code> locks in scale invariance, Kolm translation invariance, Pigou-Dalton transfer principle, anonymity, parameter monotonicity, decomposition exactness, the Erreygers and Wagstaff bounds, and bootstrap nominal coverage.</li>
@@ -136,12 +202,12 @@
 </ul><div class="section level3">
 <h3 id="inequality-indices-0-1-0">Inequality indices<a class="anchor" aria-label="anchor" href="#inequality-indices-0-1-0"></a></h3>
 <ul><li>Gini coefficient with bootstrap or asymptotic (jackknife) confidence intervals via <code><a href="../reference/iq_gini.html">iq_gini()</a></code>, following Davidson (2009).</li>
-<li>Extended S-Gini family with adjustable inequality aversion parameter via <code><a href="../reference/iq_sgini.html">iq_sgini()</a></code>, following Donaldson and Weymark (1980).</li>
+<li>Extended S-Gini family with adjustable inequality aversion parameter via <code>iq_sgini()</code>, following Donaldson and Weymark (1980).</li>
 <li>Theil T (GE(1)), mean log deviation (GE(0)), and general GE(alpha) via <code><a href="../reference/iq_theil.html">iq_theil()</a></code>, following Theil (1967) and Shorrocks (1980).</li>
 <li>Atkinson index with inequality aversion parameter via <code><a href="../reference/iq_atkinson.html">iq_atkinson()</a></code>.</li>
-<li>Kolm absolute inequality index via <code><a href="../reference/iq_kolm.html">iq_kolm()</a></code>.</li>
+<li>Kolm absolute inequality index via <code>iq_kolm()</code>.</li>
 <li>Palma ratio (top 10% / bottom 40% income shares) via <code><a href="../reference/iq_palma.html">iq_palma()</a></code>.</li>
-<li>Hoover index (Robin Hood / Pietra index) via <code><a href="../reference/iq_hoover.html">iq_hoover()</a></code>.</li>
+<li>Hoover index (Robin Hood / Pietra index) via <code>iq_hoover()</code>.</li>
 <li>Percentile ratios (P90/P10, P80/P20, custom) via <code><a href="../reference/iq_percentile_ratio.html">iq_percentile_ratio()</a></code>.</li>
 </ul></div>
 <div class="section level3">
@@ -149,17 +215,17 @@
 <ul><li>Lorenz curve with base graphics plot method via <code><a href="../reference/iq_lorenz.html">iq_lorenz()</a></code>.</li>
 <li>Between-within group decomposition for the generalised entropy family via <code><a href="../reference/iq_decompose.html">iq_decompose()</a></code>, following Bourguignon (1979).</li>
 <li>Income share tabulation (bottom 50%, middle 40%, top 10%, top 1%) via <code><a href="../reference/iq_shares.html">iq_shares()</a></code>.</li>
-<li>Concentration index for health inequality with optional Erreygers (2009) correction via <code><a href="../reference/iq_concentration.html">iq_concentration()</a></code>.</li>
-<li>Wolfson bipolarisation index via <code><a href="../reference/iq_polarisation.html">iq_polarisation()</a></code>.</li>
+<li>Concentration index for health inequality with optional Erreygers (2009) correction via <code>iq_concentration()</code>.</li>
+<li>Wolfson bipolarisation index via <code>iq_polarisation()</code>.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="poverty-0-1-0">Poverty<a class="anchor" aria-label="anchor" href="#poverty-0-1-0"></a></h3>
 <ul><li>Foster-Greer-Thorbecke poverty measures (headcount, gap, severity), Sen index, and Watts index via <code><a href="../reference/iq_poverty.html">iq_poverty()</a></code>.</li>
-<li>Growth incidence curve with plot method via <code><a href="../reference/iq_growth_incidence.html">iq_growth_incidence()</a></code>, following Ravallion and Chen (2003).</li>
+<li>Growth incidence curve with plot method via <code>iq_growth_incidence()</code>, following Ravallion and Chen (2003).</li>
 </ul></div>
 <div class="section level3">
 <h3 id="fiscal-0-1-0">Fiscal<a class="anchor" aria-label="anchor" href="#fiscal-0-1-0"></a></h3>
-<ul><li>Kakwani progressivity index and Reynolds-Smolensky redistribution index via <code><a href="../reference/iq_kakwani.html">iq_kakwani()</a></code>.</li>
+<ul><li>Kakwani progressivity index and Reynolds-Smolensky redistribution index via <code>iq_kakwani()</code>.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="utilities-0-1-0">Utilities<a class="anchor" aria-label="anchor" href="#utilities-0-1-0"></a></h3>

@@ -1,8 +1,9 @@
-# Income shares by quantile
+# Income shares
 
-Computes the share of total income held by each segment of the
-distribution. Default segments: bottom 50%, middle 40%, top 10%, and top
-1%.
+Computes the share of total income that goes to each part of the
+population, from poorest to richest. By default the parts are the bottom
+50%, the next 40% (P50 to P90), the next 9% (P90 to P99) and the top 1%.
+The share of the top 10% is the last two added together.
 
 ## Usage
 
@@ -23,121 +24,112 @@ iq_shares(
 
 - x:
 
-  Numeric vector of incomes.
+  Numeric vector of incomes, one for each person or household.
 
 - weights:
 
-  Optional numeric vector of survey weights.
+  Optional numeric vector of survey weights: how many people each row
+  stands for. Rows with a weight of zero are left out.
 
 - breaks:
 
-  Numeric vector of cumulative population thresholds defining the
-  segments. Default `c(0.50, 0.90, 0.99, 1.00)`.
+  Where to cut the population, as cumulative shares in increasing order,
+  ending with 1. Default `c(0.50, 0.90, 0.99, 1.00)`.
 
 - na.rm:
 
-  Logical. Remove `NA` values? Default `FALSE`.
+  Remove rows with missing values? Default `FALSE`, which stops if there
+  are any.
 
 - ci:
 
-  Logical. Compute bootstrap confidence intervals on each share? Default
-  `FALSE`. People are resampled with equal probability and keep their
-  weight, so `weights` are treated as sampling weights. Strata and
-  clusters are not accounted for.
+  Compute a confidence interval? Default `FALSE`. See
+  [iq_intervals](https://charlescoverdale.github.io/inequality/reference/iq_intervals.md)
+  for the method, and for how often the intervals held the true value in
+  tests.
 
 - R:
 
-  Integer. Number of bootstrap replicates. Default `1000`.
+  Number of bootstrap samples, 100 or more. Default `1000`.
 
 - level:
 
-  Numeric. Confidence level. Default `0.95`.
+  Confidence level, between 0 and 1. Default `0.95`.
 
 - negatives:
 
-  Character. `"error"` (default) aborts on negatives; `"keep"` permits
+  `"error"` (default) stops if `x` has negative values. `"keep"` allows
   them.
 
 ## Value
 
-An S3 object of class `"iq_shares"` with elements:
+An object of class `"iq_shares"`, a list with:
 
 - shares:
 
-  data.frame with columns `segment`, `pop_share`, `income_share`, and
-  (when `ci = TRUE`) `ci_lower` and `ci_upper`.
+  A data frame with one row for each part and columns `segment`,
+  `pop_share` and `income_share` (both from 0 to 1), and `ci_lower` and
+  `ci_upper` if `ci = TRUE`.
 
 - n:
 
-  Integer. Number of observations.
+  Number of rows used.
 
 - level:
 
-  Numeric or `NULL`. Confidence level.
+  The confidence level, or `NULL`.
 
 - has_negatives:
 
-  Logical. Whether the input contained negatives.
+  `TRUE` if `x` has negative values.
 
 ## Details
 
-Shares are differences of the Lorenz curve, interpolated between
-observations. A person at a threshold is split between the two segments,
-so the shares always add to 1.
+Shares are read off the Lorenz curve, with straight lines between
+people. A person at a threshold is split between the two parts, so the
+shares always add to 1.
 
-Distributions containing negative values can produce shares that fall
-outside the unit interval: the bottom segment may have a negative share
-(it pulls total income down), and other segments may exceed 100% as a
-result. The function returns the raw shares and emits a warning when
-negatives are present so the user can interpret accordingly. If the
-population total income is non-positive (so shares are not well-defined
-at all), the function returns `NA` shares with a warning.
+The top 1% of a small sample is a handful of people, and the very rich
+are often missing from it, so the share comes out too low and its
+interval too narrow. The function warns when a part stands for less than
+one person, and with `ci = TRUE` when the top part has fewer than about
+10.
+
+With `negatives = "keep"`, a part can have a negative share and others
+more than 100%. The function warns when values are negative. If total
+income is zero or below, shares have no meaning and are `NA`, with a
+warning.
+
+## References
+
+Beach, C. M. and Davidson, R. (1983). "Distribution-Free Statistical
+Inference with Lorenz Curves and Income Shares." *The Review of Economic
+Studies*, 50(4), 723-735.
+[doi:10.2307/2297772](https://doi.org/10.2307/2297772)
 
 ## Examples
 
 ``` r
 d <- iq_sample_data("income")
-iq_shares(d$income)
+iq_shares(d$income, weights = d$weight)
 #> 
 #> ── Income Shares ───────────────────────────────────────────────────────────────
-#> • Bottom 50%: 21.2% of income (50% of population)
-#> • P50-P90: 47.2% of income (40% of population)
-#> • P90-P99: 24.2% of income (9% of population)
-#> • Top 1%: 7.3% of income (1% of population)
+#> • Bottom 50%: 21.4% of income (50% of population)
+#> • P50-P90: 48% of income (40% of population)
+#> • P90-P99: 23.6% of income (9% of population)
+#> • Top 1%: 7% of income (1% of population)
 #> • Observations: 1000
 
-# With bootstrap CIs on each share
-iq_shares(d$income, ci = TRUE, R = 200)
+# Fifths of the population, with confidence intervals
+iq_shares(d$income, weights = d$weight, breaks = c(0.2, 0.4, 0.6, 0.8, 1),
+          ci = TRUE)
 #> 
 #> ── Income Shares ───────────────────────────────────────────────────────────────
-#> • Bottom 50%: 21.2% of income (50% of population) [20%, 22.7%]
-#> • P50-P90: 47.2% of income (40% of population) [45.5%, 49%]
-#> • P90-P99: 24.2% of income (9% of population) [23%, 25.8%]
-#> • Top 1%: 7.3% of income (1% of population) [5.3%, 9.2%]
+#> • Bottom 20%: 4.9% of income (20% of population), [4.6, 5.3]
+#> • P20-P40: 9.8% of income (20% of population), [9.1, 10.4]
+#> • P40-P60: 14.7% of income (20% of population), [13.8, 15.5]
+#> • P60-P80: 22.9% of income (20% of population), [21.6, 23.9]
+#> • Top 20%: 47.6% of income (20% of population), [45.4, 50.8]
 #> • Observations: 1000
-#> • Bootstrap 95% CIs shown in brackets.
-
-# Custom breaks: quintiles
-iq_shares(d$income, breaks = c(0.20, 0.40, 0.60, 0.80, 1.00))
-#> 
-#> ── Income Shares ───────────────────────────────────────────────────────────────
-#> • Bottom 20%: 5% of income (20% of population)
-#> • P20-P40: 9.7% of income (20% of population)
-#> • P40-P60: 14.5% of income (20% of population)
-#> • P60-P80: 22.4% of income (20% of population)
-#> • Top 20%: 48.5% of income (20% of population)
-#> • Observations: 1000
-
-# Wealth distributions can include negative net worth
-wealth <- c(-5000, -1000, 0, 5000, 20000, 80000, 250000, 1e6)
-iq_shares(wealth, negatives = "keep")
-#> Warning: Input contains negatives; some income shares may fall outside [0, 1].
-#> 
-#> ── Income Shares ───────────────────────────────────────────────────────────────
-#> • Bottom 50%: -0.1% of income (50% of population)
-#> • P50-P90: 40.8% of income (40% of population)
-#> • P90-P99: 53.4% of income (9% of population)
-#> • Top 1%: 5.9% of income (1% of population)
-#> • Observations: 8
-#> ! Input contains negatives; shares may fall outside [0, 1].
+#> ℹ 95% intervals in brackets, in percent of income.
 ```

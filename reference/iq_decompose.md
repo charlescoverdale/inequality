@@ -1,9 +1,8 @@
-# Between-within group decomposition
+# Inequality between and within groups
 
-Decomposes a generalised entropy index into a between-group component
-(inequality due to differences in group means) and a within-group
-component (inequality within each group). The decomposition is exact:
-between + within = total.
+Splits a generalised entropy index in two: the inequality that comes
+from groups having different average incomes, and the inequality inside
+each group. The two parts add up exactly to the total.
 
 ## Usage
 
@@ -15,70 +14,94 @@ iq_decompose(x, group, weights = NULL, index = "T", na.rm = FALSE)
 
 - x:
 
-  Numeric vector of incomes (strictly positive).
+  Numeric vector of incomes, one for each person or household. Zeros are
+  allowed except for Theil L.
 
 - group:
 
-  Factor or character vector identifying group membership. Must not
-  contain `NA` unless `na.rm = TRUE`, which removes those rows.
+  The group of each person: text, a factor or numbers, as long as `x`.
+  Rows with a missing group are removed if `na.rm = TRUE`.
 
 - weights:
 
-  Optional numeric vector of survey weights.
+  Optional numeric vector of survey weights: how many people each row
+  stands for. Rows with a weight of zero are left out.
 
 - index:
 
-  Character or numeric. `"T"` for Theil T (GE(1)), `"L"` for mean log
-  deviation (GE(0)), or a numeric alpha. Default `"T"`.
+  `"T"` for Theil T (the default), `"L"` for Theil L, or a number of 0
+  or more for GE(alpha).
 
 - na.rm:
 
-  Logical. Remove `NA` values? Default `FALSE`.
+  Remove rows with missing values? Default `FALSE`, which stops if there
+  are any.
 
 ## Value
 
-An S3 object of class `"iq_decomposition"` with elements:
+An object of class `"iq_decomposition"`, a list with:
 
 - total:
 
-  Numeric. The total GE index.
+  The index for everyone.
 
-- between:
+- between, within:
 
-  Numeric. The between-group component.
-
-- within:
-
-  Numeric. The within-group component.
+  The two parts.
 
 - groups:
 
-  data.frame with columns `group`, `n`, `mean_income`, `pop_share`,
-  `income_share`, `within_ge`.
+  A data frame with one row for each group and columns `group`, `n`
+  (rows), `mean_income`, `pop_share`, `income_share` and `within_ge`
+  (the index inside that group).
 
 - index_name:
 
-  Character. Name of the index used.
+  The name of the index.
+
+## Details
+
+`between` is the index that would remain if everyone had the average
+income of their group. `within` is a weighted average of the groups' own
+indices. The weights are income shares for Theil T and population shares
+for Theil L (Bourguignon 1979). The Gini does not split this way.
+
+There is no confidence interval.
 
 ## References
 
 Bourguignon, F. (1979). "Decomposable Income Inequality Measures."
-*Econometrica*, 47(4), 901–920.
+*Econometrica*, 47(4), 901-920.
+[doi:10.2307/1914138](https://doi.org/10.2307/1914138)
 
 ## Examples
 
 ``` r
 d <- iq_sample_data("grouped")
-iq_decompose(d$income, d$group)
+iq_decompose(d$income, d$group, weights = d$weight)
 #> 
-#> ── Between-Within Decomposition (Theil T (GE(1))) ──────────────────────────────
-#> • Total: 0.463
-#> • Between: 0.116 (25.1%)
-#> • Within: 0.347 (74.9%)
+#> ── Between and Within Groups (Theil T (GE(1))) ─────────────────────────────────
+#> • Total: 0.4649
+#> • Between: 0.1254 (27%)
+#> • Within: 0.3395 (73%)
 #> 
-#> ── Group Detail ──
+#> ── Groups ──
 #> 
-#> • A: n=400, mean=31572, pop=40%, income=24.1%
-#> • B: n=350, mean=44006, pop=35%, income=29.4%
-#> • C: n=250, mean=97783, pop=25%, income=46.6%
+#> • A: n=400, mean=34772, pop=36.7%, income=20.6%
+#> • B: n=350, mean=49662, pop=34.8%, income=27.8%
+#> • C: n=250, mean=112553, pop=28.5%, income=51.6%
+
+# The same split for Theil L
+iq_decompose(d$income, d$group, weights = d$weight, index = "L")
+#> 
+#> ── Between and Within Groups (Theil L (GE(0))) ─────────────────────────────────
+#> • Total: 0.3906
+#> • Between: 0.1215 (31.1%)
+#> • Within: 0.2691 (68.9%)
+#> 
+#> ── Groups ──
+#> 
+#> • A: n=400, mean=34772, pop=36.7%, income=20.6%
+#> • B: n=350, mean=49662, pop=34.8%, income=27.8%
+#> • C: n=250, mean=112553, pop=28.5%, income=51.6%
 ```

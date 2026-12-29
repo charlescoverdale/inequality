@@ -1,9 +1,8 @@
 # Atkinson index
 
-Computes the Atkinson inequality index, which incorporates an explicit
-normative judgement about inequality aversion through the parameter
-epsilon. Higher epsilon gives more weight to transfers at the bottom of
-the distribution.
+Computes the Atkinson index: the share of total income that a society
+could give up and be just as well off, if what is left were shared
+equally. It runs from 0 (equality) to 1.
 
 ## Usage
 
@@ -23,124 +22,120 @@ iq_atkinson(
 
 - x:
 
-  Numeric vector of incomes (strictly positive).
+  Numeric vector of incomes, one for each person or household. Zeros are
+  allowed when `epsilon` is below 1.
 
 - weights:
 
-  Optional numeric vector of survey weights.
+  Optional numeric vector of survey weights: how many people each row
+  stands for. Rows with a weight of zero are left out.
 
 - epsilon:
 
-  Numeric. Inequality aversion parameter (\> 0). Default `0.5`. Common
-  values: 0.5 (moderate), 1.0 (high), 2.0 (very high aversion).
+  Aversion to inequality, a number above 0. Default `0.5`.
 
 - na.rm:
 
-  Logical. Remove `NA` values? Default `FALSE`.
+  Remove rows with missing values? Default `FALSE`, which stops if there
+  are any.
 
 - ci:
 
-  Logical. Compute bootstrap confidence intervals? Default `FALSE`.
-  People are resampled with equal probability and keep their weight, so
-  `weights` are treated as sampling weights. Strata and clusters are not
-  accounted for.
+  Compute a confidence interval? Default `FALSE`. See
+  [iq_intervals](https://charlescoverdale.github.io/inequality/reference/iq_intervals.md)
+  for the method, and for how often the intervals held the true value in
+  tests.
 
 - R:
 
-  Integer. Number of bootstrap replicates. Default `1000`.
+  Number of bootstrap samples, 100 or more. Default `1000`.
 
 - level:
 
-  Numeric. Confidence level. Default `0.95`.
+  Confidence level, between 0 and 1. Default `0.95`.
 
 ## Value
 
-An S3 object of class `"iq_atkinson"` with elements:
+An object of class `"iq_atkinson"`, a list with:
 
 - value:
 
-  Numeric. The Atkinson index (0 to 1).
+  The index.
 
 - epsilon:
 
-  Numeric. The inequality aversion parameter used.
+  The epsilon used.
 
 - ede:
 
-  Numeric. The equally distributed equivalent income.
+  The equally distributed equivalent income: the income that, if
+  everyone had it, would leave society as well off as now.
 
 - mean_income:
 
-  Numeric. The mean income.
+  The mean income.
 
 - n:
 
-  Integer. Number of observations.
+  Number of rows used.
 
-- se, ci_lower, ci_upper, level:
+- se:
 
-  Bootstrap CI fields, `NULL` unless `ci = TRUE`.
+  Standard error.
+
+- ci_lower, ci_upper, level:
+
+  The interval and its confidence level.
+
+`se`, `ci_lower`, `ci_upper` and `level` are `NULL` unless `ci = TRUE`.
 
 ## Details
 
-The Atkinson index involves either a power transformation
-`x^(1 - epsilon)` or `log(x)` (when `epsilon = 1`) and so requires
-strictly positive values. Use the Gini, S-Gini, or Kolm index for
-distributions that include zeros or negatives.
+`epsilon` says how much the society dislikes inequality. A higher value
+gives more weight to people at the bottom. The choice is a value
+judgement, so it is good practice to show results for more than one.
+
+Zeros are allowed when `epsilon` is below 1. From 1 upwards a single
+zero would set the index to 1 whatever everyone else has, so the
+function stops. Negative incomes are not accepted.
 
 ## References
 
-Atkinson, A. B. (1970). "On the Measurement of Inequality." *Journal of
-Economic Theory*, 2(3), 244–263.
-
-Biewen, M. and Jenkins, S. P. (2006). "Variance Estimation for
-Generalized Entropy and Atkinson Inequality Indices: The Complex Survey
-Data Case." *Oxford Bulletin of Economics and Statistics*, 68(3),
-371–383.
+Atkinson, A. B. (1970). "On the measurement of inequality." *Journal of
+Economic Theory*, 2(3), 244-263.
+[doi:10.1016/0022-0531(70)90039-6](https://doi.org/10.1016/0022-0531%2870%2990039-6)
 
 ## Examples
 
 ``` r
 d <- iq_sample_data("income")
 
-# Moderate inequality aversion
+# A little and a lot of aversion to inequality
 iq_atkinson(d$income, epsilon = 0.5)
 #> 
 #> ── Atkinson Index ──────────────────────────────────────────────────────────────
 #> • Value: 0.1506
 #> • Epsilon: 0.5
-#> • EDE income: 41783.21
+#> • Equally distributed equivalent income: 41783.21
 #> • Mean income: 49190.12
 #> • Observations: 1000
-
-# With bootstrap CIs
-iq_atkinson(d$income, epsilon = 0.5, ci = TRUE, R = 200)
-#> 
-#> ── Atkinson Index ──────────────────────────────────────────────────────────────
-#> • Value: 0.1506
-#> • Epsilon: 0.5
-#> • EDE income: 41783.21
-#> • Mean income: 49190.12
-#> • Observations: 1000
-#> • Bootstrap 95% CI: [0.1352, 0.1664]
-
-# High inequality aversion
-iq_atkinson(d$income, epsilon = 1)
-#> 
-#> ── Atkinson Index ──────────────────────────────────────────────────────────────
-#> • Value: 0.2768
-#> • Epsilon: 1
-#> • EDE income: 35572.94
-#> • Mean income: 49190.12
-#> • Observations: 1000
-
-# Very high inequality aversion
 iq_atkinson(d$income, epsilon = 2)
 #> 
 #> ── Atkinson Index ──────────────────────────────────────────────────────────────
 #> • Value: 0.4765
 #> • Epsilon: 2
-#> • EDE income: 25750.78
+#> • Equally distributed equivalent income: 25750.78
 #> • Mean income: 49190.12
 #> • Observations: 1000
+
+# With survey weights and a confidence interval
+iq_atkinson(d$income, weights = d$weight, ci = TRUE)
+#> 
+#> ── Atkinson Index ──────────────────────────────────────────────────────────────
+#> • Value: 0.1464
+#> • Epsilon: 0.5
+#> • Equally distributed equivalent income: 48852.42
+#> • Mean income: 57233.43
+#> • Observations: 1000
+#> • 95% interval: [0.1298, 0.1713]
 ```

@@ -1,7 +1,10 @@
-# Compare inequality measures
+# Several inequality measures side by side
 
-Computes all major inequality indices on the same data and returns a
-summary table for easy comparison.
+Computes nine measures for the same data and returns them in one table:
+the Gini, Theil T and L, the Atkinson index at two levels of aversion,
+the Palma ratio, the Hoover index, P90/P10 and P80/P20. Different
+measures look at different parts of the distribution, so it is worth
+seeing whether they agree.
 
 ## Usage
 
@@ -21,132 +24,99 @@ iq_compare(
 
 - x:
 
-  Numeric vector of incomes (strictly positive by default; see
-  `negatives`).
+  Numeric vector of incomes, one for each person or household.
 
 - weights:
 
-  Optional numeric vector of survey weights.
+  Optional numeric vector of survey weights: how many people each row
+  stands for. Rows with a weight of zero are left out.
 
 - na.rm:
 
-  Logical. Remove `NA` values? Default `FALSE`.
+  Remove rows with missing values? Default `FALSE`, which stops if there
+  are any.
 
 - ci:
 
-  Logical. Compute bootstrap CIs for every measure in the table? Default
-  `FALSE`. People are resampled with equal probability and keep their
-  weight, so `weights` are treated as sampling weights. Strata and
-  clusters are not accounted for.
+  Compute a confidence interval? Default `FALSE`. See
+  [iq_intervals](https://charlescoverdale.github.io/inequality/reference/iq_intervals.md)
+  for the method, and for how often the intervals held the true value in
+  tests.
 
 - R:
 
-  Integer. Number of bootstrap replicates. Default `1000`.
+  Number of bootstrap samples, 100 or more. Default `1000`.
 
 - level:
 
-  Numeric. Confidence level. Default `0.95`.
+  Confidence level, between 0 and 1. Default `0.95`.
 
 - negatives:
 
-  Character. `"error"` (default) requires strictly positive `x`;
-  `"keep"` permits zero or negative values, with `NA` returned for
-  measures that are undefined on those values.
+  `"error"` (default) stops if `x` has negative values. `"keep"` allows
+  them.
 
 ## Value
 
-An S3 object of class `"iq_comparison"` with elements:
+An object of class `"iq_comparison"`, a list with:
 
 - table:
 
-  data.frame with columns `measure`, `value`, and (when `ci = TRUE`)
-  `ci_lower` and `ci_upper`.
+  A data frame with columns `measure` and `value`, and `ci_lower` and
+  `ci_upper` if `ci = TRUE`.
 
 - n:
 
-  Integer. Number of observations.
+  Number of rows used.
 
 - level:
 
-  Numeric or `NULL`. Confidence level.
+  The confidence level, or `NULL`.
 
 ## Details
 
-When `ci = TRUE` the function runs a single bootstrap loop, recomputing
-every measure on each resample. This is far cheaper than calling each
-measure with its own `ci = TRUE` and produces a CI for every row of the
-table.
+The Hoover index is the share of all income that would have to change
+hands to give everyone the same. The others have their own functions and
+help pages, and the table gives the same answers.
 
-By default `iq_compare()` requires strictly positive values because the
-Theil and Atkinson rows are mathematically undefined at zero or below.
-Pass `negatives = "keep"` to permit zero or negative values: the Theil
-and Atkinson rows are returned as `NA` in that case, while the Gini,
-S-Gini, Kolm, Wolfson, Palma, Hoover and percentile-ratio rows are
-computed using the formulas appropriate for that input. Rows that need a
-positive mean are `NA` when the mean is zero or below.
+A measure that is undefined for your data is `NA`, with a warning that
+names it. Theil L and the Atkinson index at 1 need every income to be
+above zero. With `negatives = "keep"`, negative values rule out all
+Theil and Atkinson rows as well, and rows that divide by something that
+is zero or below are `NA`.
 
-The percentile ratios and the median in the Wolfson index use the
-inverse of the weighted distribution function. Where it is flat at the
-percentile, the two neighbouring values are averaged (type 2 in
-[`stats::quantile()`](https://rdrr.io/r/stats/quantile.html)). The
-Wolfson row is on the scale described in
-[`iq_polarisation()`](https://charlescoverdale.github.io/inequality/reference/iq_polarisation.md).
+With `ci = TRUE`, all intervals come from the same bootstrap samples,
+which is quicker than calling each function.
 
 ## Examples
 
 ``` r
 d <- iq_sample_data("income")
-iq_compare(d$income)
+iq_compare(d$income, weights = d$weight)
 #> 
 #> ── Inequality Comparison (n = 1000) ────────────────────────────────────────────
-#> • Gini 0.4300
-#> • S-Gini (delta=3) 0.5627
-#> • Theil T (GE1) 0.3307
-#> • Theil L (GE0) 0.3241
-#> • Atkinson (e=0.5) 0.1506
-#> • Atkinson (e=1.0) 0.2768
-#> • Kolm (a=1) 46736.2301
-#> • Wolfson 0.1987
-#> • Palma ratio 2.1528
-#> • Hoover 0.3126
-#> • P90/P10 7.8254
-#> • P80/P20 3.9181
+#> • Gini 0.4237
+#> • Theil T (GE1) 0.3175
+#> • Theil L (GE0) 0.3180
+#> • Atkinson (e=0.5) 0.1464
+#> • Atkinson (e=1.0) 0.2724
+#> • Palma ratio 2.0767
+#> • Hoover 0.3069
+#> • P90/P10 7.5608
+#> • P80/P20 3.8166
 
-# CIs for every measure in the table (one bootstrap loop, all rows)
-iq_compare(d$income, ci = TRUE, R = 200)
+# An interval for every row
+iq_compare(d$income, weights = d$weight, ci = TRUE)
 #> 
 #> ── Inequality Comparison (n = 1000) ────────────────────────────────────────────
-#> • Gini 0.4300 [0.4092, 0.4534]
-#> • S-Gini (delta=3) 0.5627 [0.5431, 0.5844]
-#> • Theil T (GE1) 0.3307 [0.2893, 0.3842]
-#> • Theil L (GE0) 0.3241 [0.2958, 0.3587]
-#> • Atkinson (e=0.5) 0.1506 [0.1355, 0.1684]
-#> • Atkinson (e=1.0) 0.2768 [0.2561, 0.3014]
-#> • Kolm (a=1) 46736.2301 [43715.0118, 49397.753]
-#> • Wolfson 0.1987 [0.1832, 0.2164]
-#> • Palma ratio 2.1528 [1.9224, 2.461]
-#> • Hoover 0.3126 [0.2962, 0.331]
-#> • P90/P10 7.8254 [7.0717, 8.5394]
-#> • P80/P20 3.9181 [3.572, 4.3127]
-#> ℹ Bootstrap 95% CIs in brackets.
-
-# Wealth distributions can include negatives
-wealth <- c(-5000, 0, 5000, 20000, 80000, 250000, 1e6)
-iq_compare(wealth, negatives = "keep")
-#> 
-#> ── Inequality Comparison (n = 7) ───────────────────────────────────────────────
-#> • Gini 0.7598
-#> • S-Gini (delta=3) 0.9293
-#> • Theil T (GE1) NA
-#> • Theil L (GE0) NA
-#> • Atkinson (e=0.5) NA
-#> • Atkinson (e=1.0) NA
-#> • Kolm (a=1) 197855.1969
-#> • Wolfson 2.1735
-#> • Palma ratio NA
-#> • Hoover 0.6402
-#> • P90/P10 -200.0000
-#> • P80/P20 NA
-#> ! Rows with "NA" are undefined for the input (e.g. Theil and Atkinson require
-#>   strictly positive values).
+#> • Gini 0.4237, [0.4018, 0.4573]
+#> • Theil T (GE1) 0.3175, [0.2757, 0.3981]
+#> • Theil L (GE0) 0.3180, [0.2858, 0.3682]
+#> • Atkinson (e=0.5) 0.1464, [0.1313, 0.173]
+#> • Atkinson (e=1.0) 0.2724, [0.2486, 0.3082]
+#> • Palma ratio 2.0767, [1.8284, 2.5139]
+#> • Hoover 0.3069, [0.2913, 0.3289]
+#> • P90/P10 7.5608, [7.0588, 8.3457]
+#> • P80/P20 3.8166, [3.5084, 4.201]
+#> ℹ 95% intervals in brackets.
 ```
