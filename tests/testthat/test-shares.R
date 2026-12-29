@@ -89,7 +89,9 @@ test_that("every thin part gets a warning, and uneven weights count as fewer peo
 })
 
 test_that("breaks from running totals are accepted", {
-  tenths <- cumsum(rep(0.1, 10))
+  # Added up one by one, ten tenths miss 1 on every computer. cumsum() keeps more
+  # digits on some, and hits it.
+  tenths <- Reduce(`+`, rep(0.1, 10), accumulate = TRUE)
   expect_false(tenths[10] == 1)
   expect_equal(iq_shares(1:100, breaks = tenths)$shares$income_share,
                iq_shares(1:100, breaks = 1:10 / 10)$shares$income_share)

@@ -51,7 +51,7 @@ iq_shares <- function(x, weights = NULL,
                       na.rm = FALSE,
                       ci = FALSE, R = 1000L, level = 0.95,
                       negatives = c("error", "keep")) {
-  # Running totals such as cumsum(rep(0.1, 10)) miss 1 by a rounding error
+  # Running totals such as cumsum(rep(0.1, 10)) can miss 1 by a rounding error
   last <- length(breaks)
   if (is.numeric(breaks) && last && isTRUE(abs(breaks[last] - 1) < 1e-9)) breaks[last] <- 1
   if (!is.numeric(breaks) || length(breaks) < 2L || anyNA(breaks) ||
