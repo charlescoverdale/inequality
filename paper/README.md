@@ -1,8 +1,21 @@
 # Paper and slides
 
-- `rj_submit/inequality.Rmd` is the current paper, and `slides/slides.qmd` the
-  current slides. Both use the figures drawn by `make_figures.R`, and the paper
-  uses the table written by `coverage.R`.
-- `rj/` and `rj_submit/motivation-letter` are drafts from April 2026, kept for
-  the record. Their text and numbers predate the corrections of December 2026,
-  so do not quote them. Figure 6 and `data/` belong to those drafts.
+- `rj_submit/inequality.Rmd` is the paper and `slides/slides.qmd` the slides.
+- `make_figures.R` draws the figures and writes the numbers that both quote.
+- `coverage.R` tests the confidence intervals. It takes an hour or more, and
+  saves its results in `tables/coverage-raw.csv`. Its tables go into the paper,
+  the slides and the help page `?iq_intervals`.
+
+To rebuild everything, run from the package root:
+
+```
+Rscript paper/coverage.R
+Rscript paper/make_figures.R
+cd paper/slides && Rscript make_slide_figures.R && quarto render slides.qmd --to beamer
+```
+
+and render `rj_submit/inequality.Rmd` with rmarkdown. It needs the rjtools
+package, and the version of inequality that it describes installed.
+
+Drafts from April 2026, before the corrections of December 2026, are in the
+history of the repository.

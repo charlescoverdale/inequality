@@ -1,35 +1,27 @@
 # inequality
 
-> Tools for measuring income and wealth inequality. Install with `install.packages("inequality")`.
+> Measures how unequal a set of incomes is, with survey weights and confidence intervals. Computes the Gini coefficient, Theil and other generalised entropy indices, the Atkinson index, income shares, the Palma ratio, percentile ratios and the Lorenz curve. Splits inequality into the part between groups and the part within them, following Bourguignon (1979) <doi:10.2307/1914138>, and computes the poverty headcount, gap and severity of Foster, Greer and Thorbecke (1984) <doi:10.2307/1913475>. Intervals use the standard error, small-sample correction and studentised bootstrap that Davidson (2009) <doi:10.1016/j.jeconom.2008.11.004> recommends for the Gini, extended to weights and to the other measures. The help pages report how often the intervals held the true value in simulations. Install with `install.packages("inequality")`.
 
 Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/inequality/main/llms-full.txt
 
-Version: 0.2.2. License: MIT.
+Version: 0.2.2.9000. License: MIT.
 
 ## Functions
 
 - [`iq_atkinson()`](https://charlescoverdale.github.io/inequality/reference/iq_atkinson.html): Atkinson index
-- [`iq_compare()`](https://charlescoverdale.github.io/inequality/reference/iq_compare.html): Compare inequality measures
-- [`iq_concentration()`](https://charlescoverdale.github.io/inequality/reference/iq_concentration.html): Concentration index
-- [`iq_decompose()`](https://charlescoverdale.github.io/inequality/reference/iq_decompose.html): Between-within group decomposition
+- [`iq_compare()`](https://charlescoverdale.github.io/inequality/reference/iq_compare.html): Several inequality measures side by side
+- [`iq_decompose()`](https://charlescoverdale.github.io/inequality/reference/iq_decompose.html): Inequality between and within groups
 - [`iq_gini()`](https://charlescoverdale.github.io/inequality/reference/iq_gini.html): Gini coefficient
-- [`iq_growth_incidence()`](https://charlescoverdale.github.io/inequality/reference/iq_growth_incidence.html): Growth incidence curve
-- [`iq_hoover()`](https://charlescoverdale.github.io/inequality/reference/iq_hoover.html): Hoover index (Robin Hood index)
-- [`iq_kakwani()`](https://charlescoverdale.github.io/inequality/reference/iq_kakwani.html): Kakwani progressivity index
-- [`iq_kolm()`](https://charlescoverdale.github.io/inequality/reference/iq_kolm.html): Kolm index (absolute inequality)
 - [`iq_lorenz()`](https://charlescoverdale.github.io/inequality/reference/iq_lorenz.html): Lorenz curve
 - [`iq_palma()`](https://charlescoverdale.github.io/inequality/reference/iq_palma.html): Palma ratio
 - [`iq_percentile_ratio()`](https://charlescoverdale.github.io/inequality/reference/iq_percentile_ratio.html): Percentile ratio
-- [`iq_polarisation()`](https://charlescoverdale.github.io/inequality/reference/iq_polarisation.html): Polarisation index
 - [`iq_poverty()`](https://charlescoverdale.github.io/inequality/reference/iq_poverty.html): Poverty measures
-- [`iq_sample_data()`](https://charlescoverdale.github.io/inequality/reference/iq_sample_data.html): Generate sample inequality data
-- [`iq_sgini()`](https://charlescoverdale.github.io/inequality/reference/iq_sgini.html): S-Gini (extended Gini family)
-- [`iq_shares()`](https://charlescoverdale.github.io/inequality/reference/iq_shares.html): Income shares by quantile
-- [`iq_theil()`](https://charlescoverdale.github.io/inequality/reference/iq_theil.html): Theil index and generalised entropy measures
+- [`iq_sample_data()`](https://charlescoverdale.github.io/inequality/reference/iq_sample_data.html): Made-up incomes for examples
+- [`iq_shares()`](https://charlescoverdale.github.io/inequality/reference/iq_shares.html): Income shares
+- [`iq_theil()`](https://charlescoverdale.github.io/inequality/reference/iq_theil.html): Theil and other generalised entropy indices
 
 ## Documentation
 
 - [Full reference](https://charlescoverdale.github.io/inequality/reference/)
 - [GitHub](https://github.com/charlescoverdale/inequality)
 - [CRAN](https://CRAN.R-project.org/package=inequality)
-

@@ -108,7 +108,7 @@ The percentile bootstrap, which earlier versions used, held the true Gini 79\% o
 
 The functions warn below 30 people for the Gini, Theil L, the Hoover index, percentile
 ratios and poverty, and below 200 for everything else. From there up, and apart from the
-cases above, every interval was right at least 89\% of the time. Uneven weights count
+cases above, every interval was right at least 88\% of the time. Uneven weights count
 as fewer people: the number is the sum of the weights, squared, over the sum of the
 squared weights.
 }

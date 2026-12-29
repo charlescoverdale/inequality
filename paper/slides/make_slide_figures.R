@@ -1,9 +1,8 @@
 # make_slide_figures.R (inequality)
 # Prepare slide-ready figures:
-#  1. Copy the paper's hero (six-country Gini trajectories) as the hero figure
-#  2. Copy the four gallery figures (Lorenz, decomposition, Atkinson, GIC)
-#  3. Copy the deep-dive figure (Atkinson over aversion parameter)
-#  4. Generate a QR code pointing to the paper PDF
+#  1. Copy the paper's case study as the hero figure
+#  2. Copy the other three figures (Lorenz, interval width, decomposition)
+#  3. Generate a QR code pointing to the paper PDF
 #
 # Usage:  Rscript make_slide_figures.R
 
@@ -19,10 +18,8 @@ if (!dir.exists(fig_dir)) dir.create(fig_dir, recursive = TRUE)
 
 # ------------------------------------------------------------------
 # 1. Hero figure: the paper's case study, Atkinson index over aversion.
-#    (The World Bank Gini chart was dropped with the paper's WB section:
-#    it plotted published Ginis and exercised none of the package.)
 # ------------------------------------------------------------------
-src <- file.path("..", "figures", "fig5_atkinson.pdf")
+src <- file.path("..", "figures", "fig4_atkinson.pdf")
 dst <- file.path(fig_dir, "hero_figure.pdf")
 
 if (file.exists(src)) {
@@ -34,13 +31,12 @@ if (file.exists(src)) {
 }
 
 # ------------------------------------------------------------------
-# 2. Gallery + deep-dive figures: copy the paper PDFs into slides/figures/
+# 2. The other figures: copy the paper PDFs into slides/figures/
 # ------------------------------------------------------------------
 gallery <- c(
-  "fig1_lorenz.pdf",     # gallery: indices via Lorenz curves
-  "fig2_gini_ci.pdf",    # gallery: bootstrap CI width by sample size
-  "fig3_decompose.pdf",  # gallery: Bourguignon between-within
-  "fig4_gic.pdf"         # gallery: Ravallion-Chen growth incidence
+  "fig1_lorenz.pdf",     # Lorenz curves
+  "fig2_gini_ci.pdf",    # interval width by sample size
+  "fig3_decompose.pdf"   # between and within groups
 )
 
 for (f in gallery) {

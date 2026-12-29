@@ -5,53 +5,126 @@
 knitr::opts_chunk$set(echo = FALSE, warning = FALSE, message = FALSE,
                       fig.align = "center", out.width = "100%",
                       fig.pos = "H", out.extra = "")
+library(inequality)
+stopifnot(packageVersion("inequality") == "0.2.2.9000")
 
+# Every number in the text comes from these files. make_figures.R writes the
+# first and coverage.R the other two.
+numbers <- read.csv("tables/numbers.csv")
+value <- function(name) {
+  stopifnot(sum(numbers$name == name) == 1)
+  numbers$value[numbers$name == name]
+}
+num <- function(name, digits = 2) formatC(value(name), format = "f", digits = digits)
+pct <- function(name, digits = 1) formatC(100 * value(name), format = "f", digits = digits)
 
-## ----coverage-----------------------------------------------------------------
 cover <- read.csv("tables/coverage.csv", check.names = FALSE)
-k1 <- knitr::kable(
-  cover,
-  caption = "Share of nominal 95 per cent confidence intervals for the Gini that contain the true value, in per cent. Each row uses 1,000 simulated samples, and the bootstrap uses 400 replications. The Pareto distribution has tail index 2.5. The simulation error is about 1 percentage point.",
-  booktabs = TRUE, linesep = "", format = "latex"
-)
-kableExtra::kable_styling(k1, latex_options = c("HOLD_position"))
+held <- function(measure, population, n, weighted = FALSE) {
+  x <- cover$coverage[cover$measure == measure & cover$population == population &
+                        cover$n == n & cover$weighted == weighted]
+  stopifnot(length(x) == 1)
+  formatC(x, format = "f", digits = 1)
+}
+davidson <- read.csv("tables/davidson.csv")
+table_style <- function(k) kableExtra::kable_styling(k, latex_options = "HOLD_position")
 
 
-## ----lorenz, fig.cap = "Lorenz curves for three synthetic income distributions with low, medium, and high inequality. Each series is a lognormal sample of 2000 observations. Distributions share the same geometric mean and differ only in dispersion. Dashed diagonal is the line of perfect equality. Each Gini is twice the area between its curve and the diagonal.", fig.alt = "A chart showing three Lorenz curves nested between the origin and the top-right corner of a square, alongside a dashed diagonal representing perfect equality. The innermost curve, close to the diagonal, corresponds to a Gini of 0.20; the middle curve to a Gini of 0.43; the outermost curve, furthest from the diagonal, to a Gini of 0.69. All three curves are monotonic and convex."----
+## ----lorenz, fig.cap = sprintf("Lorenz curves for three samples of 2,000 lognormal incomes with the same median and different spread. The dashed diagonal is equality. The Gini, from %s to %s, is twice the area between each curve and the diagonal.", num("gini_low"), num("gini_high")), fig.alt = sprintf("A chart of three Lorenz curves below a dashed diagonal. The curve closest to the diagonal has a Gini of %s, the middle one %s and the furthest %s.", num("gini_low"), num("gini_mid"), num("gini_high"))----
 knitr::include_graphics("figures/fig1_lorenz.pdf")
 
 
-## ----gini-ci, fig.cap = "Mean width of the 95 per cent percentile bootstrap confidence interval for the Gini coefficient as a function of sample size. At each sample size the interval is computed on 40 independent lognormal draws (mu = 10.5, sigma = 0.8), each with 400 bootstrap replications. Sample sizes on the log scale. The width falls from 0.12 at n = 100 to 0.018 at n = 5000, a factor of about six and a half.", fig.alt = "A chart of mean confidence interval width on the vertical axis against sample size on a logarithmic horizontal axis. Values fall from about 0.12 at a sample size of 100 to below 0.02 at a sample size of 5000. The curve falls steeply at first and more gently at larger sample sizes."----
+## ----compare------------------------------------------------------------------
+d <- iq_sample_data("income")
+set.seed(2026)
+compared <- iq_compare(d$income, weights = d$weight, ci = TRUE)$table
+stopifnot(nrow(compared) == 9, compared$measure[7] == "Hoover")
+k <- knitr::kable(
+  compared,
+  col.names = c("Measure", "Value", "95% lower", "95% upper"),
+  caption = "Output of iq_compare() for the package's sample data, with survey weights and 1,000 bootstrap samples.",
+  booktabs = TRUE, linesep = "", digits = 3, format = "latex"
+)
+table_style(k)
+
+
+## ----davidson-----------------------------------------------------------------
+closest <- max(abs(davidson$here - davidson$published))
+k <- knitr::kable(
+  data.frame(davidson$population, 100 * davidson$published, 100 * davidson$here),
+  col.names = c("Distribution", "Davidson (2009), Table 2", "This package"),
+  caption = "Share of nominal 95 per cent intervals for the Gini that held the true value, in per cent, in samples of 100. The published figures use 10,000 samples and 399 bootstrap samples each; the package's use 1,000 and 199, with a simulation error of about 1 point.",
+  booktabs = TRUE, linesep = "", digits = 1, format = "latex"
+)
+table_style(k)
+
+
+## ----coverage-----------------------------------------------------------------
+sizes <- sort(unique(cover$n[cover$measure == "Gini"]))
+wide <- function(weighted) {
+  one <- function(population) sapply(sizes, function(n) {
+    x <- cover[cover$population == population & cover$weighted == weighted & cover$n == n, ]
+    x$coverage[match(rows, x$measure)]
+  })
+  rows <- setdiff(unique(cover$measure), "Gini, percentile bootstrap")
+  data.frame(rows, one("Lognormal"), one("Heavy tail"))
+}
+both <- rbind(wide(FALSE), wide(TRUE))
+stopifnot(!anyNA(both))
+k <- knitr::kable(
+  both, col.names = c("Measure", sizes, sizes),
+  caption = "Share of nominal 95 per cent intervals that held the true value, in per cent, by sample size. Each figure uses 1,000 samples with 199 bootstrap samples each. The simulation error is about 1 point.",
+  booktabs = TRUE, linesep = "", digits = 1, format = "latex"
+)
+k <- kableExtra::add_header_above(k, c(" " = 1, "Lognormal" = length(sizes), "Heavy tail" = length(sizes)))
+k <- kableExtra::pack_rows(k, "Without weights", 1, nrow(both) / 2)
+k <- kableExtra::pack_rows(k, "With weights", nrow(both) / 2 + 1, nrow(both))
+table_style(k)
+
+
+## ----gini-ci, fig.cap = sprintf("Mean width of the 95 per cent interval for the Gini, by sample size, over 40 lognormal samples of each size (sigma = 0.8) with 399 bootstrap samples each. The width falls from %s with 100 people to %s with 5,000.", num("width_100"), num("width_5000", 3)), fig.alt = sprintf("A line chart of interval width against sample size on a logarithmic axis. The width falls from %s at 100 to %s at 5,000, steeply at first and then more gently.", num("width_100"), num("width_5000", 3))----
+stopifnot(value("width_100") > 5 * value("width_5000"))
 knitr::include_graphics("figures/fig2_gini_ci.pdf")
 
 
-## ----decompose, fig.cap = "Bourguignon between-within decomposition of Theil T across three grouping scenarios. Each scenario has 1500 observations in three groups with identical within-group dispersion (sigma = 0.6 lognormal) but different group-mean spread. Left bar: group means GBP 30k / 32k / 34k, between share 0.6 per cent. Middle bar: group means 25k / 35k / 55k, between share 20 per cent. Right bar: group means 18k / 40k / 80k, between share 45 per cent. The between-within split is an immediate diagnostic for how much inequality is explained by the grouping variable.", fig.alt = "A stacked bar chart with three bars, each representing a different grouping scenario. The bars rise from left to right, with a total Theil T of 0.19, 0.22, and 0.33. The left bar is almost entirely within-group (the between share is 0.6 per cent). The middle bar has a between share of 20 per cent. In the right bar the two components are close to equal, with a between share of 45 per cent."----
+## ----decompose, fig.cap = sprintf("Theil T split into the parts between and within groups. Each bar is 1,500 incomes in three equal groups, lognormal with sigma 0.6. The group medians are GBP 30,000, 32,000 and 34,000 on the left, 25,000, 35,000 and 55,000 in the middle, and 18,000, 40,000 and 80,000 on the right. The part between groups is %s, %s and %s per cent of the total.", pct("between_small"), pct("between_moderate", 0), pct("between_large", 0)), fig.alt = sprintf("Three stacked bars with a total Theil T of %s, %s and %s. The part between groups is hardly visible on the left, %s per cent of the middle bar and %s per cent of the right one.", num("theil_small"), num("theil_moderate"), num("theil_large"), pct("between_moderate", 0), pct("between_large", 0))----
+stopifnot(value("between_small") < 0.01)
 knitr::include_graphics("figures/fig3_decompose.pdf")
 
 
-## ----gic, fig.cap = "Growth incidence curve for the package's synthetic panel, which has 1000 individuals in two periods and growth rates that rise with initial income. Points show total growth between the periods in the income at percentiles 2.5, 7.5, and so on up to 97.5. The dashed line is the average of the 20 growth rates. Growth is higher at higher percentiles, so inequality rises: the Gini goes from 0.430 to 0.438.", fig.alt = "A line chart with the income percentile on the horizontal axis from 0 to 100 and income growth on the vertical axis. The line is uneven but rises, from between 2 and 3 per cent at the lowest percentiles to about 7.6 per cent at the highest. A horizontal dashed line marks the average, 5.0 per cent. Every point below the 55th percentile lies under it and every point above the 70th lies over it."----
-knitr::include_graphics("figures/fig4_gic.pdf")
+## ----poverty, echo = TRUE-----------------------------------------------------
+d <- iq_sample_data("income")
+p <- iq_poverty(d$income, line = 20000, weights = d$weight)
+round(c(p$headcount, p$gap, p$severity), 3)
 
 
-## ----atkinson, fig.cap = "Atkinson index as a function of inequality-aversion parameter epsilon for two distributions. Blue solid: a single lognormal sample, n = 3000. Red dashed: a mixture, 85 per cent moderate lognormal plus 15 per cent high-mean high-variance lognormal, total n = 3000. The mixture scores higher at every epsilon shown, but the ratio between the two falls from 2.1 at epsilon = 0.5 to 1.3 at epsilon = 2. The two distributions have Gini coefficients 0.41 and 0.56 respectively.", fig.alt = "A line chart with the inequality-aversion parameter epsilon on the horizontal axis from 0.1 to 2.5 and the Atkinson index value on the vertical axis. A solid blue line for a lognormal sample rises steadily from near zero to about 0.5. A dashed red line for a heavy-tailed mixture lies above it throughout, rising steeply at low epsilon to about 0.6. The vertical gap between the lines is widest near epsilon equals 0.9 and narrows at higher values."----
-knitr::include_graphics("figures/fig5_atkinson.pdf")
+## ----atkinson, fig.cap = sprintf("Atkinson index for two samples of 3,000 incomes, by aversion to inequality. The mixture is 85 per cent lognormal with a modest spread and 15 per cent lognormal with a higher level and a wide spread. Its index is %s times that of the lognormal sample at 0.5 and %s times at 2.", num("ratio_05", 1), num("ratio_2", 1)), fig.alt = sprintf("A line chart with aversion to inequality from 0.1 to 2.5 on the horizontal axis and the Atkinson index on the vertical axis. Both lines start near zero and rise, to %s for the lognormal and %s for the mixture, which is higher throughout. The gap is widest at %s.", num("max_ln"), num("max_mx"), num("widest_gap", 1))----
+stopifnot(value("top1_mx") > 2 * value("top1_ln"), value("bottom_mx") < value("bottom_ln"))
+knitr::include_graphics("figures/fig4_atkinson.pdf")
 
 
-## ----compare------------------------------------------------------------------
-set.seed(2026)
-cmp <- inequality::iq_compare(
-  inequality::iq_sample_data("income")$income, ci = TRUE, R = 1000)
-compare_tbl <- data.frame(
-  Index = cmp$table$measure,
-  Value = cmp$table$value,
-  `95% CI lower` = cmp$table$ci_lower,
-  `95% CI upper` = cmp$table$ci_upper,
-  check.names = FALSE
-)
-k2 <- knitr::kable(
-  compare_tbl,
-  caption = "Twelve inequality measures for the package's synthetic income sample, from iq_compare() with percentile bootstrap intervals and 1,000 replications. Two rows need care. The Wolfson index is on the package's scale, half that of the 1994 paper. The Kolm index is absolute, in the units of income, and is reported at alpha = 1. With incomes in the tens of thousands that makes it almost exactly the mean less the lowest income, so it says little about the rest of the distribution; iq_kolm() takes a smaller alpha.",
-  booktabs = TRUE, linesep = "", digits = 4, format = "latex"
-)
-kableExtra::kable_styling(k2, latex_options = c("HOLD_position"))
+## ----reversal, include = FALSE------------------------------------------------
+stopifnot(value("ln_6") > value("mx_6"), value("crossing") < 0.05,
+          value("reversed_share") > 0.4, value("reversed_share") < 0.7)
+
+
+## ----example, echo = TRUE, eval = FALSE---------------------------------------
+# library(inequality)
+# d <- iq_sample_data("grouped")
+# 
+# iq_gini(d$income, weights = d$weight, ci = TRUE)
+# iq_shares(d$income, weights = d$weight)
+# iq_decompose(d$income, d$group, weights = d$weight)
+# iq_poverty(d$income, line = 20000, weights = d$weight, ci = TRUE)
+# iq_compare(d$income, weights = d$weight, ci = TRUE)
+
+
+## ----example-check, include = FALSE-------------------------------------------
+# The code above, run, so that the example cannot go out of date
+g <- iq_sample_data("grouped")
+invisible(suppressMessages(list(
+  iq_gini(g$income, weights = g$weight, ci = TRUE),
+  iq_shares(g$income, weights = g$weight),
+  iq_decompose(g$income, g$group, weights = g$weight),
+  iq_poverty(g$income, line = 20000, weights = g$weight, ci = TRUE),
+  iq_compare(g$income, weights = g$weight, ci = TRUE))))
 

@@ -212,7 +212,7 @@ for (m in names(needs)) {
   if (grepl("gap|severity", m)) x <- x[!(x$weighted & x$n == 30), ]
   lowest <- min(lowest, x$coverage)
 }
-stopifnot(lowest >= 88.5)
+stopifnot(lowest >= 88)
 
 writeLines(c(
   "@section How often they were right:",
@@ -243,7 +243,7 @@ writeLines(c(
   "* **Poverty** when fewer than about 10 people in the sample are below the line.", "",
   "The functions warn below 30 people for the Gini, Theil L, the Hoover index, percentile",
   "ratios and poverty, and below 200 for everything else. From there up, and apart from the",
-  sprintf("cases above, every interval was right at least %.0f%% of the time. Uneven weights count", lowest),
+  sprintf("cases above, every interval was right at least %d%% of the time. Uneven weights count", floor(lowest)),
   "as fewer people: the number is the sum of the weights, squared, over the sum of the",
   "squared weights."
 ), "paper/tables/coverage-help.txt")

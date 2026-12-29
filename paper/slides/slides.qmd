@@ -3,7 +3,7 @@ title: "inequality"
 subtitle: "Inequality measurement, decomposition, and poverty analysis in R"
 author: "Charles Coverdale"
 institute: "London, United Kingdom"
-date: "2026-12-26"
+date: "2026-12-28"
 date-format: "MMMM YYYY"
 format:
   beamer:
@@ -22,6 +22,27 @@ format:
       - t
 ---
 
+```{r setup, include = FALSE}
+library(inequality)
+stopifnot(packageVersion("inequality") == "0.2.2.9000")
+# The same numbers as the paper, from make_figures.R and coverage.R
+numbers <- read.csv("../rj_submit/tables/numbers.csv")
+num <- function(name, digits = 2) {
+  stopifnot(sum(numbers$name == name) == 1)
+  formatC(numbers$value[numbers$name == name], format = "f", digits = digits)
+}
+pct <- function(name, digits = 1) {
+  formatC(100 * numbers$value[numbers$name == name], format = "f", digits = digits)
+}
+cover <- read.csv("../rj_submit/tables/coverage.csv")
+cover <- cover[cover$n <= 1000, ]
+row <- function(measure, population) {
+  x <- cover[cover$measure == measure & cover$population == population & !cover$weighted, ]
+  stopifnot(x$n == c(30, 50, 200, 1000))
+  paste(formatC(x$coverage, format = "f", digits = 0), collapse = " & ")
+}
+```
+
 
 ## The question
 
@@ -29,78 +50,79 @@ format:
 
 \begin{center}
 \Large\bfseries\color{econblue}
-How should we compute the standard suite of inequality, poverty,\\[0.1em]
-and redistribution measures in a single reproducible R interface?
+How unequal is a set of incomes,\\[0.1em]
+and how sure can we be?
 \end{center}
 
 \vspace{1em}
 
 \begin{center}
 \normalsize\itshape
-Eighteen functions, one \texttt{iq\_} interface, survey weights throughout,\\
-and bootstrap confidence intervals on the indices.
+Eleven functions, one \texttt{iq\_} interface, survey weights throughout,\\
+and confidence intervals tested in simulations.
 \end{center}
 
+```{r, include = FALSE}
+stopifnot(length(getNamespaceExports("inequality")) == 11)
+```
+
 ::: notes
-Open with the question, not the package. Inequality measurement is
-routine in applied distributional economics, but the R options either
-ignore weights and uncertainty or require a full survey-design object.
+Open with the question, not the package. The second half is the part
+that is usually skipped.
 :::
 
 
 ## Why it matters
 
-- **National statistical offices** publish annual Gini, Palma, and poverty tabulations
-- **Fiscal policy analysts** measure Kakwani progressivity and the redistributive effect of taxes
-- **Development economists** compute growth incidence curves and FGT poverty
-- **Health economists** quantify socioeconomic gradients with Erreygers-corrected concentration indices
+- **Statistical offices** publish Gini coefficients, Palma ratios and poverty rates every year
+- **Policy analysts** ask how much of a gap lies between groups and how much within them
+- **Researchers** compare countries and years on differences of one or two Gini points
+
+\vspace{0.5em}
+
+With 100 people, the 95% interval for a Gini is about `r num("width_100")` wide. Without an interval, a change that size looks like news.
 
 ::: notes
-Four stakeholder groups, four live use cases. 60 seconds.
+Three groups, three uses. 60 seconds.
 :::
 
 
 
 ## What is already out there
 
-- **`ineq`**: Gini, Theil, Atkinson, Lorenz, and the Watts, Sen, and Foster poverty measures; last updated 2014; no sampling weights, no confidence intervals, no decomposition or tax progressivity\footnote{\scriptsize Zeileis (2014), \textit{ineq: Measuring Inequality, Concentration, and Poverty}, R package v0.2-13.}
+- **`ineq`** (2014): the classic indices, Lorenz curves and poverty measures; no survey weights, no intervals\footnote{\scriptsize Zeileis (2014), \textit{ineq: Measuring Inequality, Concentration, and Poverty}, R package v0.2-13.}
+- **`wINEQ`** (2026): weights, a bootstrap, and many more indices than this package
 - **`convey`**: a wide set of measures with design-based variance, through `survey` design objects
 
 \vspace{0.5em}
 
-The gap: **a vector interface like `ineq`, with weights, decomposition, fiscal and health measures, and confidence intervals**.
+`inequality` puts weighted indices, income shares, group decomposition and poverty behind the same arguments, for data in a plain vector, and reports how often its intervals are right.
 
 \vspace{0.3em}
 
-Users with complex survey designs should still prefer `convey`.
+For clustered or stratified samples, use `convey`.
 
 ::: notes
-Respect existing packages. ineq is the familiar interface; convey is
-the right tool for clustered and stratified designs. inequality sits
-between them. 45 seconds.
+Respect existing packages. laeken, inequantiles and giniVarCI also
+cover parts of this ground. 45 seconds.
 :::
 
 
 
 ## What inequality offers
 
-1. **Coverage**: 18 functions across indices, decomposition, poverty, fiscal redistribution, and polarisation
-2. **Interface**: uniform `iq_` prefix; optional `weights` on every measure; S3 objects with print methods
-3. **Inference**: `ci = TRUE` on every index, with weights carried into the bootstrap; asymptotic intervals for the Gini, after Davidson (2009)\footnote{\scriptsize Davidson (2009), \textit{Reliable inference for the Gini index}, Journal of Econometrics 150(1).}
-4. **Negative incomes**: `negatives = "keep"` for net wealth on the measures defined for it
+1. **Measures**: Gini, Theil, Atkinson, income shares, Palma, percentile ratios, Lorenz curves, group decomposition, poverty
+2. **Interface**: one prefix, `iq_`, and the same arguments everywhere, `weights` included
+3. **Intervals**: the method Davidson (2009) recommends for the Gini, extended to weights and to the other measures\footnote{\scriptsize Davidson (2009), \textit{Reliable inference for the Gini index}, Journal of Econometrics 150(1).}
+4. **Zeros**: accepted wherever the measure is defined; negative values only on request
 
 \vspace{0.5em}
 
-Development version 0.2.2.9000, which corrects errors in the CRAN release, 0.2.2. Pure R, no network access; tests use `ineq` as a reference.
+These slides describe development version 0.2.2.9000. The release on CRAN, 0.2.2, has more functions and less reliable intervals.
 
 ::: notes
-Intervals and negative incomes came in 0.2.0, after comments from
-Frank Cowell and Emmanuel Flachaire. The Lorenz curve, the group
-decomposition, and the growth incidence curve have no intervals. The
-bootstrap is not the safer choice for heavy-tailed incomes: in the
-paper's simulations the asymptotic interval covers the true Gini more
-often. Emphasise the weights argument:
-it is the usability advantage over ineq. 45 seconds.
+The Lorenz curve and the group decomposition have no intervals.
+45 seconds.
 :::
 
 
@@ -114,16 +136,48 @@ it is the usability advantage over ineq. 45 seconds.
 
 \vspace{-0.4em}
 
-{\footnotesize\itshape Three lognormal samples ($n = 2000$) with Gini 0.20, 0.43, and 0.69.}
+{\footnotesize\itshape Three lognormal samples ($n = 2000$) with Gini `r num("gini_low")`, `r num("gini_mid")` and `r num("gini_high")`.}
 ```
 
 ::: notes
-Nested Lorenz curves show the ordering at a glance; the Gini is twice
-the area between each curve and the diagonal. 25 seconds.
+The Gini is twice the area between each curve and the diagonal.
+25 seconds.
 :::
 
 
-## Inference: how wide is a Gini interval?
+## Intervals: how often are they right?
+
+A 95% interval should hold the true value 95 times in 100. Out of 1,000 simulated samples, in per cent:
+
+```{=latex}
+\vspace{0.2em}
+\begin{center}
+\small
+\begin{tabular}{lrrrrrrrr}
+ & \multicolumn{4}{c}{Lognormal} & \multicolumn{4}{c}{Heavy tail} \\
+People & 30 & 50 & 200 & 1000 & 30 & 50 & 200 & 1000 \\
+\hline
+Gini, percentile bootstrap & `r row("Gini, percentile bootstrap", "Lognormal")` & `r row("Gini, percentile bootstrap", "Heavy tail")` \\
+\textbf{Gini, this package} & `r row("Gini", "Lognormal")` & `r row("Gini", "Heavy tail")` \\
+Theil T & `r row("Theil T", "Lognormal")` & `r row("Theil T", "Heavy tail")` \\
+Palma ratio & `r row("Palma ratio", "Lognormal")` & `r row("Palma ratio", "Heavy tail")` \\
+Poverty headcount & `r row("Poverty headcount", "Lognormal")` & `r row("Poverty headcount", "Heavy tail")` \\
+Top 1\% share & `r row("Top 1% share", "Lognormal")` & `r row("Top 1% share", "Heavy tail")` \\
+\end{tabular}
+\end{center}
+\vspace{0.2em}
+```
+
+The studentised bootstrap repairs most of the shortfall for the Gini. Nothing repairs the top 1% share of a small sample, so the package warns.
+
+::: notes
+The percentile bootstrap was the default until this version. Heavy tail
+is log-logistic with shape 2.5. The paper has every measure, with and
+without weights. 60 seconds.
+:::
+
+
+## Intervals: how wide are they?
 
 ```{=latex}
 \begin{center}
@@ -132,17 +186,16 @@ the area between each curve and the diagonal. 25 seconds.
 
 \vspace{-0.4em}
 
-{\footnotesize\itshape Mean width of the 95\% bootstrap interval: 0.12 Gini points at $n = 100$, 0.018 at $n = 5000$.}
+{\footnotesize\itshape Mean width of the 95\% interval for the Gini: `r num("width_100")` with 100 people, `r num("width_5000", 3)` with 5,000.}
 ```
 
 ::: notes
-At 100 observations the interval is often wider than the effect an
-applied economist is trying to detect. 40 lognormal draws at each
-sample size, 400 replications each. 25 seconds.
+40 lognormal samples at each size, 399 bootstrap samples each.
+25 seconds.
 :::
 
 
-## Decomposition: Bourguignon between-within
+## Decomposition: between and within groups
 
 ```{=latex}
 \begin{center}
@@ -151,32 +204,12 @@ sample size, 400 replications each. 25 seconds.
 
 \vspace{-0.4em}
 
-{\footnotesize\itshape Theil T across three grouping scenarios: the between-group share rises from 0.6\% to 45\%.}
+{\footnotesize\itshape Theil T for three sets of groups: the part between groups rises from `r pct("between_small")`\% to `r pct("between_large", 0)`\%.}
 ```
 
 ::: notes
-Theil T is additively decomposable; the Gini is not. Same
-within-group dispersion in each scenario, wider spread of group means
-from left to right. 25 seconds.
-:::
-
-
-## Poverty and growth: growth incidence curve
-
-```{=latex}
-\begin{center}
-\includegraphics[height=0.65\textheight]{figures/fig4_gic.pdf}
-\end{center}
-
-\vspace{-0.4em}
-
-{\footnotesize\itshape Synthetic panel, total growth at percentiles 2.5 to 97.5. Growth is higher at higher percentiles, so inequality rises.}
-```
-
-::: notes
-Ravallion-Chen (2003). The dashed line is the average of the percentile
-growth rates, not growth in mean income; a curve below it at low
-percentiles signals growth that favoured higher incomes. 25 seconds.
+Theil T splits exactly; the Gini does not in general. The spread inside
+each group is the same in all three. 25 seconds.
 :::
 
 
@@ -200,9 +233,9 @@ A_\varepsilon = 1 - \frac{1}{\bar{x}} \left[\frac{1}{n} \sum_{i=1}^{n} x_i^{\,1-
 \end{equation*}
 
 ::: notes
-Three equations. Do not read them aloud. The Gini is rank-based,
-Theil is decomposable, Atkinson is welfare-grounded: they answer
-different questions. 60 seconds.
+Three equations. Do not read them aloud. Theil splits between and within
+groups, Atkinson starts from social welfare: they answer different
+questions. 60 seconds.
 :::
 
 
@@ -212,35 +245,31 @@ different questions. 60 seconds.
 ::: columns
 ::: {.column width="58%"}
 
-Function families:
+- **Indices**: `iq_gini()`, `iq_theil()`, `iq_atkinson()`
+- **Shares and ratios**: `iq_shares()`, `iq_palma()`, `iq_percentile_ratio()`, `iq_lorenz()`
+- **Groups**: `iq_decompose()`
+- **Poverty**: `iq_poverty()` for the headcount, gap and severity
+- **Overview**: `iq_compare()` for nine measures at once
+- **Made-up data**: `iq_sample_data()`
 
-- **Indices**: Gini, S-Gini, Theil (T, L), Atkinson, Kolm, Palma, Hoover, percentile ratios
-- **Distribution**: Lorenz curves; income shares (bottom 50, P50 to P90, P90 to P99, top 1)
-- **Decomposition**: Bourguignon between-within; concentration index (Erreygers, Wagstaff)
-- **Poverty**: FGT ($\alpha = 0, 1, 2$), Sen, Watts; growth incidence
-- **Redistribution**: Kakwani; Reynolds-Smolensky; redistributive effect
-- **Polarisation**: Wolfson
-
-Imports: `cli`, `grDevices`, `graphics`, `stats`. \mbox{R $\geq$ 4.1.0.}
+Imports: `cli`, `graphics`, `rlang`, `stats`. \mbox{R $\geq$ 4.1.0.}
 
 :::
 ::: {.column width="40%"}
 
-\begin{block}{Uniform interface}
+\begin{block}{One interface}
 Every measure:
 
 \texttt{iq\_*(x, ..., weights)}
 
-Returns an S3 object with a \texttt{print()} method. For the indices, \texttt{ci = TRUE} adds confidence limits.
+Returns a list with a \texttt{print()} method. \texttt{ci = TRUE} adds an interval, except for the Lorenz curve and the group decomposition.
 \end{block}
 
 :::
 :::
 
 ::: notes
-Left lists the families. iq_kakwani() returns both the
-Reynolds-Smolensky index and the redistributive effect; the two
-coincide only when the tax causes no reranking. 45 seconds.
+Everything the package exports is on this slide. 45 seconds.
 :::
 
 
@@ -251,34 +280,42 @@ coincide only when the tax causes no reranking. 45 seconds.
 library(inequality)
 d <- iq_sample_data("grouped")   # income, group, weight
 
-# Four diagnostics on the same weighted data
+# Four questions about the same weighted data
 g   <- iq_gini(d$income, weights = d$weight, ci = TRUE)
 dec <- iq_decompose(d$income, d$group, weights = d$weight)
 pov <- iq_poverty(d$income, line = 20000, weights = d$weight)
 cmp <- iq_compare(d$income, weights = d$weight, ci = TRUE)
 ```
 
+```{r, include = FALSE}
+d <- iq_sample_data("grouped")
+g   <- iq_gini(d$income, weights = d$weight, ci = TRUE)
+dec <- iq_decompose(d$income, d$group, weights = d$weight)
+pov <- iq_poverty(d$income, line = 20000, weights = d$weight)
+cmp <- iq_compare(d$income, weights = d$weight, ci = TRUE)
+stopifnot(nrow(cmp$table) == 9)
+```
+
 \footnotesize
-`iq_compare()` reports twelve measures with an interval on each from one resampling loop. Set a seed to reproduce the bootstrap.
+`iq_compare()` gives nine measures with an interval for each. Call `set.seed()` first to get the same limits again.
 
 ::: notes
-Live-read the code. Four calls, one weights argument throughout.
-60 seconds.
+Read the code live. Four calls, one weights argument. 60 seconds.
 :::
 
 
 
 ## Case study: which population is more unequal?
 
-**Data.** Two synthetic samples of 3000: a single lognormal, and an 85/15 mixture of a moderate lognormal with a high-mean, high-variance tail. Gini 0.41 and 0.56.
+**Data.** Two made-up samples of 3,000: one lognormal, and one in which 85% of people have fairly similar incomes and 15% have higher and much more varied ones. The Ginis are `r num("gini_ln")` and `r num("gini_mx")`.
 
 **Question.** *How much more unequal is the mixture, and does the answer depend on how much weight we put on the bottom?*
 
-**Why this case.** Different indices weight different parts of the distribution. A claim that population A is more unequal than B is incomplete until the index is named.
+**Why this case.** Each index weights parts of the distribution differently. A claim that population A is more unequal than B is incomplete until the index is named.
 
 ::: notes
-Setup only. The Atkinson index makes inequality aversion an explicit
-parameter, so it is the natural device. 30 seconds.
+Setup only. The Atkinson index makes aversion to inequality an explicit
+number, so it is the natural device. 30 seconds.
 :::
 
 
@@ -292,33 +329,30 @@ parameter, so it is the natural device. 30 seconds.
 
 \vspace{-0.4em}
 
-{\footnotesize\itshape Atkinson index over aversion $\varepsilon$. The mixture is 2.1 times the lognormal at $\varepsilon = 0.5$, 1.3 times at $\varepsilon = 2$.}
+{\footnotesize\itshape Atkinson index over aversion $\varepsilon$. The mixture is `r num("ratio_05", 1)` times the lognormal at $\varepsilon = 0.5$ and `r num("ratio_2", 1)` times at $\varepsilon = 2$.}
 ```
 
 ::: notes
-The money slide. The mixture scores higher at every epsilon shown. But
-by how much depends on epsilon: 2.1 times at 0.5, 1.3 times at 2. The mixture's
-extra inequality sits in its upper tail (top 1 per cent share 17.6
-against 5.8 per cent); higher aversion weights the bottom, where the
-two differ less. The Lorenz curves cross in the poorest 2.4 per cent, so
-even the sign depends on the index: the ranking reverses once epsilon
-passes about 4.6, though that rests on a handful of very low incomes. iq_compare() puts the standard set side by side. 90 seconds.
+The main slide. The mixture's extra inequality is at the top (a top 1 per
+cent share of `r pct("top1_mx")` against `r pct("top1_ln")` per cent). Higher
+aversion weights the bottom, where the two differ less. The Lorenz curves
+cross among the poorest `r pct("crossing")` per cent, so even the order depends
+on the index: it reverses once epsilon passes `r num("reversal", 1)`, though that
+rests on a handful of very low incomes. 90 seconds.
 :::
 
 
 
 ## What inequality does not do
 
-- **Measurement, not survey design**: no replicate-weight or Taylor-series variance; pair with `survey`, `srvyr`, or `convey`
-- **Bootstrap assumes independent draws**: weights carried, but not clustering or stratification, so intervals from clustered designs are too narrow; very uneven weights also narrow them
-- **No top-coding correction**: Pareto tail interpolation is the user's job
-- **No national-accounts reconciliation** in the DINA style
-- **Pure R**: linked employer-employee panels would run faster in compiled code
+- **Survey design**: intervals allow for weights but not for clusters or strata; use `convey`
+- **Small samples and heavy tails**: some intervals still fall short, and the paper says where
+- **Missing rich people**: no correction for top-coding, or for people who do not answer surveys
+- **National accounts**: no reconciliation of survey incomes with national totals
 
 ::: notes
-Honest limitations. Planned additions: design-based variance for
-clustered and stratified samples, DINA-style helpers, and compiled code
-for large panels. 45 seconds.
+Honest limits. The package warns when a sample is too small for its
+intervals. 45 seconds.
 :::
 
 
@@ -334,9 +368,6 @@ for large panels. 45 seconds.
 \texttt{charles.f.coverdale@gmail.com}\\
 \texttt{github.com/charlescoverdale/inequality}\\
 \texttt{charlescoverdale.github.io/publications}
-\vspace{0.9em}
-
-\textbf{Acknowledgements.} Thanks to Frank Cowell and Emmanuel Flachaire for comments on version 0.1.0, which led to confidence intervals beyond the Gini and support for negative incomes, and to the CRAN maintainers.
 ```
 
 :::
@@ -347,13 +378,12 @@ for large panels. 45 seconds.
 
 \vspace{0.3em}
 
-{\footnotesize\itshape Scan for paper PDF}
+{\footnotesize\itshape Scan for the paper}
 \end{center}
 
 :::
 :::
 
 ::: notes
-Close cleanly. Name, email, GitHub, publications. Point at the QR
-code. Open for questions.
+Point at the QR code. Open for questions.
 :::
