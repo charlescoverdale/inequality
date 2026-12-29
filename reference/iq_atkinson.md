@@ -103,9 +103,11 @@ At a high `epsilon` the index rests on a few of the lowest incomes, and
 most samples hold too few of them. The value from a sample is then
 usually too low and its interval too narrow, even with thousands of
 people. How high is too high depends on how common very low incomes are.
-In tests with a lognormal and a log-logistic population it went wrong
-somewhere between 2 and 4, and with `ci = TRUE` the function warns above
-2. See
+Where few people have next to nothing, it went wrong somewhere between 2
+and 4 in tests. Where many do, the interval already fails at 2, and in
+the worst cases at 1.75. With `ci = TRUE` the function warns when very
+low incomes in `x` are too common for the `epsilon` you chose, and
+always above 2. See
 [iq_intervals](https://charlescoverdale.github.io/inequality/reference/iq_intervals.md).
 
 ## References

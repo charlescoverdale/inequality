@@ -90,15 +90,20 @@ These faults are in version 0.2.2:
     The 95% interval for P99/P50 with 50 people was right about 60% of
     the time
   - `epsilon` is above 2 in
-    [`iq_atkinson()`](https://charlescoverdale.github.io/inequality/reference/iq_atkinson.md).
-    For Atkinson (3) and incomes with a heavy tail the interval was
-    right 72% of the time, even with 1,000 people
+    [`iq_atkinson()`](https://charlescoverdale.github.io/inequality/reference/iq_atkinson.md),
+    or above 1 when very low incomes are common in your data. For
+    Atkinson (3) and incomes with a heavy tail the interval was right
+    72% of the time, even with 1,000 people. For Atkinson (2) it was
+    right 68% where 3% of people had less than a tenth of the median
+    income
   - fewer than about 10 people are in a part of
     [`iq_shares()`](https://charlescoverdale.github.io/inequality/reference/iq_shares.md),
     at either end, or below the poverty line. Uneven weights count as
     fewer people
 
-  Not every bad interval gets a warning.
+  [`iq_compare()`](https://charlescoverdale.github.io/inequality/reference/iq_compare.md)
+  warns about its percentile ratios as well. Not every bad interval gets
+  a warning.
   [`?iq_intervals`](https://charlescoverdale.github.io/inequality/reference/iq_intervals.md)
   says which do not.
 

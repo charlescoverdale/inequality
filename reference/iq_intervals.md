@@ -168,12 +168,25 @@ population without weights.
   warns when fewer than 3 people are beyond a percentile, or more for a
   level above 95%.
 
-- **The Atkinson index with `epsilon` above 2.** It rests on the very
-  lowest incomes. For Atkinson (3) and the heavy tail, which has many
-  incomes near zero, the interval was right 72% of the time with 1,000
-  people, no better than with 30.
+- **The Gini when very high incomes are more common than in these
+  tables.** In a log-logistic population with shape 1.5 the interval was
+  right 80% of the time with 200 people, 85% with 1,000 and 84% with
+  5,000. There is no warning for this.
+
+- **The Atkinson index with a high `epsilon`.** It rests on the very
+  lowest incomes. For Atkinson (3) and the heavy tail the interval was
+  right 72% of the time with 1,000 people, no better than with 30. Where
+  very low incomes are more common, 2 is too high as well. In two Dagum
+  populations, where 1.4% and 3.3% of people have less than a tenth of
+  the median income, the interval for Atkinson (2) was right 86% and 68%
+  of the time with 1,000 people, and 88% and 68% with 5,000. In the
+  tables above 0.2% and 0.3% have so little. Atkinson (1.5) did well in
+  all four.
   [`iq_atkinson()`](https://charlescoverdale.github.io/inequality/reference/iq_atkinson.md)
-  always warns above 2.
+  always warns above 2, and from 1 to 2 when too many of the lowest
+  tenth of incomes in your sample are close to zero for the `epsilon`
+  you chose. For Atkinson (2) it did so in at least 80% of samples from
+  the first Dagum population and 98% from the second.
 
 - **Poverty** when fewer than about 10 people in the sample are below
   the line.
