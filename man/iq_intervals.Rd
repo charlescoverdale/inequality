@@ -41,13 +41,76 @@ does that.
 
 With weights, the correction to the Gini is 1 / (1 - S), where S is the sum of
 the squared shares of the total weight. With equal weights that is Davidson's
-n / (n - 1). The step to unequal weights is this package's own. The last two
-columns of the table test it.
+n / (n - 1). The step to unequal weights is this package's own. The second table
+below tests it.
 }
 
 \section{How often they were right}{
 
-To be filled by paper/coverage.R.
+The tables show how often, in percent, a 95\% interval held the true value, by the
+number of people in the sample. Each figure comes from 1,000 samples, so it can be
+off by a point or two. The lognormal population has a Gini of 0.43. The other is
+log-logistic with shape 2.5 and a Gini of 0.40, and very high incomes are more common
+in it. The poverty line is the 20th percentile. A sample that gave no interval counts
+as a miss.
+
+\tabular{lrrrrrrrr}{
+\tab Lognormal \tab  \tab  \tab  \tab Heavy tail \tab  \tab  \tab  \cr
+People \tab 30 \tab 50 \tab 200 \tab 1000 \tab 30 \tab 50 \tab 200 \tab 1000 \cr
+Gini \tab 92 \tab 94 \tab 93 \tab 94 \tab 90 \tab 90 \tab 92 \tab 93 \cr
+Theil T \tab 88 \tab 91 \tab 92 \tab 94 \tab 77 \tab 78 \tab 82 \tab 87 \cr
+Theil L \tab 94 \tab 94 \tab 94 \tab 94 \tab 91 \tab 89 \tab 91 \tab 92 \cr
+Atkinson (0.5) \tab 93 \tab 93 \tab 93 \tab 94 \tab 86 \tab 85 \tab 89 \tab 90 \cr
+Hoover \tab 94 \tab 93 \tab 94 \tab 94 \tab 90 \tab 90 \tab 92 \tab 93 \cr
+Palma ratio \tab 91 \tab 93 \tab 93 \tab 94 \tab 86 \tab 88 \tab 92 \tab 92 \cr
+Bottom 50\% share \tab 95 \tab 94 \tab 94 \tab 95 \tab 93 \tab 92 \tab 93 \tab 94 \cr
+P50-P90 share \tab 85 \tab 89 \tab 91 \tab 94 \tab 79 \tab 83 \tab 89 \tab 91 \cr
+P90-P99 share \tab 88 \tab 91 \tab 94 \tab 95 \tab 86 \tab 92 \tab 94 \tab 95 \cr
+Top 1\% share \tab 55 \tab 57 \tab 80 \tab 93 \tab 41 \tab 48 \tab 76 \tab 89 \cr
+P90/P10 \tab 96 \tab 97 \tab 97 \tab 96 \tab 97 \tab 96 \tab 97 \tab 96 \cr
+Poverty headcount \tab 97 \tab 96 \tab 98 \tab 95 \tab 96 \tab 95 \tab 96 \tab 94 \cr
+Poverty gap \tab 94 \tab 97 \tab 96 \tab 96 \tab 93 \tab 98 \tab 96 \tab 95 \cr
+Poverty severity \tab 94 \tab 96 \tab 96 \tab 96 \tab 91 \tab 96 \tab 96 \tab 95 \cr
+}
+
+With weights, in samples where the chance of answering rises with income and varies
+from person to person, and the weight is one over that chance:
+
+\tabular{lrrrrrrrr}{
+\tab Lognormal \tab  \tab  \tab  \tab Heavy tail \tab  \tab  \tab  \cr
+People \tab 30 \tab 50 \tab 200 \tab 1000 \tab 30 \tab 50 \tab 200 \tab 1000 \cr
+Gini \tab 93 \tab 95 \tab 94 \tab 95 \tab 92 \tab 93 \tab 95 \tab 94 \cr
+Theil T \tab 91 \tab 92 \tab 92 \tab 94 \tab 82 \tab 84 \tab 86 \tab 89 \cr
+Theil L \tab 94 \tab 94 \tab 94 \tab 95 \tab 91 \tab 93 \tab 94 \tab 94 \cr
+Atkinson (0.5) \tab 92 \tab 94 \tab 94 \tab 94 \tab 88 \tab 90 \tab 91 \tab 92 \cr
+Hoover \tab 94 \tab 95 \tab 95 \tab 95 \tab 92 \tab 93 \tab 95 \tab 94 \cr
+Palma ratio \tab 92 \tab 94 \tab 94 \tab 94 \tab 90 \tab 91 \tab 94 \tab 94 \cr
+Bottom 50\% share \tab 94 \tab 96 \tab 95 \tab 94 \tab 93 \tab 94 \tab 95 \tab 95 \cr
+P50-P90 share \tab 88 \tab 90 \tab 91 \tab 93 \tab 81 \tab 85 \tab 91 \tab 93 \cr
+P90-P99 share \tab 91 \tab 95 \tab 96 \tab 95 \tab 90 \tab 95 \tab 94 \tab 94 \cr
+Top 1\% share \tab 57 \tab 58 \tab 82 \tab 93 \tab 47 \tab 54 \tab 82 \tab 90 \cr
+P90/P10 \tab 95 \tab 97 \tab 96 \tab 95 \tab 95 \tab 97 \tab 97 \tab 97 \cr
+Poverty headcount \tab 94 \tab 96 \tab 94 \tab 96 \tab 93 \tab 95 \tab 96 \tab 95 \cr
+Poverty gap \tab 82 \tab 96 \tab 95 \tab 95 \tab 81 \tab 97 \tab 96 \tab 96 \cr
+Poverty severity \tab 81 \tab 95 \tab 96 \tab 96 \tab 81 \tab 95 \tab 96 \tab 96 \cr
+}
+
+The percentile bootstrap, which earlier versions used, held the true Gini 79\% of the time with 30 people and 91\% with 200, in the lognormal population.
+}
+
+\section{When to be careful}{
+
+\itemize{
+\item \strong{Theil T}, and any generalised entropy index with a higher alpha, when the top incomes have a heavy tail. With 1,000 people the interval was still right only 87\% of the time.
+\item \strong{The share of a small group at the top.} The top 1\% of 200 people is 2 people, and the interval was right 80\% (lognormal) and 76\% (heavy tail) of the time. With 1,000 people, and so 10 at the top, it was 93\% and 89\%, and with 5,000 it was 94\% and 91\%. \code{iq_shares()} warns below about 10.
+\item \strong{Poverty} when fewer than about 10 people in the sample are below the line.
+}
+
+The functions warn below 30 people for the Gini, Theil L, the Hoover index, percentile
+ratios and poverty, and below 200 for everything else. From there up, and apart from the
+cases above, every interval was right at least 89\% of the time. Uneven weights count
+as fewer people: the number is the sum of the weights, squared, over the sum of the
+squared weights.
 }
 
 \references{

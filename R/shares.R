@@ -12,7 +12,7 @@
 #' The top 1% of a small sample is a handful of people, and the very rich are
 #' often missing from it, so the share comes out too low and its interval too
 #' narrow. The function warns when a part stands for less than one person, and
-#' with `ci = TRUE` when the top part has fewer than 50.
+#' with `ci = TRUE` when the top part has fewer than about 10.
 #'
 #' With `negatives = "keep"`, a part can have a negative share and others more
 #' than 100%. The function warns when values are negative. If total income is
@@ -84,10 +84,10 @@ iq_shares <- function(x, weights = NULL,
   }
 
   if (ci) {
-    if (people[length(people)] < 50 - 1e-6 && !anyNA(shares$income_share)) {
+    if (people[length(people)] < 10 - 1e-6 && !anyNA(shares$income_share)) {
       top <- shares$segment[nrow(shares)]
       cli_warn(c("The interval for {.val {top}} is too narrow: it rests on about {round(people[length(people)], 1)} people.",
-                 "i" = "Take 50 or more, or a wider top part. See {.code ?iq_intervals}."))
+                 "i" = "It needs about 10. Take a wider top part, or see {.code ?iq_intervals}."))
     }
     i <- .intervals(d, parts, R, level,
                     least = if (any_negative) -Inf else 0,

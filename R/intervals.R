@@ -169,8 +169,8 @@
 #'
 #' With weights, the correction to the Gini is 1 / (1 - S), where S is the sum of
 #' the squared shares of the total weight. With equal weights that is Davidson's
-#' n / (n - 1). The step to unequal weights is this package's own. The last two
-#' columns of the table test it.
+#' n / (n - 1). The step to unequal weights is this package's own. The second table
+#' below tests it.
 #'
 #' @eval readLines("paper/tables/coverage-help.txt")
 #'

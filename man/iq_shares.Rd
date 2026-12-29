@@ -63,7 +63,7 @@ to 1.
 The top 1\% of a small sample is a handful of people, and the very rich are
 often missing from it, so the share comes out too low and its interval too
 narrow. The function warns when a part stands for less than one person, and
-with \code{ci = TRUE} when the top part has fewer than 50.
+with \code{ci = TRUE} when the top part has fewer than about 10.
 
 With \code{negatives = "keep"}, a part can have a negative share and others more
 than 100\%. The function warns when values are negative. If total income is

@@ -46,7 +46,9 @@ These faults are in version 0.2.2:
 ## Better intervals: results change
 
 * **Every interval has a new method, and most are wider.** The old one, a
-  percentile bootstrap, held the true value too rarely. NEWS-COVERAGE
+  percentile bootstrap, held the true value too rarely: 79% of the time for the
+  Gini of 30 lognormal incomes and 91% for 200, where it should be 95%. The new
+  one manages 92% and 93%.
   The Gini now follows Davidson (2009): a correction for small samples, his
   standard error, and a studentised bootstrap. The other measures use the same
   steps. Percentile ratios keep the percentile bootstrap, which works for them,
@@ -63,7 +65,7 @@ These faults are in version 0.2.2:
 * A warning says when a sample is too small for its interval: below 30 people for the
   Gini, Theil L, percentile ratios and poverty, and below 200 for the others. There is
   also one when fewer than 10 people are below the poverty line, or the top part in
-  `iq_shares()` rests on fewer than 50.
+  `iq_shares()`.
 
 * A measure that is `NA` has no interval. `iq_compare()` used to print one beside it.
 

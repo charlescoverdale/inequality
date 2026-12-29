@@ -1,0 +1,222 @@
+---
+output:
+  github_document:
+    html_preview: false
+    md_extensions: -implicit_figures
+---
+
+<!-- README.md is made from README.Rmd by data-raw/readme.R. Edit README.Rmd. -->
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = TRUE, fig.path = "man/figures/README-",
+                      dev.args = list(type = "cairo"))
+options(width = 100, cli.width = 80, cli.num_colors = 1, cli.unicode = FALSE)
+library(inequality)
+fmt <- function(x, d = 0) formatC(x, format = "f", digits = d, big.mark = ",")
+room <- c(rep(20000, 9), 1e6)
+
+cover <- read.csv("paper/rj_submit/tables/coverage.csv")
+held <- function(measure, n, population = "Lognormal") {
+  x <- cover$coverage[cover$measure == measure & cover$n == n &
+                        cover$population == population & !cover$weighted]
+  stopifnot(length(x) == 1)
+  fmt(x)
+}
+```
+
+# inequality
+
+<!-- badges: start -->
+[![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+<!-- badges: end -->
+
+Measure how unequal incomes are in R, with survey weights and an honest margin of error.
+
+## An average hides who gets what
+
+Nine people in a room earn GBP 20,000 each. The tenth earns GBP 1m. The average income in the room is GBP `r fmt(mean(room))`, and nobody there earns anything like it.
+
+Averages describe the middle of something. Inequality is about the shape of it: how much goes to the top, how far the bottom has fallen behind, and whether the gap runs between groups or inside them. Economists have worked on measuring that for over a century, and three things still trip people up:
+
+- **There is no single measure.** The Gini, the Palma ratio and the Atkinson index each weigh the top, middle and bottom differently, and they can disagree about which of two places is more unequal
+- **Surveys need weights.** Some people are more likely to answer than others, so each answer stands for a different number of people. Leave the weights out and you measure the survey, not the country
+- **The margin of error is hard to get right.** A few very high incomes decide much of the answer, and a sample often misses them. The usual bootstrap gives a "95%" interval for the Gini that holds the true value only `r held("Gini, percentile bootstrap", 50)`% of the time with 50 people
+
+`inequality` gives you the usual measures with one set of arguments. Every one takes weights. The intervals have been tested on simulated samples, and [the results](https://charlescoverdale.github.io/inequality/reference/iq_intervals.html) are published, including where they fall short.
+
+A [working paper](https://charlescoverdale.github.io/files/coverdale_inequality_2026.pdf) and slides describe the methods.
+
+## How is this different from what already exists?
+
+R has several good packages for this, and the right one depends on your data:
+
+- [ineq](https://CRAN.R-project.org/package=ineq) has the classic indices, Lorenz curves and poverty measures. It takes no survey weights for its indices and gives no intervals
+- [wINEQ](https://CRAN.R-project.org/package=wINEQ) takes weights, has a bootstrap, and covers many more indices than this package, including ones for ordered categories such as health ratings
+- [convey](https://CRAN.R-project.org/package=convey) works with the `survey` package. Use it if your sample is clustered or stratified and you know the design
+- `inequality` is for a plain column of incomes and a column of weights. It adds income shares and the split between and within groups to the usual indices, and its intervals follow the method that Davidson (2009) recommends for the Gini
+
+## Installation
+
+```r
+install.packages("inequality")
+
+# Or install the development version from GitHub
+# install.packages("devtools")
+devtools::install_github("charlescoverdale/inequality")
+```
+
+This page describes the development version, which has fewer functions than the one on CRAN and better intervals. The [change log](https://charlescoverdale.github.io/inequality/news/) says what to use in place of the functions that have gone.
+
+## Examples
+
+The examples use made-up data that come with the package: `r fmt(nrow(iq_sample_data("grouped")))` people in three groups, with weights that say how many people each one stands for.
+
+### 1. How unequal are these incomes?
+
+```{r gini}
+library(inequality)
+d <- iq_sample_data("grouped")
+
+set.seed(1)
+iq_gini(d$income, weights = d$weight, ci = TRUE)
+```
+
+```{r, include = FALSE}
+set.seed(1)
+g <- iq_gini(d$income, weights = d$weight, ci = TRUE)
+stopifnot(g$ci_upper - g$gini_corrected > g$gini_corrected - g$ci_lower)
+```
+
+The Gini runs from 0, where everyone has the same, towards 1, where one person has everything. The interval reaches further up than down, because a sample is more likely to miss a very high income than to have one too many.
+
+### 2. Who gets what?
+
+```{r shares}
+iq_shares(d$income, weights = d$weight)
+```
+
+```{r lorenz, fig.width = 5.5, fig.height = 5, dpi = 150, fig.cap = "", fig.alt = "Lorenz curve of the sample data, below a dashed line for equal incomes"}
+plot(iq_lorenz(d$income, weights = d$weight))
+```
+
+```{r, include = FALSE}
+s <- iq_shares(d$income, weights = d$weight)$shares$income_share
+top10 <- s[3] + s[4]
+stopifnot(top10 > s[1])
+```
+
+The chart lines people up from poorest to richest and adds up their income. The poorest half receive `r fmt(100 * s[1])`% of it. The richest tenth, the last two rows of the table added together, receive `r fmt(100 * top10)`%.
+
+### 3. Do other measures tell the same story?
+
+```{r compare}
+in_a <- d[d$group == "A", ]
+in_c <- d[d$group == "C", ]
+
+group_a <- iq_compare(in_a$income, weights = in_a$weight)$table
+group_c <- iq_compare(in_c$income, weights = in_c$weight)$table
+data.frame(measure = group_a$measure,
+           group_a = round(group_a$value, 2), group_c = round(group_c$value, 2))
+```
+
+```{r, include = FALSE}
+ratio <- setNames(group_c$value / group_a$value, group_a$measure)
+stopifnot(ratio > 1)
+```
+
+Group C is more unequal than group A on all nine. By how much depends on the question: its Gini is `r fmt(ratio[["Gini"]], 1)` times as high, and its Palma ratio, which sets the richest tenth against the poorest four tenths, `r fmt(ratio[["Palma ratio"]], 1)` times.
+
+### 4. Is the gap between groups or inside them?
+
+```{r decompose}
+iq_decompose(d$income, d$group, weights = d$weight)
+```
+
+```{r, include = FALSE}
+s <- iq_decompose(d$income, d$group, weights = d$weight)
+stopifnot(s$within / s$total > 0.6)
+```
+
+Average incomes differ a lot between the three groups. Even so, `r fmt(100 * s$within / s$total)`% of the inequality is among people in the same group. Closing the gaps between groups would leave most of it in place.
+
+### 5. How many people are poor?
+
+```{r poverty}
+set.seed(1)
+iq_poverty(d$income, line = 20000, weights = d$weight, ci = TRUE)
+```
+
+```{r, include = FALSE}
+p <- iq_poverty(d$income, line = 20000, weights = d$weight)
+unweighted <- iq_poverty(d$income, line = 20000)$headcount
+stopifnot(unweighted > p$headcount + 0.03)
+```
+
+About `r fmt(100 * p$headcount, 1)`% of people are below a line of 20,000. Without the weights it would look like `r fmt(100 * unweighted, 1)`%, because poorer people were more likely to answer this survey. The gap says how far below they are: their average shortfall, as a share of the line and counting everyone else as zero, is `r fmt(100 * p$gap, 1)`%.
+
+## Functions
+
+### Indices
+
+| Function | What it gives you |
+|---|---|
+| `iq_gini()` | Gini coefficient |
+| `iq_theil()` | Theil T, Theil L and other generalised entropy indices |
+| `iq_atkinson()` | Atkinson index, for a chosen aversion to inequality |
+| `iq_compare()` | Nine measures in one table |
+
+### Shares and ratios
+
+| Function | What it gives you |
+|---|---|
+| `iq_shares()` | Share of income going to each part of the population |
+| `iq_lorenz()` | Lorenz curve, with a plot |
+| `iq_palma()` | Palma ratio: the richest 10% over the poorest 40% |
+| `iq_percentile_ratio()` | P90/P10, P80/P20 or any other pair |
+
+### Groups and poverty
+
+| Function | What it gives you |
+|---|---|
+| `iq_decompose()` | Inequality between and within groups |
+| `iq_poverty()` | Poverty headcount, gap and severity |
+
+### Sample data
+
+| Function | What it gives you |
+|---|---|
+| `iq_sample_data()` | Made-up incomes and weights to try things on |
+
+### Good to know
+
+- **Getting at the numbers.** Each function returns a list. `iq_gini(x)$gini` is the number itself, and `iq_compare(x)$table` a data frame
+- **Intervals.** Add `ci = TRUE`. The Lorenz curve and the group split have none. The bootstrap is random, so call `set.seed()` first if you need the same limits again
+- **How far to trust them.** In samples of 200 lognormal incomes, 95% intervals held the true Gini `r held("Gini", 200)`% of the time and the true top 1% share `r held("Top 1% share", 200)`%. The package warns when a sample is too small. `?iq_intervals` has the full table
+- **Zeros** are accepted wherever the measure is defined. Theil L and the Atkinson index at 1 or more need every income to be above zero
+- **Negative values,** such as net debts, stop with an error unless you set `negatives = "keep"`
+- **Missing values** stop with an error unless you set `na.rm = TRUE`
+
+## Academic references
+
+- Bourguignon, F. (1979). Decomposable Income Inequality Measures. *Econometrica*, 47(4), 901-920. [doi:10.2307/1914138](https://doi.org/10.2307/1914138)
+- Davidson, R. (2009). Reliable inference for the Gini index. *Journal of Econometrics*, 150(1), 30-40. [doi:10.1016/j.jeconom.2008.11.004](https://doi.org/10.1016/j.jeconom.2008.11.004)
+- Davidson, R. and Flachaire, E. (2007). Asymptotic and bootstrap inference for inequality and poverty measures. *Journal of Econometrics*, 141(1), 141-166. [doi:10.1016/j.jeconom.2007.01.009](https://doi.org/10.1016/j.jeconom.2007.01.009)
+- Foster, J., Greer, J. and Thorbecke, E. (1984). A Class of Decomposable Poverty Measures. *Econometrica*, 52(3), 761-766. [doi:10.2307/1913475](https://doi.org/10.2307/1913475)
+
+## Related packages
+
+| Package | What it adds |
+|---|---|
+| [readoecd](https://github.com/charlescoverdale/readoecd) | Official Gini coefficients for OECD countries |
+| [hmrc](https://github.com/charlescoverdale/hmrc) | UK taxpayers and tax by band of income |
+| [ato](https://github.com/charlescoverdale/ato) | Australian incomes and tax by postcode and occupation |
+| [inflationkit](https://github.com/charlescoverdale/inflationkit) | Measures of inflation, for incomes in more than one year |
+
+## Licence
+
+MIT. Please report problems at [GitHub Issues](https://github.com/charlescoverdale/inequality/issues).
+
+## Keywords
+
+inequality, Gini, Theil, Atkinson, Lorenz curve, Palma ratio, income shares, poverty, headcount, decomposition, income distribution, wealth, survey weights, confidence intervals, bootstrap
