@@ -63,10 +63,11 @@ data:
 - [convey](https://CRAN.R-project.org/package=convey) works with the
   `survey` package. Use it if your sample is clustered or stratified and
   you know the design
-- `inequality` is for a plain column of incomes and a column of weights.
-  It puts income shares, poverty and the split between and within groups
-  beside the usual indices, and its intervals follow the method that
-  Davidson (2009) recommends for the Gini
+
+We built `inequality` for the most common case, a column of incomes and
+a column of weights. It puts income shares, poverty and the split
+between and within groups beside the usual indices, and its intervals
+follow the method that Davidson (2009) recommends for the Gini.
 
 ## Installation
 
