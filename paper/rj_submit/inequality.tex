@@ -294,10 +294,21 @@ with 5,000 they are 94.4 and
 91.1. The ratio of P99 to P50 has the same trouble in
 smaller samples: 66.4 per cent with 50 lognormal incomes.
 
-Third, the Atkinson index with a high \(\varepsilon\) rests on the lowest incomes. The log-logistic
-population has many incomes near zero, and at \(\varepsilon = 3\) the interval holds the true value
+Third, the Atkinson index with a high \(\varepsilon\) rests on the lowest incomes. With the
+log-logistic population and \(\varepsilon = 3\) the interval holds the true value
 71.8 per cent of the time with 1,000 people, no better
-than with 30.
+than with 30. How high is too high depends on how common very low incomes are. The standard error
+needs the mean of \(x^{2 - 2\varepsilon}\). If the share of people with less than \(x\) goes as \(x^k\)
+near zero, that mean exists only when \(\varepsilon < 1 + k/2\). The log-logistic population has
+\(k = 2.5\), so its limit is 2.25. In Dagum populations with \(k = 1.6\) and \(k = 1.2\), where
+1.4 and
+3.3 per cent of people have less than a tenth of
+the median income, the interval already fails at \(\varepsilon = 2\). It holds the true value
+86.1 and 67.8 per cent of the
+time with 1,000 people, and 87.8 and
+68.3 per cent with 5,000. At \(\varepsilon = 1.5\) it holds
+93.1 and
+93.7 per cent of the time with 1,000.
 
 With weights, it matters who answers the survey. Table \ref{tab:weighted} uses samples of 200
 people and four kinds of survey. The weight is always one over the chance of answering.
@@ -385,7 +396,8 @@ The functions warn below 30 people for the Gini, Theil L, the Hoover index, perc
 and poverty, and below 200 for everything else. They count uneven weights as fewer people. They also warn
 when the highest incomes have large weights and the sample is small for that, when fewer than 3 people lie beyond a percentile
 (for a 95 per cent interval), when \(\varepsilon\) is above 2, and when fewer than about 10 people are in a part of the
-income shares or below the poverty line. Leave out Theil T, P99/P50, the top 1 per cent and
+income shares or below the poverty line. For an \(\varepsilon\) between 1 and 2 they estimate \(k\)
+from the lowest tenth of incomes, as in \citet{hill1975simple}, and warn when it is below \(2\varepsilon - 2\). Leave out Theil T, P99/P50, the top 1 per cent and
 \(\varepsilon = 3\). Then, wherever fewer than half of the samples gave a warning, the intervals
 held the true value at least 88 per cent of the time without
 weights and 87 per cent with them, except in the steep survey
@@ -537,7 +549,7 @@ follows R's random number stream: call \code{set.seed()} first to get the same l
 \section*{Changes since earlier versions}\label{changes-since-earlier-versions}
 \addcontentsline{toc}{section}{Changes since earlier versions}
 
-This version replaces those of 5 and 26 December 2026 and an earlier one of 29 December.
+This version replaces those of 5 and 26 December 2026 and two earlier ones of 29 December.
 Since the first two, the package has been cut from 18 functions to
 11, and its intervals have changed.
 
@@ -562,10 +574,13 @@ Since the first two, the package has been cut from 18 functions to
   Table \ref{tab:compare} now uses survey weights, so its values differ from before. Without
   weights, all nine are the same as in the version of 26 December.
 \item
-  The versions of 26 and 29 December said that the order of the two populations in the case
+  The version of 26 December and the first of 29 December said that the order of the two populations in the case
   study reverses at a high \(\varepsilon\). That was wrong: only the samples do so.
 \item
-  The earlier version of 29 December tested weights in one case, where richer people answer
+  No earlier version said that the interval for the Atkinson index can already fail at
+  \(\varepsilon = 2\).
+\item
+  The first version of 29 December tested weights in one case, where richer people answer
   more often, and said that weights make little difference. In the opposite case they
   matter much more, as Table \ref{tab:weighted} shows.
 \item

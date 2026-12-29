@@ -77,13 +77,13 @@ iq_percentile_ratio <- function(x, weights = NULL, upper = 90, lower = 10,
 # (1 - k / n)^n, about exp(-k), and the interval then cannot reach the true value.
 # That alone uses up the allowed errors, 1 - level, unless k is above
 # log(1 / (1 - level)): 3 people for 95% and 5 for 99%.
-.warn_beyond <- function(s, probs, level, call = caller_env()) {
+.warn_beyond <- function(s, probs, level, what = "This interval", call = caller_env()) {
   beyond <- c(.people_in(s, 0, probs[1L]), .people_in(s, probs[2L], 1))
   needs <- ceiling(log(1 / (1 - level)))
   if (min(beyond) >= needs - 1e-6) return(invisible())
   side <- which.min(beyond)
   at <- 100 * probs[side]
-  cli_warn(c("This interval is too narrow: it has only about {signif(beyond[side], 2)} people {c('below', 'above')[side]} P{at}.",
+  cli_warn(c("{what} is too narrow: it has only about {signif(beyond[side], 2)} people {c('below', 'above')[side]} P{at}.",
              "i" = "It needs about {needs}. The interval cannot go past the {c('lowest', 'highest')[side]} income in the data. See {.code ?iq_intervals}."),
            call = call)
 }

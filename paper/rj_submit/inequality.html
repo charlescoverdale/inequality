@@ -152,6 +152,7 @@ margin-left: 2em;
   <meta name="citation_reference" content="citation_title=Asymptotic and bootstrap inference for inequality and poverty measures;citation_volume=141;citation_doi=10.1016/j.jeconom.2007.01.009;citation_author=Russell Davidson;citation_author=Emmanuel Flachaire" />
   <meta name="citation_reference" content="citation_title=Distribution-free statistical inference with Lorenz curves and income shares;citation_volume=50;citation_doi=10.2307/2297772;citation_author=Charles M. Beach;citation_author=Russell Davidson" />
   <meta name="citation_reference" content="citation_title=Probable inference, the law of succession, and statistical inference;citation_volume=22;citation_doi=10.1080/01621459.1927.10502953;citation_author=Edwin B. Wilson" />
+  <meta name="citation_reference" content="citation_title=A simple general approach to inference about the tail of a distribution;citation_volume=3;citation_doi=10.1214/aos/1176343247;citation_author=Bruce M. Hill" />
   <!--radix_placeholder_rmarkdown_metadata-->
 
   <script type="text/json" id="radix-rmarkdown-metadata">
@@ -2779,10 +2780,21 @@ With 1,000, and so 10 people at the top, the figures are
 with 5,000 they are 94.4 and
 91.1. The ratio of P99 to P50 has the same trouble in
 smaller samples: 66.4 per cent with 50 lognormal incomes.</p>
-<p>Third, the Atkinson index with a high <span class="math inline">\(\varepsilon\)</span> rests on the lowest incomes. The log-logistic
-population has many incomes near zero, and at <span class="math inline">\(\varepsilon = 3\)</span> the interval holds the true value
+<p>Third, the Atkinson index with a high <span class="math inline">\(\varepsilon\)</span> rests on the lowest incomes. With the
+log-logistic population and <span class="math inline">\(\varepsilon = 3\)</span> the interval holds the true value
 71.8 per cent of the time with 1,000 people, no better
-than with 30.</p>
+than with 30. How high is too high depends on how common very low incomes are. The standard error
+needs the mean of <span class="math inline">\(x^{2 - 2\varepsilon}\)</span>. If the share of people with less than <span class="math inline">\(x\)</span> goes as <span class="math inline">\(x^k\)</span>
+near zero, that mean exists only when <span class="math inline">\(\varepsilon &lt; 1 + k/2\)</span>. The log-logistic population has
+<span class="math inline">\(k = 2.5\)</span>, so its limit is 2.25. In Dagum populations with <span class="math inline">\(k = 1.6\)</span> and <span class="math inline">\(k = 1.2\)</span>, where
+1.4 and
+3.3 per cent of people have less than a tenth of
+the median income, the interval already fails at <span class="math inline">\(\varepsilon = 2\)</span>. It holds the true value
+86.1 and 67.8 per cent of the
+time with 1,000 people, and 87.8 and
+68.3 per cent with 5,000. At <span class="math inline">\(\varepsilon = 1.5\)</span> it holds
+93.1 and
+93.7 per cent of the time with 1,000.</p>
 <p>With weights, it matters who answers the survey. Table <a href="#tab:weighted"><strong>??</strong></a> uses samples of 200
 people and four kinds of survey. The weight is always one over the chance of answering.</p>
 <ul>
@@ -2814,7 +2826,8 @@ per cent, and that has no warning.</p>
 and poverty, and below 200 for everything else. They count uneven weights as fewer people. They also warn
 when the highest incomes have large weights and the sample is small for that, when fewer than 3 people lie beyond a percentile
 (for a 95 per cent interval), when <span class="math inline">\(\varepsilon\)</span> is above 2, and when fewer than about 10 people are in a part of the
-income shares or below the poverty line. Leave out Theil T, P99/P50, the top 1 per cent and
+income shares or below the poverty line. For an <span class="math inline">\(\varepsilon\)</span> between 1 and 2 they estimate <span class="math inline">\(k\)</span>
+from the lowest tenth of incomes, as in <span class="citation" data-cites="hill1975simple">Hill (<a href="#ref-hill1975simple" role="doc-biblioref">1975</a>)</span>, and warn when it is below <span class="math inline">\(2\varepsilon - 2\)</span>. Leave out Theil T, P99/P50, the top 1 per cent and
 <span class="math inline">\(\varepsilon = 3\)</span>. Then, wherever fewer than half of the samples gave a warning, the intervals
 held the true value at least 88 per cent of the time without
 weights and 87 per cent with them, except in the steep survey
@@ -2935,7 +2948,7 @@ capped at the top. No interval allows for that, and the package does not correct
 <li><strong>Group decomposition</strong> has no intervals.</li>
 </ol>
 <h2 class="unnumbered" id="changes-since-earlier-versions">Changes since earlier versions</h2>
-<p>This version replaces those of 5 and 26 December 2026 and an earlier one of 29 December.
+<p>This version replaces those of 5 and 26 December 2026 and two earlier ones of 29 December.
 Since the first two, the package has been cut from 18 functions to
 11, and its intervals have changed.</p>
 <ul>
@@ -2952,9 +2965,11 @@ variance of <span class="citation" data-cites="davidson2009reliable">Davidson (<
 package no longer has it.</li>
 <li>Table <a href="#tab:compare"><strong>??</strong></a> now uses survey weights, so its values differ from before. Without
 weights, all nine are the same as in the version of 26 December.</li>
-<li>The versions of 26 and 29 December said that the order of the two populations in the case
+<li>The version of 26 December and the first of 29 December said that the order of the two populations in the case
 study reverses at a high <span class="math inline">\(\varepsilon\)</span>. That was wrong: only the samples do so.</li>
-<li>The earlier version of 29 December tested weights in one case, where richer people answer
+<li>No earlier version said that the interval for the Atkinson index can already fail at
+<span class="math inline">\(\varepsilon = 2\)</span>.</li>
+<li>The first version of 29 December tested weights in one case, where richer people answer
 more often, and said that weights make little difference. In the opposite case they
 matter much more, as Table <a href="#tab:weighted"><strong>??</strong></a> shows.</li>
 <li>The version of 5 December said that the lognormal’s Lorenz curve in the case study lies
@@ -2998,6 +3013,9 @@ J. Foster, J. Greer and E. Thorbecke. The <span>F</span>oster–<span>G</span>re
 </div>
 <div id="ref-gini1912variabilita" class="csl-entry" role="listitem">
 C. Gini. <em>Variabilità e mutabilità: Contributo allo studio delle distribuzioni e delle relazioni statistiche.</em> Bologna: Tipografia di P. Cuppini, 1912.
+</div>
+<div id="ref-hill1975simple" class="csl-entry" role="listitem">
+B. M. Hill. A simple general approach to inference about the tail of a distribution. <em>The Annals of Statistics</em>, 3(5): 1163–1174, 1975. DOI <a href="https://doi.org/10.1214/aos/1176343247">10.1214/aos/1176343247</a>.
 </div>
 <div id="ref-lorenz1905methods" class="csl-entry" role="listitem">
 M. O. Lorenz. Methods of measuring the concentration of wealth. <em>Publications of the American Statistical Association</em>, 9(70): 209–219, 1905. DOI <a href="https://doi.org/10.2307/2276207">10.2307/2276207</a>.

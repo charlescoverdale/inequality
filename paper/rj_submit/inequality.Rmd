@@ -63,6 +63,13 @@ found <- function(measure, population, n, weights = "none", what = "coverage") {
   x
 }
 held <- function(...) formatC(found(...), format = "f", digits = 1)
+# The shorter study of populations with more very low or very high incomes
+tails <- read.csv("tables/coverage-tails.csv")
+tail_held <- function(population, n, measure = "Atkinson (2)", what = "coverage") {
+  x <- tails[[what]][tails$population == population & tails$n == n & tails$measure == measure]
+  stopifnot(length(x) == 1)
+  formatC(x, format = "f", digits = 1)
+}
 # Lowest and highest of several, for "x to y per cent"
 span <- function(x) paste(formatC(range(x), format = "f", digits = 0), collapse = " to ")
 davidson <- read.csv("tables/davidson.csv")
@@ -318,10 +325,21 @@ with 5,000 they are `r held("Top 1% share", "Lognormal", 5000)` and
 `r held("Top 1% share", "Heavy tail", 5000)`. The ratio of P99 to P50 has the same trouble in
 smaller samples: `r held("P99/P50", "Lognormal", 50)` per cent with 50 lognormal incomes.
 
-Third, the Atkinson index with a high $\varepsilon$ rests on the lowest incomes. The log-logistic
-population has many incomes near zero, and at $\varepsilon = 3$ the interval holds the true value
+Third, the Atkinson index with a high $\varepsilon$ rests on the lowest incomes. With the
+log-logistic population and $\varepsilon = 3$ the interval holds the true value
 `r held("Atkinson (3)", "Heavy tail", 1000)` per cent of the time with 1,000 people, no better
-than with 30.
+than with 30. How high is too high depends on how common very low incomes are. The standard error
+needs the mean of $x^{2 - 2\varepsilon}$. If the share of people with less than $x$ goes as $x^k$
+near zero, that mean exists only when $\varepsilon < 1 + k/2$. The log-logistic population has
+$k = 2.5$, so its limit is 2.25. In Dagum populations with $k = 1.6$ and $k = 1.2$, where
+`r tail_held("Dagum, k = 1.6", 1000, what = "poor")` and
+`r tail_held("Dagum, k = 1.2", 1000, what = "poor")` per cent of people have less than a tenth of
+the median income, the interval already fails at $\varepsilon = 2$. It holds the true value
+`r tail_held("Dagum, k = 1.6", 1000)` and `r tail_held("Dagum, k = 1.2", 1000)` per cent of the
+time with 1,000 people, and `r tail_held("Dagum, k = 1.6", 5000)` and
+`r tail_held("Dagum, k = 1.2", 5000)` per cent with 5,000. At $\varepsilon = 1.5$ it holds
+`r tail_held("Dagum, k = 1.6", 1000, "Atkinson (1.5)")` and
+`r tail_held("Dagum, k = 1.2", 1000, "Atkinson (1.5)")` per cent of the time with 1,000.
 
 With weights, it matters who answers the survey. Table \@ref(tab:weighted) uses samples of 200
 people and four kinds of survey. The weight is always one over the chance of answering.
@@ -388,7 +406,8 @@ The functions warn below 30 people for the Gini, Theil L, the Hoover index, perc
 and poverty, and below 200 for everything else. They count uneven weights as fewer people. They also warn
 when the highest incomes have large weights and the sample is small for that, when fewer than 3 people lie beyond a percentile
 (for a 95 per cent interval), when $\varepsilon$ is above 2, and when fewer than about 10 people are in a part of the
-income shares or below the poverty line. Leave out Theil T, P99/P50, the top 1 per cent and
+income shares or below the poverty line. For an $\varepsilon$ between 1 and 2 they estimate $k$
+from the lowest tenth of incomes, as in @hill1975simple, and warn when it is below $2\varepsilon - 2$. Leave out Theil T, P99/P50, the top 1 per cent and
 $\varepsilon = 3$. Then, wherever fewer than half of the samples gave a warning, the intervals
 held the true value at least `r least(quiet$weights == "none")` per cent of the time without
 weights and `r least(quiet$weights != "none" & !worst)` per cent with them, except in the steep survey
@@ -533,7 +552,7 @@ follows R's random number stream: call \code{set.seed()} first to get the same l
 
 # Changes since earlier versions {-}
 
-This version replaces those of 5 and 26 December 2026 and an earlier one of 29 December.
+This version replaces those of 5 and 26 December 2026 and two earlier ones of 29 December.
 Since the first two, the package has been cut from 18 functions to
 `r length(getNamespaceExports("inequality"))`, and its intervals have changed.
 
@@ -550,9 +569,11 @@ Since the first two, the package has been cut from 18 functions to
   package no longer has it.
 - Table \@ref(tab:compare) now uses survey weights, so its values differ from before. Without
   weights, all nine are the same as in the version of 26 December.
-- The versions of 26 and 29 December said that the order of the two populations in the case
+- The version of 26 December and the first of 29 December said that the order of the two populations in the case
   study reverses at a high $\varepsilon$. That was wrong: only the samples do so.
-- The earlier version of 29 December tested weights in one case, where richer people answer
+- No earlier version said that the interval for the Atkinson index can already fail at
+  $\varepsilon = 2$.
+- The first version of 29 December tested weights in one case, where richer people answer
   more often, and said that weights make little difference. In the opposite case they
   matter much more, as Table \@ref(tab:weighted) shows.
 - The version of 5 December said that the lognormal's Lorenz curve in the case study lies

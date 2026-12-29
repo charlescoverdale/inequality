@@ -26,6 +26,13 @@ found <- function(measure, population, n, weights = "none", what = "coverage") {
   x
 }
 held <- function(...) formatC(found(...), format = "f", digits = 1)
+# The shorter study of populations with more very low or very high incomes
+tails <- read.csv("tables/coverage-tails.csv")
+tail_held <- function(population, n, measure = "Atkinson (2)", what = "coverage") {
+  x <- tails[[what]][tails$population == population & tails$n == n & tails$measure == measure]
+  stopifnot(length(x) == 1)
+  formatC(x, format = "f", digits = 1)
+}
 # Lowest and highest of several, for "x to y per cent"
 span <- function(x) paste(formatC(range(x), format = "f", digits = 0), collapse = " to ")
 davidson <- read.csv("tables/davidson.csv")

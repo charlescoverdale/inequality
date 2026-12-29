@@ -148,9 +148,43 @@ test_that("the interval of a percentile ratio warns when few people are beyond i
 })
 
 test_that("the Atkinson interval warns above an epsilon of 2", {
-  y <- rlnorm(300, 10, 0.8)
+  y <- qlnorm(ppoints(300), 10, 0.8)
   expect_no_warning(iq_atkinson(y, epsilon = 2, ci = TRUE, R = 100))
-  expect_warning(iq_atkinson(y, epsilon = 2.5, ci = TRUE, R = 100), "far too narrow")
+  expect_warning(iq_atkinson(y, epsilon = 2.5, ci = TRUE, R = 100), "above 2.*far too narrow")
+})
+
+test_that("the Atkinson interval warns up to 2 when very low incomes are common", {
+  # Dagum incomes. The share with less than x goes as x^k near zero, and the
+  # standard error needs k > 2 * epsilon - 2
+  dagum <- function(n, k) (ppoints(n)^(-3.5 / k) - 1)^(-1 / 3.5)
+  y <- dagum(1000, 1.2)
+  tail <- function(y, w = rep(1, length(y))) .lower_tail(.sample(sort(y), w[order(y)]))
+  expect_equal(tail(y), 1.2, tolerance = 0.05)
+  expect_equal(tail(dagum(1000, 2)), 2, tolerance = 0.05)
+  expect_warning(iq_atkinson(y, epsilon = 2, ci = TRUE, R = 100), "Very low incomes are common")
+  expect_warning(iq_atkinson(y, epsilon = 1.75, ci = TRUE, R = 100), "epsilon = 1.75")
+  expect_no_warning(iq_atkinson(y, epsilon = 1.5, ci = TRUE, R = 100))
+  expect_no_warning(iq_atkinson(y, epsilon = 1, ci = TRUE, R = 100))
+  expect_no_warning(iq_atkinson(c(0, 0, y), epsilon = 0.5, ci = TRUE, R = 100))
+  # No warning about an interval that was not asked for
+  expect_no_warning(iq_atkinson(y, epsilon = 2))
+  # A weight of 2 is the same as the row twice, and a common lowest income is no tail
+  twice <- rep(1:2, length.out = 1000)
+  expect_equal(tail(y, twice), tail(rep(y, twice)), tolerance = 0.01)
+  expect_identical(tail(pmax(y, sort(y)[200])), Inf)
+})
+
+test_that("iq_compare() warns about percentile ratios as iq_percentile_ratio() does", {
+  y <- rlnorm(200, 10, 0.8)
+  # One row has most of the weight of the richest tenth
+  uneven <- rep(1, 200)
+  uneven[which.max(y)] <- 20
+  one <- capture_warnings(iq_percentile_ratio(y, uneven, ci = TRUE, R = 100))
+  all <- capture_warnings(iq_compare(y, uneven, ci = TRUE, R = 100))
+  expect_match(one, "too narrow.*above P90", all = FALSE)
+  expect_match(all, "The interval for P90/P10 is too narrow.*above P90", all = FALSE)
+  # Nothing to say without an interval
+  expect_no_warning(iq_compare(y, uneven))
 })
 
 test_that("iq_compare() says which Gini its interval belongs to", {

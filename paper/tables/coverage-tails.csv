@@ -1,0 +1,28 @@
+"population","n","measure","samples","held","warned"
+"Lognormal",200,"Atkinson (1.5)",1000,952,0
+"Lognormal",200,"Atkinson (2)",1000,962,66
+"Heavy tail",200,"Atkinson (1.5)",1000,938,0
+"Heavy tail",200,"Atkinson (2)",1000,933,199
+"Dagum, k = 1.6",200,"Atkinson (1.5)",1000,943,15
+"Dagum, k = 1.6",200,"Atkinson (2)",1000,899,823
+"Dagum, k = 1.2",200,"Atkinson (1.5)",1000,929,191
+"Dagum, k = 1.2",200,"Atkinson (2)",1000,703,988
+"Lognormal",1000,"Atkinson (1.5)",1000,947,0
+"Lognormal",1000,"Atkinson (2)",1000,945,0
+"Heavy tail",1000,"Atkinson (1.5)",1000,930,0
+"Heavy tail",1000,"Atkinson (2)",1000,921,35
+"Dagum, k = 1.6",1000,"Atkinson (1.5)",1000,931,0
+"Dagum, k = 1.6",1000,"Atkinson (2)",1000,861,994
+"Dagum, k = 1.2",1000,"Atkinson (1.5)",1000,937,27
+"Dagum, k = 1.2",1000,"Atkinson (2)",1000,678,1000
+"Lognormal",5000,"Atkinson (1.5)",1000,942,0
+"Lognormal",5000,"Atkinson (2)",1000,942,0
+"Heavy tail",5000,"Atkinson (1.5)",1000,934,0
+"Heavy tail",5000,"Atkinson (2)",1000,940,0
+"Dagum, k = 1.6",5000,"Atkinson (1.5)",1000,942,0
+"Dagum, k = 1.6",5000,"Atkinson (2)",1000,878,1000
+"Dagum, k = 1.2",5000,"Atkinson (1.5)",1000,938,0
+"Dagum, k = 1.2",5000,"Atkinson (2)",1000,683,1000
+"Log-logistic, 1.5",200,"Gini",1000,804,0
+"Log-logistic, 1.5",1000,"Gini",1000,849,0
+"Log-logistic, 1.5",5000,"Gini",1000,840,0

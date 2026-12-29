@@ -15,9 +15,11 @@
 #' At a high `epsilon` the index rests on a few of the lowest incomes, and most
 #' samples hold too few of them. The value from a sample is then usually too low and
 #' its interval too narrow, even with thousands of people. How high is too high
-#' depends on how common very low incomes are. In tests with a lognormal and a
-#' log-logistic population it went wrong somewhere between 2 and 4, and with
-#' `ci = TRUE` the function warns above 2. See [iq_intervals].
+#' depends on how common very low incomes are. Where few people have next to nothing,
+#' it went wrong somewhere between 2 and 4 in tests. Where many do, the interval
+#' already fails at 2, and in the worst cases at 1.75. With `ci = TRUE` the function
+#' warns when very low incomes in `x` are too common for the `epsilon` you chose, and
+#' always above 2. See [iq_intervals].
 #'
 #' @param x Numeric vector of incomes, one for each person or household. Zeros
 #'   are allowed when `epsilon` is below 1.
@@ -63,7 +65,7 @@ iq_atkinson <- function(x, weights = NULL, epsilon = 0.5, na.rm = FALSE,
   measure <- .atkinson(epsilon)
   s <- .sample(d$x, d$w)
   value <- .warn_undefined(measure(s)$value)
-  if (ci && !is.na(value)) .warn_epsilon(epsilon)
+  if (ci && !is.na(value)) .warn_epsilon(epsilon, s)
   mean_income <- sum(s$p * s$x)
 
   structure(
@@ -74,12 +76,32 @@ iq_atkinson <- function(x, weights = NULL, epsilon = 0.5, na.rm = FALSE,
   )
 }
 
-# Above 2 the index can rest on so few of the lowest incomes that its standard
-# error has no stable value, however large the sample
-.warn_epsilon <- function(epsilon, call = caller_env()) {
-  if (epsilon <= 2) return(invisible())
-  cli_warn(c("With {.arg epsilon} above 2 this interval can be far too narrow, even in a large sample: the index rests on a few of the lowest incomes.",
+# The index averages x^(1 - epsilon), so its standard error needs the mean of
+# x^(2 - 2 * epsilon). Suppose the share of people with less than x goes as x^k near
+# zero, so that their density goes as x^(k - 1). The mean of x^(-m) is then finite only
+# if x^(k - 1 - m) can be integrated down to zero, which takes k > m. So the standard
+# error exists when k > 2 * epsilon - 2. Beyond that, the bootstrap has nothing to
+# settle on, however large the sample. Simulations of the rule are in paper/coverage.R.
+#
+# Above 2 always warn. The lowest tenth is then too rough a guide: with a lognormal
+# population, which has a k of its own at every income, intervals fail slowly.
+.warn_epsilon <- function(epsilon, s, call = caller_env()) {
+  if (epsilon <= 1 || (epsilon <= 2 && .lower_tail(s) >= 2 * epsilon - 2)) {
+    return(invisible())
+  }
+  why <- if (epsilon > 2) "With {.arg epsilon} above 2" else
+    "Very low incomes are common in {.arg x}, and with {.code epsilon = {epsilon}}"
+  cli_warn(c(paste(why, "this interval can be far too narrow, even in a large sample: the index rests on a few of the lowest incomes."),
              "i" = "See {.code ?iq_intervals}."), call = call)
+}
+
+# Hill's (1975, doi:10.1214/aos/1176343247) estimate of k from the lowest tenth of
+# people: one over the average of log(first income above them / their income)
+.lower_tail <- function(s) {
+  low <- which(cumsum(s$p) <= 0.1 + 1e-9)
+  if (!length(low)) return(Inf)
+  above <- s$x[length(low) + 1L]
+  sum(s$p[low]) / sum(s$p[low] * log(above / s$x[low]))
 }
 
 #' @export

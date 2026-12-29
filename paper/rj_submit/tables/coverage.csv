@@ -39,7 +39,7 @@
 "Theil T","Lognormal","none",200,91.6,0
 "Theil L","Lognormal","none",200,93.5,0
 "Atkinson (0.5)","Lognormal","none",200,92.9,0
-"Atkinson (2)","Lognormal","none",200,94.1,0
+"Atkinson (2)","Lognormal","none",200,94.1,7.4
 "Atkinson (3)","Lognormal","none",200,93.1,100
 "Hoover","Lognormal","none",200,93.8,0
 "Palma ratio","Lognormal","none",200,93,0
@@ -112,7 +112,7 @@
 "Theil T","Heavy tail","none",200,81.9,0
 "Theil L","Heavy tail","none",200,90.7,0
 "Atkinson (0.5)","Heavy tail","none",200,88.7,0
-"Atkinson (2)","Heavy tail","none",200,93.5,0
+"Atkinson (2)","Heavy tail","none",200,93.5,19.9
 "Atkinson (3)","Heavy tail","none",200,76.7,100
 "Hoover","Heavy tail","none",200,92,0
 "Palma ratio","Heavy tail","none",200,91.7,0
@@ -130,7 +130,7 @@
 "Theil T","Heavy tail","none",1000,87.3,0
 "Theil L","Heavy tail","none",1000,92.4,0
 "Atkinson (0.5)","Heavy tail","none",1000,89.8,0
-"Atkinson (2)","Heavy tail","none",1000,93.9,0
+"Atkinson (2)","Heavy tail","none",1000,93.9,2.4
 "Atkinson (3)","Heavy tail","none",1000,71.8,100
 "Hoover","Heavy tail","none",1000,92.9,0
 "Palma ratio","Heavy tail","none",1000,92.5,0
@@ -203,7 +203,7 @@
 "Theil T","Lognormal","rises",1000,93.7,0
 "Theil L","Lognormal","rises",1000,94.6,0
 "Atkinson (0.5)","Lognormal","rises",1000,94,0
-"Atkinson (2)","Lognormal","rises",1000,93.8,0
+"Atkinson (2)","Lognormal","rises",1000,93.8,0.3
 "Atkinson (3)","Lognormal","rises",1000,91.6,100
 "Hoover","Lognormal","rises",1000,94.6,0
 "Palma ratio","Lognormal","rises",1000,93.8,0
@@ -275,7 +275,7 @@
 "Theil T","Heavy tail","rises",1000,88.6,0
 "Theil L","Heavy tail","rises",1000,94.2,0
 "Atkinson (0.5)","Heavy tail","rises",1000,92.4,0
-"Atkinson (2)","Heavy tail","rises",1000,94.7,0
+"Atkinson (2)","Heavy tail","rises",1000,94.7,6.7
 "Atkinson (3)","Heavy tail","rises",1000,74.5,100
 "Hoover","Heavy tail","rises",1000,94,0
 "Palma ratio","Heavy tail","rises",1000,94.2,0
@@ -419,7 +419,7 @@
 "Theil T","Heavy tail","falls",1000,86.9,0
 "Theil L","Heavy tail","falls",1000,91.3,0
 "Atkinson (0.5)","Heavy tail","falls",1000,89.7,0
-"Atkinson (2)","Heavy tail","falls",1000,93.7,0
+"Atkinson (2)","Heavy tail","falls",1000,93.7,1.7
 "Atkinson (3)","Heavy tail","falls",1000,73.1,100
 "Hoover","Heavy tail","falls",1000,93.1,0
 "Palma ratio","Heavy tail","falls",1000,91.8,0
@@ -563,7 +563,7 @@
 "Theil T","Heavy tail","steep",1000,74.4,6.8
 "Theil L","Heavy tail","steep",1000,83.1,6.8
 "Atkinson (0.5)","Heavy tail","steep",1000,80.6,6.8
-"Atkinson (2)","Heavy tail","steep",1000,88.8,6.8
+"Atkinson (2)","Heavy tail","steep",1000,88.8,7.5
 "Atkinson (3)","Heavy tail","steep",1000,75.1,100
 "Hoover","Heavy tail","steep",1000,86.1,6.8
 "Palma ratio","Heavy tail","steep",1000,85.4,6.8
@@ -635,7 +635,7 @@
 "Theil T","Lognormal","few",1000,92.1,0
 "Theil L","Lognormal","few",1000,93.6,0
 "Atkinson (0.5)","Lognormal","few",1000,92.9,0
-"Atkinson (2)","Lognormal","few",1000,93.9,0
+"Atkinson (2)","Lognormal","few",1000,93.9,2.3
 "Atkinson (3)","Lognormal","few",1000,92.5,100
 "Hoover","Lognormal","few",1000,93.1,0
 "Palma ratio","Lognormal","few",1000,93.2,0
@@ -707,7 +707,7 @@
 "Theil T","Heavy tail","few",1000,83.4,0
 "Theil L","Heavy tail","few",1000,90.7,0
 "Atkinson (0.5)","Heavy tail","few",1000,88.6,0
-"Atkinson (2)","Heavy tail","few",1000,92,0
+"Atkinson (2)","Heavy tail","few",1000,92,11.6
 "Atkinson (3)","Heavy tail","few",1000,72.4,100
 "Hoover","Heavy tail","few",1000,90.1,0
 "Palma ratio","Heavy tail","few",1000,89.4,0

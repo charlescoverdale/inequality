@@ -72,6 +72,11 @@ iq_compare <- function(x, weights = NULL, na.rm = FALSE,
   }
 
   if (ci) {
+    # As iq_percentile_ratio() does
+    for (r in setdiff(names(ratios), undefined)) {
+      .warn_beyond(s, if (r == "P90/P10") c(0.1, 0.9) else c(0.2, 0.8), level,
+                   what = paste("The interval for", r))
+    }
     free <- if (any_negative) Inf else 1
     i <- .intervals(d, measures, R, level,
                     most = c(free, Inf, Inf, 1, 1, Inf, free), plain = ratios,

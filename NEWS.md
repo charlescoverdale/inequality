@@ -72,12 +72,15 @@ These faults are in version 0.2.2:
       answer, so that few rows stand for the top
     * fewer than 3 people lie beyond a percentile in `iq_percentile_ratio()`. The 95%
       interval for P99/P50 with 50 people was right about 60% of the time
-    * `epsilon` is above 2 in `iq_atkinson()`. For Atkinson (3) and incomes with a heavy
-      tail the interval was right 72% of the time, even with 1,000 people
+    * `epsilon` is above 2 in `iq_atkinson()`, or above 1 when very low incomes are
+      common in your data. For Atkinson (3) and incomes with a heavy tail the interval was
+      right 72% of the time, even with 1,000 people. For Atkinson (2) it was right 68%
+      where 3% of people had less than a tenth of the median income
     * fewer than about 10 people are in a part of `iq_shares()`, at either end, or below
       the poverty line. Uneven weights count as fewer people
 
-  Not every bad interval gets a warning. `?iq_intervals` says which do not.
+  `iq_compare()` warns about its percentile ratios as well. Not every bad interval gets
+  a warning. `?iq_intervals` says which do not.
 
 * A measure that is `NA` has no interval. `iq_compare()` used to print one beside it.
 

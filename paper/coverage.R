@@ -9,7 +9,9 @@
 #
 # Results are saved after each design in paper/tables/coverage-raw.csv. A second
 # run does only the designs that are not in that file, so delete it to start
-# again. The tables for the paper go to paper/rj_submit/tables/, and those in
+# again. A shorter study at the end, of populations with more very low or very high
+# incomes, is in coverage-tails.csv, and works the same way.
+# The tables for the paper go to paper/rj_submit/tables/, and those in
 # ?iq_intervals to paper/tables/coverage-help.txt, from where roxygen2 copies them.
 #
 # Each interval uses 199 bootstrap samples, not the package's default of 1,000,
@@ -131,7 +133,8 @@ warned <- function(d, line) {
   poor <- .people_in(s, 0, sum(s$p[s$x < line]))
   poverty <- warns(.warn_few(s, 30, top = FALSE)) || poor < 10 - 1e-6
   c("Gini" = small, "Theil T" = middling, "Theil L" = small, "Atkinson (0.5)" = middling,
-    "Atkinson (2)" = middling, "Atkinson (3)" = TRUE, "Palma ratio" = middling, "Hoover" = small,
+    "Atkinson (2)" = middling || warns(.warn_epsilon(2, s)), "Atkinson (3)" = TRUE,
+    "Palma ratio" = middling, "Hoover" = small,
     "Bottom 50% share" = share(0, 0.5), "P50-P90 share" = share(0.5, 0.9),
     "P90-P99 share" = share(0.9, 0.99), "Top 1% share" = share(0.99, 1),
     "P90/P10" = ratio(c(0.1, 0.9)), "P99/P50" = ratio(c(0.5, 0.99)),
@@ -226,6 +229,64 @@ if (!only_tables) {
   if (length(one_population)) quit("no")
 }
 
+# ---- More very low, or very high, incomes ----------------------------------------
+
+# Dagum incomes with Q(u) = (u^(-1/p) - 1)^(-1/a). Near zero the share of people
+# with less than x goes as x^k, with k = a p. The log-logistic is the case p = 1.
+dagum <- function(k, a = 3.5) {
+  p <- k / a
+  moment <- function(m) exp(lgamma(p + m / a) + lgamma(1 - m / a) - lgamma(p))
+  Q <- function(u) (u^(-1 / p) - 1)^(-1 / a)
+  # The same moments, added up from the quantiles
+  for (m in c(-0.5, -1, 1)) {
+    stopifnot(abs(integrate(function(u) Q(u)^m, 0, 1, rel.tol = 1e-8, subdivisions = 1e4)$value /
+                    moment(m) - 1) < 1e-4)
+  }
+  list(name = paste0("Dagum, k = ", k), Q = Q,
+       true = c("Atkinson (1.5)" = 1 - moment(-0.5)^-2 / moment(1),
+                "Atkinson (2)" = 1 - moment(-1)^-1 / moment(1)),
+       # Share of people with less than a tenth of the median income
+       poor = (1 + (Q(0.5) / 10)^-a)^-p)
+}
+tail_populations <- list(
+  list(name = "Lognormal", Q = lognormal$Q, true = 1 - exp(-0.8^2 / 2 * c(1.5, 2)),
+       poor = pnorm(log(0.1) / 0.8)),
+  modifyList(dagum(2.5, 2.5), list(name = "Heavy tail")), dagum(1.6), dagum(1.2)
+)
+tail_designs <- rbind(
+  expand.grid(population = 1:4, n = c(200, 1000, 5000)),
+  data.frame(population = 0, n = c(200, 1000, 5000)) # The Gini, log-logistic, shape 1.5
+)
+tail_file <- "paper/tables/coverage-tails.csv"
+if (!only_tables) {
+  for (i in seq_len(nrow(tail_designs))) {
+    done <- if (file.exists(tail_file)) read.csv(tail_file)
+    n <- tail_designs$n[i]
+    top <- tail_designs$population[i] == 0
+    pop <- if (top) {
+      list(name = "Log-logistic, 1.5", Q = function(u) (u / (1 - u))^(1 / 1.5), true = 1 / 1.5)
+    } else {
+      tail_populations[[tail_designs$population[i]]]
+    }
+    if (any(done$population == pop$name & done$n == n)) next
+    set.seed(20261300 + i)
+    index <- if (top) list(.gini_corrected) else list(.atkinson(1.5), .atkinson(2))
+    counts <- rowSums(replicate(1000, {
+      d <- draw_sample(n, pop$Q, "none")
+      i <- .intervals(d, index, draws, 0.95)
+      warned <- if (top) FALSE else .lower_tail(.sample(d$x, d$w)) < c(1, 2)
+      c(holds(i$lower, i$upper, pop$true), warned)
+    }))
+    k <- length(index)
+    new <- data.frame(population = pop$name, n = n,
+                      measure = if (top) "Gini" else c("Atkinson (1.5)", "Atkinson (2)"),
+                      samples = 1000, held = counts[1:k], warned = counts[k + 1:k])
+    message(pop$name, ", n = ", n)
+    write.table(new, tail_file, append = !is.null(done), sep = ",", row.names = FALSE,
+                col.names = is.null(done))
+  }
+}
+
 # ---- Tables --------------------------------------------------------------------
 
 raw <- read.csv(raw_file)
@@ -247,6 +308,23 @@ at <- function(measure, population, n, weights = "none", what = "coverage") {
   x
 }
 say <- function(...) paste0(formatC(at(...), format = "f", digits = 0), "%")
+
+tails <- read.csv(tail_file)
+stopifnot(nrow(tails) == 4 * 3 * 2 + 3, tails$samples == 1000,
+          !anyDuplicated(tails[c("population", "n", "measure")]))
+tails$coverage <- 100 * tails$held / tails$samples
+tails$warned <- 100 * tails$warned / tails$samples
+poor <- vapply(tail_populations, function(p) 100 * p$poor, numeric(1))
+names(poor) <- vapply(tail_populations, function(p) p$name, character(1))
+tails$poor <- poor[tails$population] # % of people below a tenth of the median income
+write.csv(tails[c("population", "n", "measure", "coverage", "warned", "poor")],
+          "paper/rj_submit/tables/coverage-tails.csv", row.names = FALSE)
+tail_at <- function(population, n, measure = "Atkinson (2)", what = "coverage") {
+  x <- tails[[what]][tails$population == population & tails$n %in% n & tails$measure == measure]
+  stopifnot(length(x) == length(n))
+  x
+}
+say_tail <- function(...) paste0(formatC(tail_at(...), format = "f", digits = 0), "%")
 
 # The tables in ?iq_intervals
 populations <- c("Lognormal", "Heavy tail")
@@ -285,7 +363,11 @@ stopifnot(
   at("Atkinson (3)", "Heavy tail", 1000) < at("Atkinson (3)", "Heavy tail", 30) + 2,
   # "always" at 200 people, "seldom" at 1,000
   main$warned[main$measure == "Gini" & main$weights == "steep" & main$n == 200] > 99,
-  main$warned[main$measure == "Gini" & main$weights == "steep" & main$n == 1000] < 10
+  main$warned[main$measure == "Gini" & main$weights == "steep" & main$n == 1000] < 10,
+  # "at least 98%" and "80%" of samples warned, and "1.5 did well"
+  tail_at("Dagum, k = 1.2", c(200, 1000, 5000), what = "warned") >= 98,
+  tail_at("Dagum, k = 1.6", c(200, 1000, 5000), what = "warned") >= 80,
+  tails$coverage[tails$measure == "Atkinson (1.5)"] > 92
 )
 
 writeLines(c(
@@ -335,10 +417,27 @@ writeLines(c(
          "the interval for P99/P50 was right ", say("P99/P50", "Lognormal", 50), " and ",
          say("P99/P50", "Heavy tail", 50), " of the time. `iq_percentile_ratio()` warns when fewer than ",
          "3 people are beyond a percentile, or more for a level above 95%."),
-  paste0("* **The Atkinson index with `epsilon` above 2.** It rests on the very lowest incomes. For ",
-         "Atkinson (3) and the heavy tail, which has many incomes near zero, the interval was right ",
+  paste0("* **The Gini when very high incomes are more common than in these tables.** In a ",
+         "log-logistic population with shape 1.5 the interval was right ",
+         say_tail("Log-logistic, 1.5", 200, "Gini"), " of the time with 200 people, ",
+         say_tail("Log-logistic, 1.5", 1000, "Gini"), " with 1,000 and ",
+         say_tail("Log-logistic, 1.5", 5000, "Gini"), " with 5,000. There is no warning for this."),
+  paste0("* **The Atkinson index with a high `epsilon`.** It rests on the very lowest incomes. For ",
+         "Atkinson (3) and the heavy tail the interval was right ",
          say("Atkinson (3)", "Heavy tail", 1000), " of the time with 1,000 people, no better than with 30. ",
-         "`iq_atkinson()` always warns above 2."),
+         "Where very low incomes are more common, 2 is too high as well. In two Dagum populations, ",
+         "where ", formatC(poor[["Dagum, k = 1.6"]], format = "f", digits = 1), "% and ",
+         formatC(poor[["Dagum, k = 1.2"]], format = "f", digits = 1),
+         "% of people have less than a tenth of the median income, the interval for Atkinson (2) was right ",
+         say_tail("Dagum, k = 1.6", 1000), " and ", say_tail("Dagum, k = 1.2", 1000),
+         " of the time with 1,000 people, and ", say_tail("Dagum, k = 1.6", 5000), " and ",
+         say_tail("Dagum, k = 1.2", 5000), " with 5,000. In the tables above ",
+         formatC(poor[["Lognormal"]], format = "f", digits = 1), "% and ",
+         formatC(poor[["Heavy tail"]], format = "f", digits = 1), "% have so little. Atkinson (1.5) did ",
+         "well in all four. `iq_atkinson()` always warns above 2, and from 1 to 2 when too many of the ",
+         "lowest tenth of incomes in your sample are close to zero for the `epsilon` you chose. For ",
+         "Atkinson (2) it did so in at least 80% of samples from the first Dagum population and 98% ",
+         "from the second."),
   "* **Poverty** when fewer than about 10 people in the sample are below the line.", "",
   "The functions also warn below 30 people for the Gini, Theil L, the Hoover index, percentile",
   "ratios and poverty, and below 200 for everything else. Uneven weights count",
