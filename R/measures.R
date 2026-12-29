@@ -24,6 +24,17 @@
   list(x = x, p = p, own = own, v = count * own^2, positive = .mean_positive(x, p))
 }
 
+# How many equally weighted people a part of the population rests on: the sum of the
+# weights, squared, over the sum of the squared weights, for the rows between two
+# cumulative shares. A row at an edge is split. With n equal weights it is n times
+# the width of the part.
+.people_in <- function(s, from, to) {
+  if (to <= from) return(0)
+  cum <- cumsum(s$p)
+  inside <- pmax(pmin(cum, to) - pmax(cum - s$p, from), 0)
+  sum(inside)^2 / sum(inside * s$p)
+}
+
 .se <- function(s, terms) {
   gap <- terms - sum(s$p * terms)
   se <- sqrt(sum(s$v * gap^2))
@@ -36,20 +47,35 @@
 .gini <- function(s) {
   if (!s$positive) return(NA_real_)
   px <- s$p * s$x
-  2 * sum(px * (cumsum(s$p) - s$p / 2)) / sum(px) - 1
+  # Rounding can take a Gini of zero just below it
+  max(2 * sum(px * (cumsum(s$p) - s$p / 2)) / sum(px) - 1, 0)
 }
 
-# Davidson (2009). The corrected Gini is n / (n - 1) times the usual one; with
-# weights, the same argument gives 1 / (1 - sum of the squared shares), because
-# those are the pairs in which a person is compared with themselves. The terms
-# are the paper's equation (18), and .se() then gives equation (19).
+# Davidson (2009) multiplies the Gini by n / (n - 1). The step to weights is this
+# package's own. The Gini compares every person with every other and with
+# themselves, and the last kind of pair always has a gap of zero. Leave those
+# pairs out, above and below the line:
+#
+#   sum of p_i p_j |x_i - x_j|  over  sum of p_i p_j (x_i + x_j),  for i != j.
+#
+# When each weight is one over the chance of answering, and people answer
+# independently, the expected values of the two sums are in the ratio of the true
+# Gini. The top is 2 * mu * Gini, and the bottom 2 * (mu - sum of p_i^2 x_i), which
+# gives the line below. With equal weights it is n / (n - 1). The gap between two
+# incomes is never more than their sum if neither is negative, so the result
+# cannot pass 1. With negative incomes the sum below the line can be zero or less,
+# and then there is no answer.
+#
+# The terms are Davidson's equation (18), and .se() then gives equation (19).
 .gini_corrected <- function(s) {
   if (!s$positive) return(.undefined)
   px <- s$p * s$x
   mu <- sum(px)
+  others <- 1 - sum(s$v * s$x) / mu
+  if (others <= 1e-12) return(.undefined)
   below <- cumsum(s$p) - s$p
   income_below <- cumsum(px) - px
-  gini <- (2 * sum(px * (below + s$p / 2)) / mu - 1) / (1 - sum(s$v))
+  gini <- max(2 * sum(px * (below + s$p / 2)) / mu - 1, 0) / others
   terms <- -(gini + 1) * s$x + 2 * (s$x * below - income_below) - s$x * s$own
   list(value = gini, terms = terms / mu)
 }
@@ -62,16 +88,16 @@
     if (!any(s$x > 0) || (alpha == 0 && any(s$x == 0))) return(.undefined)
     r <- s$x / sum(s$p * s$x)
     if (alpha == 0) {
-      return(list(value = -sum(s$p * log(r)), terms = r - log(r)))
+      return(list(value = max(-sum(s$p * log(r)), 0), terms = r - log(r)))
     }
     if (alpha == 1) {
       rlogr <- r * log(r)
       rlogr[r == 0] <- 0
       value <- sum(s$p * rlogr)
-      return(list(value = value, terms = rlogr - (value + 1) * r))
+      return(list(value = max(value, 0), terms = rlogr - (value + 1) * r))
     }
     k <- alpha * (alpha - 1)
-    list(value = sum(s$p * (r^alpha - 1)) / k,
+    list(value = max(sum(s$p * (r^alpha - 1)) / k, 0),
          terms = (r^alpha - alpha * sum(s$p * r^alpha) * r) / k)
   }
 }
@@ -92,7 +118,7 @@
     ratio <- exp(log_ede) / mu
     pull <- if (abs(epsilon - 1) < 1e-7) log(s$x) else
       exp((1 - epsilon) * (log(s$x) - log_ede)) / (1 - epsilon)
-    list(value = 1 - ratio, terms = ratio * (s$x / mu - pull))
+    list(value = max(1 - ratio, 0), terms = ratio * (s$x / mu - pull))
   }
 }
 

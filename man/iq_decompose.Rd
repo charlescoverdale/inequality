@@ -40,9 +40,14 @@ The two parts add up exactly to the total.
 }
 \details{
 \code{between} is the index that would remain if everyone had the average income of
-their group. \code{within} is a weighted average of the groups' own indices. The
+their group. \code{within} adds up the groups' own indices, each times a weight. The
 weights are income shares for Theil T and population shares for Theil L
-(Bourguignon 1979). The Gini does not split this way.
+(Bourguignon 1979), so for those two it is an average of the groups. For any other
+index the weights are the population share times the group's relative mean to the
+power alpha, which need not add up to 1. The Gini does not split this way.
+
+\code{within} is not what would be left if every group had the same mean, except for
+Theil L. For the others, equal means would also change the weights.
 
 There is no confidence interval.
 }

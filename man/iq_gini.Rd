@@ -57,7 +57,9 @@ With \code{n} people the highest possible value is \code{(n - 1) / n}, when one 
 has everything, so the Gini of a small sample is a little too low.
 \code{gini_corrected} multiplies it by \code{n / (n - 1)}, as Davidson (2009) suggests,
 and the interval is built around that value. In a sample of 1,000 the two
-differ by a tenth of one percent.
+differ by a tenth of one percent. With weights it does the same job by leaving
+out the pairs in which a person is compared with themselves. That step is this
+package's own: see \link{iq_intervals}.
 
 Wealth and business income can be negative. With \code{negatives = "keep"} the same
 formula is used and the result can be above 1. When the mean is zero or below,

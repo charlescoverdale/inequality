@@ -58,7 +58,7 @@ iq_theil <- function(x, weights = NULL, index = "T", na.rm = FALSE,
     zero_hint = "{.code iq_theil(index = \"T\")} and {.fun iq_gini} accept zeros."
   ))
   measure <- .entropy(index$alpha)
-  value <- .warn_undefined(measure(.sample(d$x, d$w))$value)
+  value <- .warn_undefined(.check_size(measure(.sample(d$x, d$w))$value, index$alpha))
 
   structure(
     c(list(value = value, alpha = index$alpha, index_name = index$name,
@@ -73,6 +73,14 @@ iq_theil <- function(x, weights = NULL, index = "T", na.rm = FALSE,
 .warn_undefined <- function(value, call = caller_env()) {
   if (is.na(value)) {
     cli_warn("Every value of {.arg x} is zero, so the index is undefined. Returning {.val {NA}}.", call = call)
+  }
+  value
+}
+
+# A high alpha raises the top income to a power too large for a computer
+.check_size <- function(value, alpha, call = caller_env()) {
+  if (is.infinite(value) || is.nan(value)) {
+    cli_abort("{.arg index} is too high for these data: GE({alpha}) is too large a number to store.", call = call)
   }
   value
 }

@@ -41,6 +41,10 @@ An object of class \code{"iq_comparison"}, a list with:
 and \code{ci_upper} if \code{ci = TRUE}.}
 \item{n}{Number of rows used.}
 \item{level}{The confidence level, or \code{NULL}.}
+\item{gini_corrected}{The Gini corrected for the size of the sample, as in
+\code{\link[=iq_gini]{iq_gini()}}, if \code{ci = TRUE}. Its interval is built around this value, which
+is a little above the one in the table, so in a very small sample the value
+in the table can lie below the interval.}
 }
 }
 \description{

@@ -25,6 +25,10 @@
 #'     and `ci_upper` if `ci = TRUE`.}
 #'   \item{n}{Number of rows used.}
 #'   \item{level}{The confidence level, or `NULL`.}
+#'   \item{gini_corrected}{The Gini corrected for the size of the sample, as in
+#'     [iq_gini()], if `ci = TRUE`. Its interval is built around this value, which
+#'     is a little above the one in the table, so in a very small sample the value
+#'     in the table can lie below the interval.}
 #' }
 #'
 #' @export
@@ -76,7 +80,8 @@ iq_compare <- function(x, weights = NULL, na.rm = FALSE,
     table$ci_upper <- i$upper
   }
 
-  structure(list(table = table, n = length(d$x), level = if (ci) level else NULL),
+  structure(list(table = table, n = length(d$x), level = if (ci) level else NULL,
+                 gini_corrected = if (ci) measures$Gini(s)$value),
             class = "iq_comparison")
 }
 
@@ -94,6 +99,9 @@ print.iq_comparison <- function(x, ...) {
   }
   if (!is.null(x$level)) {
     cli_bullets(c("i" = "{100 * x$level}% intervals in brackets."))
+    if (!is.na(tbl$ci_lower[1L])) {
+      cli_bullets(c("i" = "The interval for the Gini is built around the Gini corrected for sample size, {round(x$gini_corrected, 4)}."))
+    }
   }
   invisible(x)
 }

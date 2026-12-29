@@ -96,3 +96,19 @@ test_that("iq_compare() names the rows it cannot give", {
   t <- suppressWarnings(iq_compare(debts, negatives = "keep"))$table
   expect_identical(t$measure[!is.na(t$value)], c("Gini", "Hoover"))
 })
+
+test_that("rounding cannot take an index below zero", {
+  same <- rep(0.1, 7)
+  for (w in list(NULL, c(0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7))) {
+    values <- c(iq_gini(same, w)$gini, iq_theil(same, w)$value,
+                iq_theil(same, w, index = "L")$value, iq_theil(same, w, index = 2)$value,
+                iq_atkinson(same, w)$value, iq_atkinson(same, w, epsilon = 2)$value)
+    expect_true(all(values >= 0 & values < 1e-12))
+  }
+})
+
+test_that("an index too large to store stops", {
+  y <- c(rep(1, 999), 1e9)
+  expect_error(iq_theil(y, index = 400), "too high")
+  expect_error(iq_decompose(y, y > 1, index = 400), "too high")
+})

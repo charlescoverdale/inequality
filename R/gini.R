@@ -9,7 +9,9 @@
 #' has everything, so the Gini of a small sample is a little too low.
 #' `gini_corrected` multiplies it by `n / (n - 1)`, as Davidson (2009) suggests,
 #' and the interval is built around that value. In a sample of 1,000 the two
-#' differ by a tenth of one percent.
+#' differ by a tenth of one percent. With weights it does the same job by leaving
+#' out the pairs in which a person is compared with themselves. That step is this
+#' package's own: see [iq_intervals].
 #'
 #' Wealth and business income can be negative. With `negatives = "keep"` the same
 #' formula is used and the result can be above 1. When the mean is zero or below,
@@ -67,10 +69,14 @@ iq_gini <- function(x, weights = NULL, na.rm = FALSE,
   if (is.na(gini)) {
     cli_warn("The mean of {.arg x} is zero or below, so the Gini is undefined. Returning {.val {NA}}.")
   }
+  corrected <- .gini_corrected(s)$value
+  if (ci && !is.na(gini) && is.na(corrected)) {
+    cli_warn("No interval: with these weights and negative values, the Gini cannot be corrected for sample size.")
+  }
   any_negative <- d$x[1L] < 0
 
   structure(
-    c(list(gini = gini, gini_corrected = .gini_corrected(s)$value, n = length(d$x)),
+    c(list(gini = gini, gini_corrected = corrected, n = length(d$x)),
       .ci_fields(ci, d, list(.gini_corrected), R, level,
                  most = if (any_negative) Inf else 1),
       list(has_negatives = any_negative)),
