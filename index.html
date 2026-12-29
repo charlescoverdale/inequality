@@ -50,22 +50,19 @@
 </h1></div>
 <!-- badges: start -->
 
-<p>Measure how unequal incomes are in R, with survey weights and an honest margin of error.</p>
+<p><strong>This package is experimental.</strong> The measures are standard, but some of the confidence intervals are the package’s own extensions of published methods.</p>
+<p>Measure how unequal incomes are in R, with survey weights and confidence intervals.</p>
 <div class="section level2">
-<h2 id="an-average-hides-who-gets-what">An average hides who gets what<a class="anchor" aria-label="anchor" href="#an-average-hides-who-gets-what"></a>
+<h2 id="what-the-package-does">What the package does<a class="anchor" aria-label="anchor" href="#what-the-package-does"></a>
 </h2>
-<p>Nine people in a room earn GBP 20,000 each. The tenth earns GBP 1m. The average income in the room is GBP 118,000, and nobody there earns anything like it.</p>
-<p>Averages describe the middle of something. Inequality is about the shape of it: how much goes to the top, how far the bottom has fallen behind, and whether the gap runs between groups or inside them. Economists have worked on measuring that for over a century, and three things still trip people up:</p>
+<p><code>inequality</code> calculates the usual measures of inequality and poverty from data on people or households: the Gini index, the Theil, Atkinson and generalised entropy indices, the Palma ratio, percentile ratios and income shares. It can also split inequality into the part between groups and the part within them.</p>
+<p>Three things to know when you measure inequality:</p>
 <ul>
-<li>
-<strong>There is no single measure.</strong> The Gini, the Palma ratio and the Atkinson index each weigh the top, middle and bottom differently, and they can disagree about which of two places is more unequal</li>
-<li>
-<strong>Surveys need weights.</strong> Some people are more likely to answer than others, so each answer stands for a different number of people. Leave the weights out and you measure the survey, not the country</li>
-<li>
-<strong>The margin of error is hard to get right.</strong> A few very high incomes decide much of the answer, and a sample often misses them. In simulations with 50 people, the “95%” interval from the usual bootstrap held the true Gini only 84% of the time</li>
+<li>The measures give different weight to the top, middle and bottom of the distribution, so they can disagree about which of two places is more unequal</li>
+<li>Surveys come with weights, because some people are more likely to answer than others. Every function takes them</li>
+<li>Confidence intervals are often too narrow in small samples, because a few very high incomes have a large effect. The intervals here were tested on simulated samples, and <a href="https://charlescoverdale.github.io/inequality/reference/iq_intervals.html">the results</a> show where they fall short</li>
 </ul>
-<p><code>inequality</code> gives you the usual measures with one set of arguments. Every one takes weights. The intervals have been tested on simulated samples, and <a href="https://charlescoverdale.github.io/inequality/reference/iq_intervals.html">the results</a> are published, including where they fall short.</p>
-<p>A <a href="https://charlescoverdale.github.io/files/coverdale_inequality_2026.pdf" class="external-link">working paper</a> and slides describe the methods.</p>
+<p>A <a href="https://charlescoverdale.github.io/files/coverdale_inequality_2026.pdf" class="external-link">working paper</a> describes the methods.</p>
 </div>
 <div class="section level2">
 <h2 id="how-is-this-different-from-what-already-exists">How is this different from what already exists?<a class="anchor" aria-label="anchor" href="#how-is-this-different-from-what-already-exists"></a>
@@ -127,8 +124,11 @@
 <span><span class="co">#&gt; * Top 1%: 11.2% of income (1% of population)</span></span>
 <span><span class="co">#&gt; * Observations: 1000</span></span></code></pre></div>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="reference/iq_lorenz.html">iq_lorenz</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">income</span>, weights <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">weight</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-lorenz-1.png" alt="Lorenz curve of the sample data, below a dashed line for equal incomes"></p>
+<code class="sourceCode R"><span><span class="va">curve</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/iq_lorenz.html">iq_lorenz</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">income</span>, weights <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">weight</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># plot(curve) draws a quick version of this chart</span></span></code></pre></div>
+<p><img src="reference/figures/README-lorenz-1.png" alt="Lorenz curve of the sample data, below a dashed line for equal incomes. The poorest half of people have about a fifth of the income."></p>
+<p><sub>The code for the charts on this page is in <a href="https://github.com/charlescoverdale/inequality/blob/main/README.Rmd" class="external-link">README.Rmd</a>.</sub></p>
 <p>The chart lines people up from poorest to richest and adds up their income. The poorest half receive 19% of it. The richest tenth, the last two rows of the table added together, receive 38%.</p>
 </div>
 <div class="section level3">
@@ -390,7 +390,10 @@
 <div class="dev-status">
 <h2 data-toc-skip>Dev status</h2>
 <ul class="list-unstyled">
-<li><a href="https://lifecycle.r-lib.org/articles/stages.html#stable" class="external-link"><img src="https://img.shields.io/badge/lifecycle-stable-brightgreen.svg" alt="Lifecycle: stable"></a></li>
+<li><a href="https://CRAN.R-project.org/package=inequality" class="external-link"><img src="https://www.r-pkg.org/badges/version/inequality" alt="CRAN status"></a></li>
+<li><a href="https://CRAN.R-project.org/package=inequality" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/inequality" alt="CRAN downloads"></a></li>
+<li><a href="https://CRAN.R-project.org/package=inequality" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/inequality" alt="Total Downloads"></a></li>
+<li><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a></li>
 <li><a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a></li>
 </ul>
 </div>
