@@ -12,6 +12,10 @@
 #' If the lower percentile is zero or negative, the ratio has no meaning and the
 #' function returns `NA` with a warning.
 #'
+#' The interval cannot go past the highest or lowest income in the data, so it needs
+#' people beyond both percentiles: about 3 for a 95% interval and 5 for a 99% one. In
+#' a sample of 200 there are 2 above P99. The function warns when there are too few.
+#'
 #' @param upper,lower The two percentiles, from 0 to 100. Defaults `90` and `10`.
 #' @inheritParams iq_gini
 #'
@@ -56,6 +60,8 @@ iq_percentile_ratio <- function(x, weights = NULL, upper = 90, lower = 10,
   ratio <- measure(s)
   if (is.na(ratio)) {
     cli_warn("The income at P{lower} is {at[1L]}, so the ratio has no meaning. Returning {.val {NA}}.")
+  } else if (ci) {
+    .warn_beyond(s, probs, level)
   }
 
   structure(
@@ -64,6 +70,22 @@ iq_percentile_ratio <- function(x, weights = NULL, upper = 90, lower = 10,
       .ci_fields(ci, d, list(), R, level, plain = list(measure))),
     class = "iq_percentile_ratio"
   )
+}
+
+# The percentile bootstrap only gives values that are in the data. If k people are
+# beyond a percentile, the chance that a sample misses that side of it altogether is
+# (1 - k / n)^n, about exp(-k), and the interval then cannot reach the true value.
+# That alone uses up the allowed errors, 1 - level, unless k is above
+# log(1 / (1 - level)): 3 people for 95% and 5 for 99%.
+.warn_beyond <- function(s, probs, level, call = caller_env()) {
+  beyond <- c(.people_in(s, 0, probs[1L]), .people_in(s, probs[2L], 1))
+  needs <- ceiling(log(1 / (1 - level)))
+  if (min(beyond) >= needs - 1e-6) return(invisible())
+  side <- which.min(beyond)
+  at <- 100 * probs[side]
+  cli_warn(c("This interval is too narrow: it has only about {signif(beyond[side], 2)} people {c('below', 'above')[side]} P{at}.",
+             "i" = "It needs about {needs}. The interval cannot go past the {c('lowest', 'highest')[side]} income in the data. See {.code ?iq_intervals}."),
+           call = call)
 }
 
 #' @export

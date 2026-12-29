@@ -77,15 +77,18 @@ iq_poverty <- function(x, line, weights = NULL, na.rm = FALSE,
   limits <- NULL
   if (ci) {
     head <- .wilson(s, now$headcount$value, .se(s, now$headcount$terms), level)
-    if (n_poor > 0L && n_poor < 10L) {
-      cli_warn("Only {n_poor} {?person is/people are} below the line. Intervals for the gap and the severity need about 10 to be reliable.")
+    # Poor people with uneven weights count as fewer
+    poor <- .people_in(s, 0, now$headcount$value)
+    if (n_poor > 0L && poor < 10 - 1e-6) {
+      worth <- if (poor < n_poor - 0.5) paste0(", worth ", signif(poor, 2), " with equal weights") else ""
+      cli_warn("Only {n_poor} {?person is/people are} below the line{worth}. Intervals for the gap and the severity need about 10 to be reliable.")
     }
     if (n_poor == 0L) {
-      .warn_few(d$w, 30)
+      .warn_few(s, 30, top = FALSE)
       cli_warn("Nobody is below the line, so there is no interval for the gap or the severity.")
       i <- data.frame(lower = c(NA_real_, NA_real_), upper = c(NA_real_, NA_real_))
     } else {
-      i <- .intervals(d, measures[c("gap", "severity")], R, level)
+      i <- .intervals(d, measures[c("gap", "severity")], R, level, top = FALSE)
     }
     limits <- list(headcount = list(lower = head[1L], upper = head[2L]),
                    gap = list(lower = i$lower[1L], upper = i$upper[1L]),

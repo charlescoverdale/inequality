@@ -75,3 +75,23 @@ test_that("shares warn when a part is too small", {
   expect_warning(s <- iq_shares(c(-10, 1, 2), breaks = c(0.5, 1), negatives = "keep"), "undefined")
   expect_identical(s$shares$income_share, c(NA_real_, NA_real_))
 })
+
+test_that("every thin part gets a warning, and uneven weights count as fewer people", {
+  y <- 1:300
+  few <- function(b, w = NULL) iq_shares(y, w, breaks = b, ci = TRUE, R = 100)
+  expect_warning(few(c(0.02, 0.5, 1)), "Bottom 2%")
+  expect_warning(few(c(0.5, 0.52, 1)), "P50-P52")
+  expect_no_warning(few(c(0.5, 0.9, 1)))
+  # 30 rows in the top part, but two of them carry nearly all its weight
+  w <- rep(1, 300)
+  w[295:296] <- 100
+  expect_warning(expect_warning(few(c(0.5, 1 - 130 / sum(w), 1), w), "few people"), "200 people")
+})
+
+test_that("breaks from running totals are accepted", {
+  tenths <- cumsum(rep(0.1, 10))
+  expect_false(tenths[10] == 1)
+  expect_equal(iq_shares(1:100, breaks = tenths)$shares$income_share,
+               iq_shares(1:100, breaks = 1:10 / 10)$shares$income_share)
+  expect_error(iq_shares(1:100, breaks = c(0.5, 0.999)), "ending with 1")
+})

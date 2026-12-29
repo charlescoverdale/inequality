@@ -20,15 +20,34 @@
 # that were not tested. Theil T with a heavy tail needs more still, as the help
 # says. Uneven weights make a sample worth less than its number of rows, so count
 # equally weighted people. `needs` has names if there are several.
-.warn_few <- function(w, needs, call = caller_env()) {
-  worth <- floor(sum(w)^2 / sum(w^2) + 1e-6)
+#
+# With `top`, warn as well when the highest incomes have the largest weights, as in
+# surveys that rich people are less likely to answer. Most of the uncertainty is at
+# the top, and few rows then stand for it. `thin` is how many times fewer people the
+# richest tenth rests on than a tenth of the sample. The limit was found by trial in
+# simulations: with up to a few hundred people it catches most samples of the kinds in
+# which the interval for the Gini held the true value less than about 88% of the
+# time. It has no theory behind it, and no rule can see that a sample holds no rich
+# people at all.
+.warn_few <- function(s, needs, top = TRUE, call = caller_env()) {
+  worth <- 1 / sum(s$v) + 1e-6
   short <- needs[worth < needs]
-  if (!length(short)) return(invisible())
-  problem <- if (length(needs) == 1L) {
-    "This interval may be too narrow: it needs about {needs} people, and these data are worth {worth}."
-  } else {
-    "These data are worth {worth} people, so some intervals may be too narrow: {names(short)}."
-  }
+  rich <- .people_in(s, 0.9, 1)
+  thin <- worth / 10 / rich
+  problem <- c(
+    if (length(short)) {
+      if (length(needs) == 1L) {
+        "This interval may be too narrow: it needs about {needs} people, and these data are worth {floor(worth)}."
+      } else {
+        "These data are worth {floor(worth)} people, so some intervals may be too narrow: {names(short)}."
+      }
+    },
+    if (top && thin > 1.2 && worth < 50 * thin^3) {
+      "The highest incomes have large weights, so {if (length(needs) == 1L) 'this interval' else 'most of these intervals'} may be too narrow: the richest tenth rests on about {signif(rich, 2)} people."
+    }
+  )
+  if (!length(problem)) return(invisible())
+  names(problem) <- c("", "!")[seq_along(problem)]
   cli_warn(c(problem, "i" = "See {.code ?iq_intervals}."), call = call)
 }
 
@@ -46,9 +65,9 @@
 
 # Studentised bootstrap for one or more measures, and percentile bootstrap for
 # `plain` ones, all from the same draws. `most` is the highest value a measure
-# can take; the lowest is `least`. `needs` is for .warn_few().
+# can take; the lowest is `least`. `needs` and `top` are for .warn_few().
 .intervals <- function(d, measures, R, level, least = 0, most = 1, plain = list(),
-                       needs = 30, call = caller_env()) {
+                       needs = 30, top = length(measures) > 0, call = caller_env()) {
   estimate <- function(s) {
     vapply(measures, function(f) {
       m <- f(s)
@@ -63,7 +82,7 @@
   defined <- !is.na(c(value, vapply(plain, function(f) f(full), numeric(1))))
   out <- data.frame(se = rep(NA_real_, length(defined)), lower = NA_real_, upper = NA_real_)
   if (!any(defined)) return(out)
-  .warn_few(d$w, if (length(needs) > 1L) needs[defined] else needs, call = call)
+  .warn_few(full, if (length(needs) > 1L) needs[defined] else needs, top, call = call)
 
   draws <- .bootstrap(d, function(s) {
     b <- if (k) estimate(s) else matrix(numeric(0), 2L)
@@ -173,10 +192,12 @@
 #' are usually too narrow for surveys that have them. The \CRANpkg{convey} package
 #' does that.
 #'
-#' With weights, the correction to the Gini is 1 / (1 - S), where S is the sum of
-#' the squared shares of the total weight. With equal weights that is Davidson's
-#' n / (n - 1). The step to unequal weights is this package's own. The second table
-#' below tests it.
+#' With weights, the correction to the Gini leaves out the pairs in which a person
+#' is compared with themselves. It divides the Gini by 1 - S, where S is the sum of
+#' p^2 x / m over all rows, p is a row's share of the total weight, x its income and m
+#' the mean income. With equal weights that is Davidson's n / (n - 1). The step to
+#' unequal weights is this package's own, and so is the use of weights in the bootstrap.
+#' The tables below test both.
 #'
 #' @eval readLines("paper/tables/coverage-help.txt")
 #'

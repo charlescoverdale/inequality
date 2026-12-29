@@ -1,243 +1,723 @@
-"population","n","weighted","measure","samples","held"
-"Lognormal",30,FALSE,"Gini",1000,915
-"Lognormal",30,FALSE,"Theil T",1000,884
-"Lognormal",30,FALSE,"Theil L",1000,940
-"Lognormal",30,FALSE,"Atkinson (0.5)",1000,929
-"Lognormal",30,FALSE,"Hoover",1000,939
-"Lognormal",30,FALSE,"Palma ratio",1000,906
-"Lognormal",30,FALSE,"Bottom 50% share",1000,947
-"Lognormal",30,FALSE,"P50-P90 share",1000,851
-"Lognormal",30,FALSE,"P90-P99 share",1000,876
-"Lognormal",30,FALSE,"Top 1% share",1000,551
-"Lognormal",30,FALSE,"P90/P10",1000,960
-"Lognormal",30,FALSE,"Poverty headcount",1000,968
-"Lognormal",30,FALSE,"Poverty gap",1000,939
-"Lognormal",30,FALSE,"Poverty severity",1000,940
-"Lognormal",30,FALSE,"Gini, percentile bootstrap",1000,787
-"Heavy tail",30,FALSE,"Gini",1000,904
-"Heavy tail",30,FALSE,"Theil T",1000,769
-"Heavy tail",30,FALSE,"Theil L",1000,907
-"Heavy tail",30,FALSE,"Atkinson (0.5)",1000,857
-"Heavy tail",30,FALSE,"Hoover",1000,901
-"Heavy tail",30,FALSE,"Palma ratio",1000,860
-"Heavy tail",30,FALSE,"Bottom 50% share",1000,934
-"Heavy tail",30,FALSE,"P50-P90 share",1000,789
-"Heavy tail",30,FALSE,"P90-P99 share",1000,855
-"Heavy tail",30,FALSE,"Top 1% share",1000,406
-"Heavy tail",30,FALSE,"P90/P10",1000,969
-"Heavy tail",30,FALSE,"Poverty headcount",1000,963
-"Heavy tail",30,FALSE,"Poverty gap",1000,929
-"Heavy tail",30,FALSE,"Poverty severity",1000,913
-"Heavy tail",30,FALSE,"Gini, percentile bootstrap",1000,701
-"Lognormal",30,TRUE,"Gini",1000,927
-"Lognormal",30,TRUE,"Theil T",1000,913
-"Lognormal",30,TRUE,"Theil L",1000,936
-"Lognormal",30,TRUE,"Atkinson (0.5)",1000,925
-"Lognormal",30,TRUE,"Hoover",1000,943
-"Lognormal",30,TRUE,"Palma ratio",1000,921
-"Lognormal",30,TRUE,"Bottom 50% share",1000,945
-"Lognormal",30,TRUE,"P50-P90 share",1000,885
-"Lognormal",30,TRUE,"P90-P99 share",1000,911
-"Lognormal",30,TRUE,"Top 1% share",1000,567
-"Lognormal",30,TRUE,"P90/P10",1000,948
-"Lognormal",30,TRUE,"Poverty headcount",1000,936
-"Lognormal",30,TRUE,"Poverty gap",1000,823
-"Lognormal",30,TRUE,"Poverty severity",1000,814
-"Lognormal",30,TRUE,"Gini, percentile bootstrap",1000,809
-"Heavy tail",30,TRUE,"Gini",1000,918
-"Heavy tail",30,TRUE,"Theil T",1000,818
-"Heavy tail",30,TRUE,"Theil L",1000,908
-"Heavy tail",30,TRUE,"Atkinson (0.5)",1000,880
-"Heavy tail",30,TRUE,"Hoover",1000,923
-"Heavy tail",30,TRUE,"Palma ratio",1000,899
-"Heavy tail",30,TRUE,"Bottom 50% share",1000,927
-"Heavy tail",30,TRUE,"P50-P90 share",1000,808
-"Heavy tail",30,TRUE,"P90-P99 share",1000,898
-"Heavy tail",30,TRUE,"Top 1% share",1000,473
-"Heavy tail",30,TRUE,"P90/P10",1000,949
-"Heavy tail",30,TRUE,"Poverty headcount",1000,931
-"Heavy tail",30,TRUE,"Poverty gap",1000,813
-"Heavy tail",30,TRUE,"Poverty severity",1000,809
-"Heavy tail",30,TRUE,"Gini, percentile bootstrap",1000,737
-"Lognormal",50,FALSE,"Gini",1000,941
-"Lognormal",50,FALSE,"Theil T",1000,906
-"Lognormal",50,FALSE,"Theil L",1000,942
-"Lognormal",50,FALSE,"Atkinson (0.5)",1000,926
-"Lognormal",50,FALSE,"Hoover",1000,934
-"Lognormal",50,FALSE,"Palma ratio",1000,930
-"Lognormal",50,FALSE,"Bottom 50% share",1000,945
-"Lognormal",50,FALSE,"P50-P90 share",1000,887
-"Lognormal",50,FALSE,"P90-P99 share",1000,914
-"Lognormal",50,FALSE,"Top 1% share",1000,573
-"Lognormal",50,FALSE,"P90/P10",1000,968
-"Lognormal",50,FALSE,"Poverty headcount",1000,955
-"Lognormal",50,FALSE,"Poverty gap",1000,968
-"Lognormal",50,FALSE,"Poverty severity",1000,963
-"Lognormal",50,FALSE,"Gini, percentile bootstrap",1000,838
-"Heavy tail",50,FALSE,"Gini",1000,904
-"Heavy tail",50,FALSE,"Theil T",1000,780
-"Heavy tail",50,FALSE,"Theil L",1000,894
-"Heavy tail",50,FALSE,"Atkinson (0.5)",1000,854
-"Heavy tail",50,FALSE,"Hoover",1000,898
-"Heavy tail",50,FALSE,"Palma ratio",1000,876
-"Heavy tail",50,FALSE,"Bottom 50% share",1000,923
-"Heavy tail",50,FALSE,"P50-P90 share",1000,828
-"Heavy tail",50,FALSE,"P90-P99 share",1000,915
-"Heavy tail",50,FALSE,"Top 1% share",1000,480
-"Heavy tail",50,FALSE,"P90/P10",1000,962
-"Heavy tail",50,FALSE,"Poverty headcount",1000,951
-"Heavy tail",50,FALSE,"Poverty gap",1000,975
-"Heavy tail",50,FALSE,"Poverty severity",1000,964
-"Heavy tail",50,FALSE,"Gini, percentile bootstrap",1000,770
-"Lognormal",50,TRUE,"Gini",1000,952
-"Lognormal",50,TRUE,"Theil T",1000,923
-"Lognormal",50,TRUE,"Theil L",1000,941
-"Lognormal",50,TRUE,"Atkinson (0.5)",1000,942
-"Lognormal",50,TRUE,"Hoover",1000,950
-"Lognormal",50,TRUE,"Palma ratio",1000,942
-"Lognormal",50,TRUE,"Bottom 50% share",1000,959
-"Lognormal",50,TRUE,"P50-P90 share",1000,901
-"Lognormal",50,TRUE,"P90-P99 share",1000,946
-"Lognormal",50,TRUE,"Top 1% share",1000,585
-"Lognormal",50,TRUE,"P90/P10",1000,967
-"Lognormal",50,TRUE,"Poverty headcount",1000,955
-"Lognormal",50,TRUE,"Poverty gap",1000,961
-"Lognormal",50,TRUE,"Poverty severity",1000,947
-"Lognormal",50,TRUE,"Gini, percentile bootstrap",1000,859
-"Heavy tail",50,TRUE,"Gini",1000,934
-"Heavy tail",50,TRUE,"Theil T",1000,845
-"Heavy tail",50,TRUE,"Theil L",1000,928
-"Heavy tail",50,TRUE,"Atkinson (0.5)",1000,903
-"Heavy tail",50,TRUE,"Hoover",1000,934
-"Heavy tail",50,TRUE,"Palma ratio",1000,914
-"Heavy tail",50,TRUE,"Bottom 50% share",1000,939
-"Heavy tail",50,TRUE,"P50-P90 share",1000,846
-"Heavy tail",50,TRUE,"P90-P99 share",1000,948
-"Heavy tail",50,TRUE,"Top 1% share",1000,535
-"Heavy tail",50,TRUE,"P90/P10",1000,971
-"Heavy tail",50,TRUE,"Poverty headcount",1000,948
-"Heavy tail",50,TRUE,"Poverty gap",1000,968
-"Heavy tail",50,TRUE,"Poverty severity",1000,954
-"Heavy tail",50,TRUE,"Gini, percentile bootstrap",1000,809
-"Lognormal",200,FALSE,"Gini",1000,930
-"Lognormal",200,FALSE,"Theil T",1000,916
-"Lognormal",200,FALSE,"Theil L",1000,935
-"Lognormal",200,FALSE,"Atkinson (0.5)",1000,929
-"Lognormal",200,FALSE,"Hoover",1000,938
-"Lognormal",200,FALSE,"Palma ratio",1000,930
-"Lognormal",200,FALSE,"Bottom 50% share",1000,940
-"Lognormal",200,FALSE,"P50-P90 share",1000,911
-"Lognormal",200,FALSE,"P90-P99 share",1000,938
-"Lognormal",200,FALSE,"Top 1% share",1000,796
-"Lognormal",200,FALSE,"P90/P10",1000,966
-"Lognormal",200,FALSE,"Poverty headcount",1000,976
-"Lognormal",200,FALSE,"Poverty gap",1000,958
-"Lognormal",200,FALSE,"Poverty severity",1000,961
-"Lognormal",200,FALSE,"Gini, percentile bootstrap",1000,909
-"Heavy tail",200,FALSE,"Gini",1000,918
-"Heavy tail",200,FALSE,"Theil T",1000,819
-"Heavy tail",200,FALSE,"Theil L",1000,907
-"Heavy tail",200,FALSE,"Atkinson (0.5)",1000,887
-"Heavy tail",200,FALSE,"Hoover",1000,920
-"Heavy tail",200,FALSE,"Palma ratio",1000,917
-"Heavy tail",200,FALSE,"Bottom 50% share",1000,932
-"Heavy tail",200,FALSE,"P50-P90 share",1000,888
-"Heavy tail",200,FALSE,"P90-P99 share",1000,935
-"Heavy tail",200,FALSE,"Top 1% share",1000,760
-"Heavy tail",200,FALSE,"P90/P10",1000,969
-"Heavy tail",200,FALSE,"Poverty headcount",1000,965
-"Heavy tail",200,FALSE,"Poverty gap",1000,955
-"Heavy tail",200,FALSE,"Poverty severity",1000,957
-"Heavy tail",200,FALSE,"Gini, percentile bootstrap",1000,859
-"Lognormal",200,TRUE,"Gini",1000,939
-"Lognormal",200,TRUE,"Theil T",1000,920
-"Lognormal",200,TRUE,"Theil L",1000,945
-"Lognormal",200,TRUE,"Atkinson (0.5)",1000,937
-"Lognormal",200,TRUE,"Hoover",1000,951
-"Lognormal",200,TRUE,"Palma ratio",1000,939
-"Lognormal",200,TRUE,"Bottom 50% share",1000,951
-"Lognormal",200,TRUE,"P50-P90 share",1000,912
-"Lognormal",200,TRUE,"P90-P99 share",1000,957
-"Lognormal",200,TRUE,"Top 1% share",1000,822
-"Lognormal",200,TRUE,"P90/P10",1000,957
-"Lognormal",200,TRUE,"Poverty headcount",1000,935
-"Lognormal",200,TRUE,"Poverty gap",1000,950
-"Lognormal",200,TRUE,"Poverty severity",1000,955
-"Lognormal",200,TRUE,"Gini, percentile bootstrap",1000,912
-"Heavy tail",200,TRUE,"Gini",1000,946
-"Heavy tail",200,TRUE,"Theil T",1000,859
-"Heavy tail",200,TRUE,"Theil L",1000,937
-"Heavy tail",200,TRUE,"Atkinson (0.5)",1000,913
-"Heavy tail",200,TRUE,"Hoover",1000,950
-"Heavy tail",200,TRUE,"Palma ratio",1000,938
-"Heavy tail",200,TRUE,"Bottom 50% share",1000,953
-"Heavy tail",200,TRUE,"P50-P90 share",1000,907
-"Heavy tail",200,TRUE,"P90-P99 share",1000,945
-"Heavy tail",200,TRUE,"Top 1% share",1000,816
-"Heavy tail",200,TRUE,"P90/P10",1000,966
-"Heavy tail",200,TRUE,"Poverty headcount",1000,957
-"Heavy tail",200,TRUE,"Poverty gap",1000,963
-"Heavy tail",200,TRUE,"Poverty severity",1000,962
-"Heavy tail",200,TRUE,"Gini, percentile bootstrap",1000,894
-"Lognormal",1000,FALSE,"Gini",1000,940
-"Lognormal",1000,FALSE,"Theil T",1000,937
-"Lognormal",1000,FALSE,"Theil L",1000,942
-"Lognormal",1000,FALSE,"Atkinson (0.5)",1000,941
-"Lognormal",1000,FALSE,"Hoover",1000,935
-"Lognormal",1000,FALSE,"Palma ratio",1000,945
-"Lognormal",1000,FALSE,"Bottom 50% share",1000,947
-"Lognormal",1000,FALSE,"P50-P90 share",1000,941
-"Lognormal",1000,FALSE,"P90-P99 share",1000,947
-"Lognormal",1000,FALSE,"Top 1% share",1000,927
-"Lognormal",1000,FALSE,"P90/P10",1000,959
-"Lognormal",1000,FALSE,"Poverty headcount",1000,952
-"Lognormal",1000,FALSE,"Poverty gap",1000,959
-"Lognormal",1000,FALSE,"Poverty severity",1000,959
-"Lognormal",1000,FALSE,"Gini, percentile bootstrap",1000,928
-"Heavy tail",1000,FALSE,"Gini",1000,933
-"Heavy tail",1000,FALSE,"Theil T",1000,873
-"Heavy tail",1000,FALSE,"Theil L",1000,924
-"Heavy tail",1000,FALSE,"Atkinson (0.5)",1000,898
-"Heavy tail",1000,FALSE,"Hoover",1000,929
-"Heavy tail",1000,FALSE,"Palma ratio",1000,925
-"Heavy tail",1000,FALSE,"Bottom 50% share",1000,935
-"Heavy tail",1000,FALSE,"P50-P90 share",1000,912
-"Heavy tail",1000,FALSE,"P90-P99 share",1000,946
-"Heavy tail",1000,FALSE,"Top 1% share",1000,890
-"Heavy tail",1000,FALSE,"P90/P10",1000,956
-"Heavy tail",1000,FALSE,"Poverty headcount",1000,942
-"Heavy tail",1000,FALSE,"Poverty gap",1000,950
-"Heavy tail",1000,FALSE,"Poverty severity",1000,953
-"Heavy tail",1000,FALSE,"Gini, percentile bootstrap",1000,901
-"Lognormal",1000,TRUE,"Gini",1000,947
-"Lognormal",1000,TRUE,"Theil T",1000,937
-"Lognormal",1000,TRUE,"Theil L",1000,946
-"Lognormal",1000,TRUE,"Atkinson (0.5)",1000,940
-"Lognormal",1000,TRUE,"Hoover",1000,946
-"Lognormal",1000,TRUE,"Palma ratio",1000,938
-"Lognormal",1000,TRUE,"Bottom 50% share",1000,943
-"Lognormal",1000,TRUE,"P50-P90 share",1000,932
-"Lognormal",1000,TRUE,"P90-P99 share",1000,947
-"Lognormal",1000,TRUE,"Top 1% share",1000,928
-"Lognormal",1000,TRUE,"P90/P10",1000,954
-"Lognormal",1000,TRUE,"Poverty headcount",1000,955
-"Lognormal",1000,TRUE,"Poverty gap",1000,948
-"Lognormal",1000,TRUE,"Poverty severity",1000,955
-"Lognormal",1000,TRUE,"Gini, percentile bootstrap",1000,939
-"Heavy tail",1000,TRUE,"Gini",1000,941
-"Heavy tail",1000,TRUE,"Theil T",1000,886
-"Heavy tail",1000,TRUE,"Theil L",1000,942
-"Heavy tail",1000,TRUE,"Atkinson (0.5)",1000,924
-"Heavy tail",1000,TRUE,"Hoover",1000,940
-"Heavy tail",1000,TRUE,"Palma ratio",1000,942
-"Heavy tail",1000,TRUE,"Bottom 50% share",1000,947
-"Heavy tail",1000,TRUE,"P50-P90 share",1000,930
-"Heavy tail",1000,TRUE,"P90-P99 share",1000,939
-"Heavy tail",1000,TRUE,"Top 1% share",1000,903
-"Heavy tail",1000,TRUE,"P90/P10",1000,971
-"Heavy tail",1000,TRUE,"Poverty headcount",1000,954
-"Heavy tail",1000,TRUE,"Poverty gap",1000,964
-"Heavy tail",1000,TRUE,"Poverty severity",1000,958
-"Heavy tail",1000,TRUE,"Gini, percentile bootstrap",1000,930
-"Lognormal",5000,FALSE,"Top 1% share",1000,944
-"Heavy tail",5000,FALSE,"Top 1% share",1000,911
+"population","n","weights","measure","samples","held","warned"
+"Lognormal",30,"none","Gini",1000,915,0
+"Lognormal",30,"none","Theil T",1000,884,1000
+"Lognormal",30,"none","Theil L",1000,940,0
+"Lognormal",30,"none","Atkinson (0.5)",1000,929,1000
+"Lognormal",30,"none","Atkinson (2)",1000,943,1000
+"Lognormal",30,"none","Atkinson (3)",1000,917,1000
+"Lognormal",30,"none","Hoover",1000,939,0
+"Lognormal",30,"none","Palma ratio",1000,906,1000
+"Lognormal",30,"none","Bottom 50% share",1000,947,1000
+"Lognormal",30,"none","P50-P90 share",1000,851,1000
+"Lognormal",30,"none","P90-P99 share",1000,876,1000
+"Lognormal",30,"none","Top 1% share",1000,551,1000
+"Lognormal",30,"none","P90/P10",1000,960,0
+"Lognormal",30,"none","P99/P50",1000,580,1000
+"Lognormal",30,"none","Poverty headcount",1000,968,0
+"Lognormal",30,"none","Poverty gap",1000,939,941
+"Lognormal",30,"none","Poverty severity",1000,940,941
+"Lognormal",30,"none","Gini, percentile bootstrap",1000,787,0
+"Lognormal",50,"none","Gini",1000,941,0
+"Lognormal",50,"none","Theil T",1000,906,1000
+"Lognormal",50,"none","Theil L",1000,942,0
+"Lognormal",50,"none","Atkinson (0.5)",1000,926,1000
+"Lognormal",50,"none","Atkinson (2)",1000,942,1000
+"Lognormal",50,"none","Atkinson (3)",1000,922,1000
+"Lognormal",50,"none","Hoover",1000,934,0
+"Lognormal",50,"none","Palma ratio",1000,930,1000
+"Lognormal",50,"none","Bottom 50% share",1000,945,1000
+"Lognormal",50,"none","P50-P90 share",1000,887,1000
+"Lognormal",50,"none","P90-P99 share",1000,914,1000
+"Lognormal",50,"none","Top 1% share",1000,573,1000
+"Lognormal",50,"none","P90/P10",1000,968,0
+"Lognormal",50,"none","P99/P50",1000,664,1000
+"Lognormal",50,"none","Poverty headcount",1000,955,0
+"Lognormal",50,"none","Poverty gap",1000,968,429
+"Lognormal",50,"none","Poverty severity",1000,963,429
+"Lognormal",50,"none","Gini, percentile bootstrap",1000,838,0
+"Lognormal",200,"none","Gini",1000,930,0
+"Lognormal",200,"none","Theil T",1000,916,0
+"Lognormal",200,"none","Theil L",1000,935,0
+"Lognormal",200,"none","Atkinson (0.5)",1000,929,0
+"Lognormal",200,"none","Atkinson (2)",1000,941,0
+"Lognormal",200,"none","Atkinson (3)",1000,931,1000
+"Lognormal",200,"none","Hoover",1000,938,0
+"Lognormal",200,"none","Palma ratio",1000,930,0
+"Lognormal",200,"none","Bottom 50% share",1000,940,0
+"Lognormal",200,"none","P50-P90 share",1000,911,0
+"Lognormal",200,"none","P90-P99 share",1000,938,0
+"Lognormal",200,"none","Top 1% share",1000,796,1000
+"Lognormal",200,"none","P90/P10",1000,966,0
+"Lognormal",200,"none","P99/P50",1000,889,1000
+"Lognormal",200,"none","Poverty headcount",1000,976,0
+"Lognormal",200,"none","Poverty gap",1000,958,0
+"Lognormal",200,"none","Poverty severity",1000,961,0
+"Lognormal",200,"none","Gini, percentile bootstrap",1000,909,0
+"Lognormal",1000,"none","Gini",1000,940,0
+"Lognormal",1000,"none","Theil T",1000,937,0
+"Lognormal",1000,"none","Theil L",1000,942,0
+"Lognormal",1000,"none","Atkinson (0.5)",1000,941,0
+"Lognormal",1000,"none","Atkinson (2)",1000,939,0
+"Lognormal",1000,"none","Atkinson (3)",1000,937,1000
+"Lognormal",1000,"none","Hoover",1000,935,0
+"Lognormal",1000,"none","Palma ratio",1000,945,0
+"Lognormal",1000,"none","Bottom 50% share",1000,947,0
+"Lognormal",1000,"none","P50-P90 share",1000,941,0
+"Lognormal",1000,"none","P90-P99 share",1000,947,0
+"Lognormal",1000,"none","Top 1% share",1000,927,0
+"Lognormal",1000,"none","P90/P10",1000,959,0
+"Lognormal",1000,"none","P99/P50",1000,953,0
+"Lognormal",1000,"none","Poverty headcount",1000,952,0
+"Lognormal",1000,"none","Poverty gap",1000,959,0
+"Lognormal",1000,"none","Poverty severity",1000,959,0
+"Lognormal",1000,"none","Gini, percentile bootstrap",1000,928,0
+"Lognormal",5000,"none","Top 1% share",1000,944,0
+"Heavy tail",30,"none","Gini",1000,904,0
+"Heavy tail",30,"none","Theil T",1000,769,1000
+"Heavy tail",30,"none","Theil L",1000,907,0
+"Heavy tail",30,"none","Atkinson (0.5)",1000,857,1000
+"Heavy tail",30,"none","Atkinson (2)",1000,921,1000
+"Heavy tail",30,"none","Atkinson (3)",1000,800,1000
+"Heavy tail",30,"none","Hoover",1000,901,0
+"Heavy tail",30,"none","Palma ratio",1000,860,1000
+"Heavy tail",30,"none","Bottom 50% share",1000,934,1000
+"Heavy tail",30,"none","P50-P90 share",1000,789,1000
+"Heavy tail",30,"none","P90-P99 share",1000,855,1000
+"Heavy tail",30,"none","Top 1% share",1000,406,1000
+"Heavy tail",30,"none","P90/P10",1000,969,0
+"Heavy tail",30,"none","P99/P50",1000,404,1000
+"Heavy tail",30,"none","Poverty headcount",1000,963,0
+"Heavy tail",30,"none","Poverty gap",1000,929,947
+"Heavy tail",30,"none","Poverty severity",1000,913,947
+"Heavy tail",30,"none","Gini, percentile bootstrap",1000,701,0
+"Heavy tail",50,"none","Gini",1000,904,0
+"Heavy tail",50,"none","Theil T",1000,780,1000
+"Heavy tail",50,"none","Theil L",1000,894,0
+"Heavy tail",50,"none","Atkinson (0.5)",1000,854,1000
+"Heavy tail",50,"none","Atkinson (2)",1000,913,1000
+"Heavy tail",50,"none","Atkinson (3)",1000,792,1000
+"Heavy tail",50,"none","Hoover",1000,898,0
+"Heavy tail",50,"none","Palma ratio",1000,876,1000
+"Heavy tail",50,"none","Bottom 50% share",1000,923,1000
+"Heavy tail",50,"none","P50-P90 share",1000,828,1000
+"Heavy tail",50,"none","P90-P99 share",1000,915,1000
+"Heavy tail",50,"none","Top 1% share",1000,480,1000
+"Heavy tail",50,"none","P90/P10",1000,962,0
+"Heavy tail",50,"none","P99/P50",1000,574,1000
+"Heavy tail",50,"none","Poverty headcount",1000,951,0
+"Heavy tail",50,"none","Poverty gap",1000,975,425
+"Heavy tail",50,"none","Poverty severity",1000,964,425
+"Heavy tail",50,"none","Gini, percentile bootstrap",1000,770,0
+"Heavy tail",200,"none","Gini",1000,918,0
+"Heavy tail",200,"none","Theil T",1000,819,0
+"Heavy tail",200,"none","Theil L",1000,907,0
+"Heavy tail",200,"none","Atkinson (0.5)",1000,887,0
+"Heavy tail",200,"none","Atkinson (2)",1000,935,0
+"Heavy tail",200,"none","Atkinson (3)",1000,767,1000
+"Heavy tail",200,"none","Hoover",1000,920,0
+"Heavy tail",200,"none","Palma ratio",1000,917,0
+"Heavy tail",200,"none","Bottom 50% share",1000,932,0
+"Heavy tail",200,"none","P50-P90 share",1000,888,0
+"Heavy tail",200,"none","P90-P99 share",1000,935,0
+"Heavy tail",200,"none","Top 1% share",1000,760,1000
+"Heavy tail",200,"none","P90/P10",1000,969,0
+"Heavy tail",200,"none","P99/P50",1000,885,1000
+"Heavy tail",200,"none","Poverty headcount",1000,965,0
+"Heavy tail",200,"none","Poverty gap",1000,955,0
+"Heavy tail",200,"none","Poverty severity",1000,957,0
+"Heavy tail",200,"none","Gini, percentile bootstrap",1000,859,0
+"Heavy tail",1000,"none","Gini",1000,933,0
+"Heavy tail",1000,"none","Theil T",1000,873,0
+"Heavy tail",1000,"none","Theil L",1000,924,0
+"Heavy tail",1000,"none","Atkinson (0.5)",1000,898,0
+"Heavy tail",1000,"none","Atkinson (2)",1000,939,0
+"Heavy tail",1000,"none","Atkinson (3)",1000,718,1000
+"Heavy tail",1000,"none","Hoover",1000,929,0
+"Heavy tail",1000,"none","Palma ratio",1000,925,0
+"Heavy tail",1000,"none","Bottom 50% share",1000,935,0
+"Heavy tail",1000,"none","P50-P90 share",1000,912,0
+"Heavy tail",1000,"none","P90-P99 share",1000,946,0
+"Heavy tail",1000,"none","Top 1% share",1000,890,0
+"Heavy tail",1000,"none","P90/P10",1000,956,0
+"Heavy tail",1000,"none","P99/P50",1000,937,0
+"Heavy tail",1000,"none","Poverty headcount",1000,942,0
+"Heavy tail",1000,"none","Poverty gap",1000,950,0
+"Heavy tail",1000,"none","Poverty severity",1000,953,0
+"Heavy tail",1000,"none","Gini, percentile bootstrap",1000,901,0
+"Heavy tail",5000,"none","Top 1% share",1000,911,0
+"Lognormal",30,"rises","Gini",1000,928,1000
+"Lognormal",30,"rises","Theil T",1000,913,1000
+"Lognormal",30,"rises","Theil L",1000,936,1000
+"Lognormal",30,"rises","Atkinson (0.5)",1000,925,1000
+"Lognormal",30,"rises","Atkinson (2)",1000,932,1000
+"Lognormal",30,"rises","Atkinson (3)",1000,898,1000
+"Lognormal",30,"rises","Hoover",1000,943,1000
+"Lognormal",30,"rises","Palma ratio",1000,921,1000
+"Lognormal",30,"rises","Bottom 50% share",1000,945,1000
+"Lognormal",30,"rises","P50-P90 share",1000,885,1000
+"Lognormal",30,"rises","P90-P99 share",1000,911,1000
+"Lognormal",30,"rises","Top 1% share",1000,567,1000
+"Lognormal",30,"rises","P90/P10",1000,948,1000
+"Lognormal",30,"rises","P99/P50",1000,668,1000
+"Lognormal",30,"rises","Poverty headcount",1000,936,0
+"Lognormal",30,"rises","Poverty gap",1000,823,1000
+"Lognormal",30,"rises","Poverty severity",1000,814,1000
+"Lognormal",30,"rises","Gini, percentile bootstrap",1000,809,0
+"Lognormal",50,"rises","Gini",1000,952,0
+"Lognormal",50,"rises","Theil T",1000,923,1000
+"Lognormal",50,"rises","Theil L",1000,941,0
+"Lognormal",50,"rises","Atkinson (0.5)",1000,942,1000
+"Lognormal",50,"rises","Atkinson (2)",1000,951,1000
+"Lognormal",50,"rises","Atkinson (3)",1000,891,1000
+"Lognormal",50,"rises","Hoover",1000,950,0
+"Lognormal",50,"rises","Palma ratio",1000,942,1000
+"Lognormal",50,"rises","Bottom 50% share",1000,959,1000
+"Lognormal",50,"rises","P50-P90 share",1000,901,1000
+"Lognormal",50,"rises","P90-P99 share",1000,946,1000
+"Lognormal",50,"rises","Top 1% share",1000,585,1000
+"Lognormal",50,"rises","P90/P10",1000,967,263
+"Lognormal",50,"rises","P99/P50",1000,783,1000
+"Lognormal",50,"rises","Poverty headcount",1000,955,0
+"Lognormal",50,"rises","Poverty gap",1000,961,914
+"Lognormal",50,"rises","Poverty severity",1000,947,914
+"Lognormal",50,"rises","Gini, percentile bootstrap",1000,859,0
+"Lognormal",200,"rises","Gini",1000,941,0
+"Lognormal",200,"rises","Theil T",1000,920,1000
+"Lognormal",200,"rises","Theil L",1000,945,0
+"Lognormal",200,"rises","Atkinson (0.5)",1000,937,1000
+"Lognormal",200,"rises","Atkinson (2)",1000,944,1000
+"Lognormal",200,"rises","Atkinson (3)",1000,905,1000
+"Lognormal",200,"rises","Hoover",1000,951,0
+"Lognormal",200,"rises","Palma ratio",1000,939,1000
+"Lognormal",200,"rises","Bottom 50% share",1000,951,1000
+"Lognormal",200,"rises","P50-P90 share",1000,912,1000
+"Lognormal",200,"rises","P90-P99 share",1000,957,1000
+"Lognormal",200,"rises","Top 1% share",1000,822,1000
+"Lognormal",200,"rises","P90/P10",1000,957,0
+"Lognormal",200,"rises","P99/P50",1000,938,922
+"Lognormal",200,"rises","Poverty headcount",1000,935,0
+"Lognormal",200,"rises","Poverty gap",1000,950,0
+"Lognormal",200,"rises","Poverty severity",1000,955,0
+"Lognormal",200,"rises","Gini, percentile bootstrap",1000,912,0
+"Lognormal",1000,"rises","Gini",1000,947,0
+"Lognormal",1000,"rises","Theil T",1000,937,0
+"Lognormal",1000,"rises","Theil L",1000,946,0
+"Lognormal",1000,"rises","Atkinson (0.5)",1000,940,0
+"Lognormal",1000,"rises","Atkinson (2)",1000,938,0
+"Lognormal",1000,"rises","Atkinson (3)",1000,916,1000
+"Lognormal",1000,"rises","Hoover",1000,946,0
+"Lognormal",1000,"rises","Palma ratio",1000,938,0
+"Lognormal",1000,"rises","Bottom 50% share",1000,943,0
+"Lognormal",1000,"rises","P50-P90 share",1000,932,0
+"Lognormal",1000,"rises","P90-P99 share",1000,947,0
+"Lognormal",1000,"rises","Top 1% share",1000,928,0
+"Lognormal",1000,"rises","P90/P10",1000,954,0
+"Lognormal",1000,"rises","P99/P50",1000,951,0
+"Lognormal",1000,"rises","Poverty headcount",1000,955,0
+"Lognormal",1000,"rises","Poverty gap",1000,948,0
+"Lognormal",1000,"rises","Poverty severity",1000,955,0
+"Lognormal",1000,"rises","Gini, percentile bootstrap",1000,939,0
+"Heavy tail",30,"rises","Gini",1000,915,1000
+"Heavy tail",30,"rises","Theil T",1000,818,1000
+"Heavy tail",30,"rises","Theil L",1000,908,1000
+"Heavy tail",30,"rises","Atkinson (0.5)",1000,880,1000
+"Heavy tail",30,"rises","Atkinson (2)",1000,907,1000
+"Heavy tail",30,"rises","Atkinson (3)",1000,771,1000
+"Heavy tail",30,"rises","Hoover",1000,923,1000
+"Heavy tail",30,"rises","Palma ratio",1000,899,1000
+"Heavy tail",30,"rises","Bottom 50% share",1000,927,1000
+"Heavy tail",30,"rises","P50-P90 share",1000,808,1000
+"Heavy tail",30,"rises","P90-P99 share",1000,898,1000
+"Heavy tail",30,"rises","Top 1% share",1000,473,1000
+"Heavy tail",30,"rises","P90/P10",1000,949,1000
+"Heavy tail",30,"rises","P99/P50",1000,565,1000
+"Heavy tail",30,"rises","Poverty headcount",1000,931,0
+"Heavy tail",30,"rises","Poverty gap",1000,813,1000
+"Heavy tail",30,"rises","Poverty severity",1000,809,1000
+"Heavy tail",30,"rises","Gini, percentile bootstrap",1000,737,0
+"Heavy tail",50,"rises","Gini",1000,931,0
+"Heavy tail",50,"rises","Theil T",1000,845,1000
+"Heavy tail",50,"rises","Theil L",1000,928,0
+"Heavy tail",50,"rises","Atkinson (0.5)",1000,903,1000
+"Heavy tail",50,"rises","Atkinson (2)",1000,915,1000
+"Heavy tail",50,"rises","Atkinson (3)",1000,755,1000
+"Heavy tail",50,"rises","Hoover",1000,934,0
+"Heavy tail",50,"rises","Palma ratio",1000,914,1000
+"Heavy tail",50,"rises","Bottom 50% share",1000,939,1000
+"Heavy tail",50,"rises","P50-P90 share",1000,846,1000
+"Heavy tail",50,"rises","P90-P99 share",1000,948,1000
+"Heavy tail",50,"rises","Top 1% share",1000,535,1000
+"Heavy tail",50,"rises","P90/P10",1000,971,258
+"Heavy tail",50,"rises","P99/P50",1000,692,1000
+"Heavy tail",50,"rises","Poverty headcount",1000,948,0
+"Heavy tail",50,"rises","Poverty gap",1000,968,911
+"Heavy tail",50,"rises","Poverty severity",1000,954,911
+"Heavy tail",50,"rises","Gini, percentile bootstrap",1000,809,0
+"Heavy tail",200,"rises","Gini",1000,943,0
+"Heavy tail",200,"rises","Theil T",1000,859,1000
+"Heavy tail",200,"rises","Theil L",1000,937,0
+"Heavy tail",200,"rises","Atkinson (0.5)",1000,913,1000
+"Heavy tail",200,"rises","Atkinson (2)",1000,939,1000
+"Heavy tail",200,"rises","Atkinson (3)",1000,729,1000
+"Heavy tail",200,"rises","Hoover",1000,950,0
+"Heavy tail",200,"rises","Palma ratio",1000,938,1000
+"Heavy tail",200,"rises","Bottom 50% share",1000,953,1000
+"Heavy tail",200,"rises","P50-P90 share",1000,907,1000
+"Heavy tail",200,"rises","P90-P99 share",1000,945,1000
+"Heavy tail",200,"rises","Top 1% share",1000,816,1000
+"Heavy tail",200,"rises","P90/P10",1000,966,0
+"Heavy tail",200,"rises","P99/P50",1000,929,926
+"Heavy tail",200,"rises","Poverty headcount",1000,957,0
+"Heavy tail",200,"rises","Poverty gap",1000,963,0
+"Heavy tail",200,"rises","Poverty severity",1000,962,0
+"Heavy tail",200,"rises","Gini, percentile bootstrap",1000,894,0
+"Heavy tail",1000,"rises","Gini",1000,941,0
+"Heavy tail",1000,"rises","Theil T",1000,886,0
+"Heavy tail",1000,"rises","Theil L",1000,942,0
+"Heavy tail",1000,"rises","Atkinson (0.5)",1000,924,0
+"Heavy tail",1000,"rises","Atkinson (2)",1000,947,0
+"Heavy tail",1000,"rises","Atkinson (3)",1000,745,1000
+"Heavy tail",1000,"rises","Hoover",1000,940,0
+"Heavy tail",1000,"rises","Palma ratio",1000,942,0
+"Heavy tail",1000,"rises","Bottom 50% share",1000,947,0
+"Heavy tail",1000,"rises","P50-P90 share",1000,930,0
+"Heavy tail",1000,"rises","P90-P99 share",1000,939,0
+"Heavy tail",1000,"rises","Top 1% share",1000,903,0
+"Heavy tail",1000,"rises","P90/P10",1000,971,0
+"Heavy tail",1000,"rises","P99/P50",1000,967,0
+"Heavy tail",1000,"rises","Poverty headcount",1000,954,0
+"Heavy tail",1000,"rises","Poverty gap",1000,964,0
+"Heavy tail",1000,"rises","Poverty severity",1000,958,0
+"Heavy tail",1000,"rises","Gini, percentile bootstrap",1000,930,0
+"Lognormal",30,"falls","Gini",1000,840,1000
+"Lognormal",30,"falls","Theil T",1000,818,1000
+"Lognormal",30,"falls","Theil L",1000,899,1000
+"Lognormal",30,"falls","Atkinson (0.5)",1000,872,1000
+"Lognormal",30,"falls","Atkinson (2)",1000,932,1000
+"Lognormal",30,"falls","Atkinson (3)",1000,924,1000
+"Lognormal",30,"falls","Hoover",1000,898,1000
+"Lognormal",30,"falls","Palma ratio",1000,866,1000
+"Lognormal",30,"falls","Bottom 50% share",1000,921,1000
+"Lognormal",30,"falls","P50-P90 share",1000,796,1000
+"Lognormal",30,"falls","P90-P99 share",1000,770,1000
+"Lognormal",30,"falls","Top 1% share",1000,495,1000
+"Lognormal",30,"falls","P90/P10",1000,948,1000
+"Lognormal",30,"falls","P99/P50",1000,416,1000
+"Lognormal",30,"falls","Poverty headcount",1000,944,0
+"Lognormal",30,"falls","Poverty gap",1000,973,1000
+"Lognormal",30,"falls","Poverty severity",1000,961,1000
+"Lognormal",30,"falls","Gini, percentile bootstrap",1000,707,0
+"Lognormal",50,"falls","Gini",1000,889,786
+"Lognormal",50,"falls","Theil T",1000,844,1000
+"Lognormal",50,"falls","Theil L",1000,904,786
+"Lognormal",50,"falls","Atkinson (0.5)",1000,882,1000
+"Lognormal",50,"falls","Atkinson (2)",1000,927,1000
+"Lognormal",50,"falls","Atkinson (3)",1000,923,1000
+"Lognormal",50,"falls","Hoover",1000,907,786
+"Lognormal",50,"falls","Palma ratio",1000,875,1000
+"Lognormal",50,"falls","Bottom 50% share",1000,924,1000
+"Lognormal",50,"falls","P50-P90 share",1000,844,1000
+"Lognormal",50,"falls","P90-P99 share",1000,850,1000
+"Lognormal",50,"falls","Top 1% share",1000,513,1000
+"Lognormal",50,"falls","P90/P10",1000,954,247
+"Lognormal",50,"falls","P99/P50",1000,492,1000
+"Lognormal",50,"falls","Poverty headcount",1000,959,0
+"Lognormal",50,"falls","Poverty gap",1000,977,232
+"Lognormal",50,"falls","Poverty severity",1000,977,232
+"Lognormal",50,"falls","Gini, percentile bootstrap",1000,758,0
+"Lognormal",200,"falls","Gini",1000,950,155
+"Lognormal",200,"falls","Theil T",1000,902,1000
+"Lognormal",200,"falls","Theil L",1000,943,155
+"Lognormal",200,"falls","Atkinson (0.5)",1000,931,1000
+"Lognormal",200,"falls","Atkinson (2)",1000,950,1000
+"Lognormal",200,"falls","Atkinson (3)",1000,940,1000
+"Lognormal",200,"falls","Hoover",1000,948,155
+"Lognormal",200,"falls","Palma ratio",1000,938,1000
+"Lognormal",200,"falls","Bottom 50% share",1000,942,1000
+"Lognormal",200,"falls","P50-P90 share",1000,905,1000
+"Lognormal",200,"falls","P90-P99 share",1000,929,1000
+"Lognormal",200,"falls","Top 1% share",1000,704,1000
+"Lognormal",200,"falls","P90/P10",1000,969,0
+"Lognormal",200,"falls","P99/P50",1000,844,1000
+"Lognormal",200,"falls","Poverty headcount",1000,956,0
+"Lognormal",200,"falls","Poverty gap",1000,965,0
+"Lognormal",200,"falls","Poverty severity",1000,974,0
+"Lognormal",200,"falls","Gini, percentile bootstrap",1000,884,0
+"Lognormal",1000,"falls","Gini",1000,933,0
+"Lognormal",1000,"falls","Theil T",1000,911,0
+"Lognormal",1000,"falls","Theil L",1000,928,0
+"Lognormal",1000,"falls","Atkinson (0.5)",1000,921,0
+"Lognormal",1000,"falls","Atkinson (2)",1000,945,0
+"Lognormal",1000,"falls","Atkinson (3)",1000,937,1000
+"Lognormal",1000,"falls","Hoover",1000,927,0
+"Lognormal",1000,"falls","Palma ratio",1000,925,0
+"Lognormal",1000,"falls","Bottom 50% share",1000,934,0
+"Lognormal",1000,"falls","P50-P90 share",1000,938,0
+"Lognormal",1000,"falls","P90-P99 share",1000,949,0
+"Lognormal",1000,"falls","Top 1% share",1000,887,1000
+"Lognormal",1000,"falls","P90/P10",1000,963,0
+"Lognormal",1000,"falls","P99/P50",1000,933,0
+"Lognormal",1000,"falls","Poverty headcount",1000,953,0
+"Lognormal",1000,"falls","Poverty gap",1000,951,0
+"Lognormal",1000,"falls","Poverty severity",1000,955,0
+"Lognormal",1000,"falls","Gini, percentile bootstrap",1000,917,0
+"Heavy tail",30,"falls","Gini",1000,822,1000
+"Heavy tail",30,"falls","Theil T",1000,695,1000
+"Heavy tail",30,"falls","Theil L",1000,879,1000
+"Heavy tail",30,"falls","Atkinson (0.5)",1000,799,1000
+"Heavy tail",30,"falls","Atkinson (2)",1000,920,1000
+"Heavy tail",30,"falls","Atkinson (3)",1000,832,1000
+"Heavy tail",30,"falls","Hoover",1000,855,1000
+"Heavy tail",30,"falls","Palma ratio",1000,803,1000
+"Heavy tail",30,"falls","Bottom 50% share",1000,906,1000
+"Heavy tail",30,"falls","P50-P90 share",1000,749,1000
+"Heavy tail",30,"falls","P90-P99 share",1000,730,1000
+"Heavy tail",30,"falls","Top 1% share",1000,376,1000
+"Heavy tail",30,"falls","P90/P10",1000,960,1000
+"Heavy tail",30,"falls","P99/P50",1000,285,1000
+"Heavy tail",30,"falls","Poverty headcount",1000,957,0
+"Heavy tail",30,"falls","Poverty gap",1000,977,1000
+"Heavy tail",30,"falls","Poverty severity",1000,964,1000
+"Heavy tail",30,"falls","Gini, percentile bootstrap",1000,611,0
+"Heavy tail",50,"falls","Gini",1000,865,769
+"Heavy tail",50,"falls","Theil T",1000,755,1000
+"Heavy tail",50,"falls","Theil L",1000,881,769
+"Heavy tail",50,"falls","Atkinson (0.5)",1000,833,1000
+"Heavy tail",50,"falls","Atkinson (2)",1000,905,1000
+"Heavy tail",50,"falls","Atkinson (3)",1000,814,1000
+"Heavy tail",50,"falls","Hoover",1000,886,769
+"Heavy tail",50,"falls","Palma ratio",1000,857,1000
+"Heavy tail",50,"falls","Bottom 50% share",1000,901,1000
+"Heavy tail",50,"falls","P50-P90 share",1000,803,1000
+"Heavy tail",50,"falls","P90-P99 share",1000,843,1000
+"Heavy tail",50,"falls","Top 1% share",1000,440,1000
+"Heavy tail",50,"falls","P90/P10",1000,965,264
+"Heavy tail",50,"falls","P99/P50",1000,438,1000
+"Heavy tail",50,"falls","Poverty headcount",1000,944,0
+"Heavy tail",50,"falls","Poverty gap",1000,969,255
+"Heavy tail",50,"falls","Poverty severity",1000,958,255
+"Heavy tail",50,"falls","Gini, percentile bootstrap",1000,692,0
+"Heavy tail",200,"falls","Gini",1000,908,164
+"Heavy tail",200,"falls","Theil T",1000,808,1000
+"Heavy tail",200,"falls","Theil L",1000,893,164
+"Heavy tail",200,"falls","Atkinson (0.5)",1000,854,1000
+"Heavy tail",200,"falls","Atkinson (2)",1000,933,1000
+"Heavy tail",200,"falls","Atkinson (3)",1000,793,1000
+"Heavy tail",200,"falls","Hoover",1000,910,164
+"Heavy tail",200,"falls","Palma ratio",1000,892,1000
+"Heavy tail",200,"falls","Bottom 50% share",1000,937,1000
+"Heavy tail",200,"falls","P50-P90 share",1000,843,1000
+"Heavy tail",200,"falls","P90-P99 share",1000,941,1000
+"Heavy tail",200,"falls","Top 1% share",1000,657,1000
+"Heavy tail",200,"falls","P90/P10",1000,966,0
+"Heavy tail",200,"falls","P99/P50",1000,787,1000
+"Heavy tail",200,"falls","Poverty headcount",1000,942,0
+"Heavy tail",200,"falls","Poverty gap",1000,951,0
+"Heavy tail",200,"falls","Poverty severity",1000,953,0
+"Heavy tail",200,"falls","Gini, percentile bootstrap",1000,826,0
+"Heavy tail",1000,"falls","Gini",1000,921,0
+"Heavy tail",1000,"falls","Theil T",1000,869,0
+"Heavy tail",1000,"falls","Theil L",1000,913,0
+"Heavy tail",1000,"falls","Atkinson (0.5)",1000,897,0
+"Heavy tail",1000,"falls","Atkinson (2)",1000,937,0
+"Heavy tail",1000,"falls","Atkinson (3)",1000,731,1000
+"Heavy tail",1000,"falls","Hoover",1000,931,0
+"Heavy tail",1000,"falls","Palma ratio",1000,918,0
+"Heavy tail",1000,"falls","Bottom 50% share",1000,928,0
+"Heavy tail",1000,"falls","P50-P90 share",1000,916,0
+"Heavy tail",1000,"falls","P90-P99 share",1000,941,0
+"Heavy tail",1000,"falls","Top 1% share",1000,886,1000
+"Heavy tail",1000,"falls","P90/P10",1000,951,0
+"Heavy tail",1000,"falls","P99/P50",1000,933,0
+"Heavy tail",1000,"falls","Poverty headcount",1000,932,0
+"Heavy tail",1000,"falls","Poverty gap",1000,949,0
+"Heavy tail",1000,"falls","Poverty severity",1000,949,0
+"Heavy tail",1000,"falls","Gini, percentile bootstrap",1000,888,0
+"Lognormal",30,"steep","Gini",1000,707,1000
+"Lognormal",30,"steep","Theil T",1000,674,1000
+"Lognormal",30,"steep","Theil L",1000,811,1000
+"Lognormal",30,"steep","Atkinson (0.5)",1000,749,1000
+"Lognormal",30,"steep","Atkinson (2)",1000,898,1000
+"Lognormal",30,"steep","Atkinson (3)",1000,898,1000
+"Lognormal",30,"steep","Hoover",1000,821,1000
+"Lognormal",30,"steep","Palma ratio",1000,688,1000
+"Lognormal",30,"steep","Bottom 50% share",1000,871,1000
+"Lognormal",30,"steep","P50-P90 share",1000,771,1000
+"Lognormal",30,"steep","P90-P99 share",1000,679,1000
+"Lognormal",30,"steep","Top 1% share",1000,343,1000
+"Lognormal",30,"steep","P90/P10",1000,911,1000
+"Lognormal",30,"steep","P99/P50",1000,178,1000
+"Lognormal",30,"steep","Poverty headcount",1000,941,0
+"Lognormal",30,"steep","Poverty gap",1000,981,1000
+"Lognormal",30,"steep","Poverty severity",1000,973,1000
+"Lognormal",30,"steep","Gini, percentile bootstrap",1000,523,0
+"Lognormal",50,"steep","Gini",1000,740,1000
+"Lognormal",50,"steep","Theil T",1000,681,1000
+"Lognormal",50,"steep","Theil L",1000,826,1000
+"Lognormal",50,"steep","Atkinson (0.5)",1000,761,1000
+"Lognormal",50,"steep","Atkinson (2)",1000,904,1000
+"Lognormal",50,"steep","Atkinson (3)",1000,915,1000
+"Lognormal",50,"steep","Hoover",1000,827,1000
+"Lognormal",50,"steep","Palma ratio",1000,719,1000
+"Lognormal",50,"steep","Bottom 50% share",1000,891,1000
+"Lognormal",50,"steep","P50-P90 share",1000,742,1000
+"Lognormal",50,"steep","P90-P99 share",1000,647,1000
+"Lognormal",50,"steep","Top 1% share",1000,367,1000
+"Lognormal",50,"steep","P90/P10",1000,935,966
+"Lognormal",50,"steep","P99/P50",1000,222,1000
+"Lognormal",50,"steep","Poverty headcount",1000,942,0
+"Lognormal",50,"steep","Poverty gap",1000,960,89
+"Lognormal",50,"steep","Poverty severity",1000,964,89
+"Lognormal",50,"steep","Gini, percentile bootstrap",1000,586,0
+"Lognormal",200,"steep","Gini",1000,886,1000
+"Lognormal",200,"steep","Theil T",1000,815,1000
+"Lognormal",200,"steep","Theil L",1000,874,1000
+"Lognormal",200,"steep","Atkinson (0.5)",1000,853,1000
+"Lognormal",200,"steep","Atkinson (2)",1000,922,1000
+"Lognormal",200,"steep","Atkinson (3)",1000,933,1000
+"Lognormal",200,"steep","Hoover",1000,887,1000
+"Lognormal",200,"steep","Palma ratio",1000,871,1000
+"Lognormal",200,"steep","Bottom 50% share",1000,902,1000
+"Lognormal",200,"steep","P50-P90 share",1000,835,1000
+"Lognormal",200,"steep","P90-P99 share",1000,898,1000
+"Lognormal",200,"steep","Top 1% share",1000,517,1000
+"Lognormal",200,"steep","P90/P10",1000,950,1
+"Lognormal",200,"steep","P99/P50",1000,515,1000
+"Lognormal",200,"steep","Poverty headcount",1000,947,0
+"Lognormal",200,"steep","Poverty gap",1000,951,0
+"Lognormal",200,"steep","Poverty severity",1000,957,0
+"Lognormal",200,"steep","Gini, percentile bootstrap",1000,753,0
+"Lognormal",1000,"steep","Gini",1000,919,38
+"Lognormal",1000,"steep","Theil T",1000,878,38
+"Lognormal",1000,"steep","Theil L",1000,911,38
+"Lognormal",1000,"steep","Atkinson (0.5)",1000,898,38
+"Lognormal",1000,"steep","Atkinson (2)",1000,925,38
+"Lognormal",1000,"steep","Atkinson (3)",1000,945,1000
+"Lognormal",1000,"steep","Hoover",1000,925,38
+"Lognormal",1000,"steep","Palma ratio",1000,916,38
+"Lognormal",1000,"steep","Bottom 50% share",1000,929,38
+"Lognormal",1000,"steep","P50-P90 share",1000,891,38
+"Lognormal",1000,"steep","P90-P99 share",1000,963,38
+"Lognormal",1000,"steep","Top 1% share",1000,686,1000
+"Lognormal",1000,"steep","P90/P10",1000,959,0
+"Lognormal",1000,"steep","P99/P50",1000,896,933
+"Lognormal",1000,"steep","Poverty headcount",1000,950,0
+"Lognormal",1000,"steep","Poverty gap",1000,951,0
+"Lognormal",1000,"steep","Poverty severity",1000,953,0
+"Lognormal",1000,"steep","Gini, percentile bootstrap",1000,868,0
+"Heavy tail",30,"steep","Gini",1000,667,1000
+"Heavy tail",30,"steep","Theil T",1000,532,1000
+"Heavy tail",30,"steep","Theil L",1000,780,1000
+"Heavy tail",30,"steep","Atkinson (0.5)",1000,646,1000
+"Heavy tail",30,"steep","Atkinson (2)",1000,882,1000
+"Heavy tail",30,"steep","Atkinson (3)",1000,814,1000
+"Heavy tail",30,"steep","Hoover",1000,750,1000
+"Heavy tail",30,"steep","Palma ratio",1000,605,1000
+"Heavy tail",30,"steep","Bottom 50% share",1000,856,1000
+"Heavy tail",30,"steep","P50-P90 share",1000,676,1000
+"Heavy tail",30,"steep","P90-P99 share",1000,649,1000
+"Heavy tail",30,"steep","Top 1% share",1000,232,1000
+"Heavy tail",30,"steep","P90/P10",1000,926,1000
+"Heavy tail",30,"steep","P99/P50",1000,106,1000
+"Heavy tail",30,"steep","Poverty headcount",1000,951,0
+"Heavy tail",30,"steep","Poverty gap",1000,972,1000
+"Heavy tail",30,"steep","Poverty severity",1000,966,1000
+"Heavy tail",30,"steep","Gini, percentile bootstrap",1000,448,0
+"Heavy tail",50,"steep","Gini",1000,688,1000
+"Heavy tail",50,"steep","Theil T",1000,571,1000
+"Heavy tail",50,"steep","Theil L",1000,766,1000
+"Heavy tail",50,"steep","Atkinson (0.5)",1000,672,1000
+"Heavy tail",50,"steep","Atkinson (2)",1000,880,1000
+"Heavy tail",50,"steep","Atkinson (3)",1000,788,1000
+"Heavy tail",50,"steep","Hoover",1000,781,1000
+"Heavy tail",50,"steep","Palma ratio",1000,688,1000
+"Heavy tail",50,"steep","Bottom 50% share",1000,844,1000
+"Heavy tail",50,"steep","P50-P90 share",1000,632,1000
+"Heavy tail",50,"steep","P90-P99 share",1000,627,1000
+"Heavy tail",50,"steep","Top 1% share",1000,286,1000
+"Heavy tail",50,"steep","P90/P10",1000,944,887
+"Heavy tail",50,"steep","P99/P50",1000,168,1000
+"Heavy tail",50,"steep","Poverty headcount",1000,946,0
+"Heavy tail",50,"steep","Poverty gap",1000,972,123
+"Heavy tail",50,"steep","Poverty severity",1000,967,123
+"Heavy tail",50,"steep","Gini, percentile bootstrap",1000,504,0
+"Heavy tail",200,"steep","Gini",1000,830,1000
+"Heavy tail",200,"steep","Theil T",1000,687,1000
+"Heavy tail",200,"steep","Theil L",1000,798,1000
+"Heavy tail",200,"steep","Atkinson (0.5)",1000,748,1000
+"Heavy tail",200,"steep","Atkinson (2)",1000,872,1000
+"Heavy tail",200,"steep","Atkinson (3)",1000,768,1000
+"Heavy tail",200,"steep","Hoover",1000,853,1000
+"Heavy tail",200,"steep","Palma ratio",1000,818,1000
+"Heavy tail",200,"steep","Bottom 50% share",1000,871,1000
+"Heavy tail",200,"steep","P50-P90 share",1000,717,1000
+"Heavy tail",200,"steep","P90-P99 share",1000,917,1000
+"Heavy tail",200,"steep","Top 1% share",1000,456,1000
+"Heavy tail",200,"steep","P90/P10",1000,961,8
+"Heavy tail",200,"steep","P99/P50",1000,437,1000
+"Heavy tail",200,"steep","Poverty headcount",1000,949,0
+"Heavy tail",200,"steep","Poverty gap",1000,961,1
+"Heavy tail",200,"steep","Poverty severity",1000,961,1
+"Heavy tail",200,"steep","Gini, percentile bootstrap",1000,657,0
+"Heavy tail",1000,"steep","Gini",1000,854,68
+"Heavy tail",1000,"steep","Theil T",1000,744,68
+"Heavy tail",1000,"steep","Theil L",1000,831,68
+"Heavy tail",1000,"steep","Atkinson (0.5)",1000,806,68
+"Heavy tail",1000,"steep","Atkinson (2)",1000,888,68
+"Heavy tail",1000,"steep","Atkinson (3)",1000,751,1000
+"Heavy tail",1000,"steep","Hoover",1000,861,68
+"Heavy tail",1000,"steep","Palma ratio",1000,854,68
+"Heavy tail",1000,"steep","Bottom 50% share",1000,872,68
+"Heavy tail",1000,"steep","P50-P90 share",1000,817,68
+"Heavy tail",1000,"steep","P90-P99 share",1000,951,68
+"Heavy tail",1000,"steep","Top 1% share",1000,624,1000
+"Heavy tail",1000,"steep","P90/P10",1000,954,0
+"Heavy tail",1000,"steep","P99/P50",1000,880,877
+"Heavy tail",1000,"steep","Poverty headcount",1000,949,0
+"Heavy tail",1000,"steep","Poverty gap",1000,951,0
+"Heavy tail",1000,"steep","Poverty severity",1000,953,0
+"Heavy tail",1000,"steep","Gini, percentile bootstrap",1000,763,0
+"Lognormal",30,"few","Gini",1000,894,776
+"Lognormal",30,"few","Theil T",1000,846,1000
+"Lognormal",30,"few","Theil L",1000,876,776
+"Lognormal",30,"few","Atkinson (0.5)",1000,872,1000
+"Lognormal",30,"few","Atkinson (2)",1000,898,1000
+"Lognormal",30,"few","Atkinson (3)",1000,860,1000
+"Lognormal",30,"few","Hoover",1000,871,776
+"Lognormal",30,"few","Palma ratio",1000,861,1000
+"Lognormal",30,"few","Bottom 50% share",1000,890,1000
+"Lognormal",30,"few","P50-P90 share",1000,828,1000
+"Lognormal",30,"few","P90-P99 share",1000,894,1000
+"Lognormal",30,"few","Top 1% share",1000,617,1000
+"Lognormal",30,"few","P90/P10",1000,931,776
+"Lognormal",30,"few","P99/P50",1000,631,1000
+"Lognormal",30,"few","Poverty headcount",1000,897,0
+"Lognormal",30,"few","Poverty gap",1000,930,987
+"Lognormal",30,"few","Poverty severity",1000,929,987
+"Lognormal",30,"few","Gini, percentile bootstrap",1000,753,0
+"Lognormal",50,"few","Gini",1000,879,920
+"Lognormal",50,"few","Theil T",1000,837,1000
+"Lognormal",50,"few","Theil L",1000,867,920
+"Lognormal",50,"few","Atkinson (0.5)",1000,842,1000
+"Lognormal",50,"few","Atkinson (2)",1000,894,1000
+"Lognormal",50,"few","Atkinson (3)",1000,870,1000
+"Lognormal",50,"few","Hoover",1000,875,920
+"Lognormal",50,"few","Palma ratio",1000,852,1000
+"Lognormal",50,"few","Bottom 50% share",1000,902,1000
+"Lognormal",50,"few","P50-P90 share",1000,909,1000
+"Lognormal",50,"few","P90-P99 share",1000,907,1000
+"Lognormal",50,"few","Top 1% share",1000,643,1000
+"Lognormal",50,"few","P90/P10",1000,905,920
+"Lognormal",50,"few","P99/P50",1000,739,1000
+"Lognormal",50,"few","Poverty headcount",1000,883,0
+"Lognormal",50,"few","Poverty gap",1000,969,954
+"Lognormal",50,"few","Poverty severity",1000,976,954
+"Lognormal",50,"few","Gini, percentile bootstrap",1000,766,0
+"Lognormal",200,"few","Gini",1000,921,282
+"Lognormal",200,"few","Theil T",1000,903,1000
+"Lognormal",200,"few","Theil L",1000,923,282
+"Lognormal",200,"few","Atkinson (0.5)",1000,917,1000
+"Lognormal",200,"few","Atkinson (2)",1000,927,1000
+"Lognormal",200,"few","Atkinson (3)",1000,898,1000
+"Lognormal",200,"few","Hoover",1000,922,282
+"Lognormal",200,"few","Palma ratio",1000,908,1000
+"Lognormal",200,"few","Bottom 50% share",1000,931,1000
+"Lognormal",200,"few","P50-P90 share",1000,910,1000
+"Lognormal",200,"few","P90-P99 share",1000,881,1000
+"Lognormal",200,"few","Top 1% share",1000,788,1000
+"Lognormal",200,"few","P90/P10",1000,916,2
+"Lognormal",200,"few","P99/P50",1000,910,823
+"Lognormal",200,"few","Poverty headcount",1000,880,0
+"Lognormal",200,"few","Poverty gap",1000,893,14
+"Lognormal",200,"few","Poverty severity",1000,904,14
+"Lognormal",200,"few","Gini, percentile bootstrap",1000,876,0
+"Lognormal",1000,"few","Gini",1000,934,0
+"Lognormal",1000,"few","Theil T",1000,921,0
+"Lognormal",1000,"few","Theil L",1000,936,0
+"Lognormal",1000,"few","Atkinson (0.5)",1000,929,0
+"Lognormal",1000,"few","Atkinson (2)",1000,939,0
+"Lognormal",1000,"few","Atkinson (3)",1000,925,1000
+"Lognormal",1000,"few","Hoover",1000,931,0
+"Lognormal",1000,"few","Palma ratio",1000,932,0
+"Lognormal",1000,"few","Bottom 50% share",1000,941,0
+"Lognormal",1000,"few","P50-P90 share",1000,928,0
+"Lognormal",1000,"few","P90-P99 share",1000,918,0
+"Lognormal",1000,"few","Top 1% share",1000,795,480
+"Lognormal",1000,"few","P90/P10",1000,958,0
+"Lognormal",1000,"few","P99/P50",1000,892,350
+"Lognormal",1000,"few","Poverty headcount",1000,929,0
+"Lognormal",1000,"few","Poverty gap",1000,939,0
+"Lognormal",1000,"few","Poverty severity",1000,928,0
+"Lognormal",1000,"few","Gini, percentile bootstrap",1000,925,0
+"Heavy tail",30,"few","Gini",1000,882,780
+"Heavy tail",30,"few","Theil T",1000,738,1000
+"Heavy tail",30,"few","Theil L",1000,842,780
+"Heavy tail",30,"few","Atkinson (0.5)",1000,810,1000
+"Heavy tail",30,"few","Atkinson (2)",1000,878,1000
+"Heavy tail",30,"few","Atkinson (3)",1000,778,1000
+"Heavy tail",30,"few","Hoover",1000,847,780
+"Heavy tail",30,"few","Palma ratio",1000,810,1000
+"Heavy tail",30,"few","Bottom 50% share",1000,883,1000
+"Heavy tail",30,"few","P50-P90 share",1000,832,1000
+"Heavy tail",30,"few","P90-P99 share",1000,879,1000
+"Heavy tail",30,"few","Top 1% share",1000,513,1000
+"Heavy tail",30,"few","P90/P10",1000,928,780
+"Heavy tail",30,"few","P99/P50",1000,530,1000
+"Heavy tail",30,"few","Poverty headcount",1000,873,0
+"Heavy tail",30,"few","Poverty gap",1000,929,985
+"Heavy tail",30,"few","Poverty severity",1000,920,985
+"Heavy tail",30,"few","Gini, percentile bootstrap",1000,670,0
+"Heavy tail",50,"few","Gini",1000,870,899
+"Heavy tail",50,"few","Theil T",1000,746,1000
+"Heavy tail",50,"few","Theil L",1000,851,899
+"Heavy tail",50,"few","Atkinson (0.5)",1000,795,1000
+"Heavy tail",50,"few","Atkinson (2)",1000,889,1000
+"Heavy tail",50,"few","Atkinson (3)",1000,755,1000
+"Heavy tail",50,"few","Hoover",1000,866,899
+"Heavy tail",50,"few","Palma ratio",1000,820,1000
+"Heavy tail",50,"few","Bottom 50% share",1000,892,1000
+"Heavy tail",50,"few","P50-P90 share",1000,879,1000
+"Heavy tail",50,"few","P90-P99 share",1000,886,1000
+"Heavy tail",50,"few","Top 1% share",1000,509,1000
+"Heavy tail",50,"few","P90/P10",1000,915,899
+"Heavy tail",50,"few","P99/P50",1000,634,1000
+"Heavy tail",50,"few","Poverty headcount",1000,887,0
+"Heavy tail",50,"few","Poverty gap",1000,959,941
+"Heavy tail",50,"few","Poverty severity",1000,959,941
+"Heavy tail",50,"few","Gini, percentile bootstrap",1000,714,0
+"Heavy tail",200,"few","Gini",1000,888,286
+"Heavy tail",200,"few","Theil T",1000,816,1000
+"Heavy tail",200,"few","Theil L",1000,882,286
+"Heavy tail",200,"few","Atkinson (0.5)",1000,858,1000
+"Heavy tail",200,"few","Atkinson (2)",1000,885,1000
+"Heavy tail",200,"few","Atkinson (3)",1000,741,1000
+"Heavy tail",200,"few","Hoover",1000,896,286
+"Heavy tail",200,"few","Palma ratio",1000,885,1000
+"Heavy tail",200,"few","Bottom 50% share",1000,901,1000
+"Heavy tail",200,"few","P50-P90 share",1000,877,1000
+"Heavy tail",200,"few","P90-P99 share",1000,874,1000
+"Heavy tail",200,"few","Top 1% share",1000,720,1000
+"Heavy tail",200,"few","P90/P10",1000,910,0
+"Heavy tail",200,"few","P99/P50",1000,899,817
+"Heavy tail",200,"few","Poverty headcount",1000,899,0
+"Heavy tail",200,"few","Poverty gap",1000,905,12
+"Heavy tail",200,"few","Poverty severity",1000,925,12
+"Heavy tail",200,"few","Gini, percentile bootstrap",1000,822,0
+"Heavy tail",1000,"few","Gini",1000,902,0
+"Heavy tail",1000,"few","Theil T",1000,834,0
+"Heavy tail",1000,"few","Theil L",1000,907,0
+"Heavy tail",1000,"few","Atkinson (0.5)",1000,886,0
+"Heavy tail",1000,"few","Atkinson (2)",1000,920,0
+"Heavy tail",1000,"few","Atkinson (3)",1000,724,1000
+"Heavy tail",1000,"few","Hoover",1000,901,0
+"Heavy tail",1000,"few","Palma ratio",1000,894,0
+"Heavy tail",1000,"few","Bottom 50% share",1000,923,0
+"Heavy tail",1000,"few","P50-P90 share",1000,870,0
+"Heavy tail",1000,"few","P90-P99 share",1000,913,0
+"Heavy tail",1000,"few","Top 1% share",1000,775,448
+"Heavy tail",1000,"few","P90/P10",1000,961,0
+"Heavy tail",1000,"few","P99/P50",1000,831,328
+"Heavy tail",1000,"few","Poverty headcount",1000,945,0
+"Heavy tail",1000,"few","Poverty gap",1000,947,0
+"Heavy tail",1000,"few","Poverty severity",1000,926,0
+"Heavy tail",1000,"few","Gini, percentile bootstrap",1000,869,0

@@ -102,3 +102,61 @@ test_that("data that cannot support an interval say so", {
   expect_warning(g <- iq_gini(c(rep(0, 39), 1), ci = TRUE, R = 100), "No interval")
   expect_identical(g$ci_upper, NA_real_)
 })
+
+test_that("the corrected Gini leaves out pairs of one person with themselves", {
+  gap <- abs(outer(x, x, "-"))
+  total <- outer(x, x, "+")
+  pairs <- outer(w, w)
+  diag(pairs) <- 0
+  g <- iq_gini(x, w)
+  expect_equal(g$gini_corrected, sum(pairs * gap) / sum(pairs * total))
+  # These came to 5 and 1.48 when the correction ignored who had the weight
+  expect_equal(iq_gini(c(0, 1), c(9, 1))$gini_corrected, 1)
+  expect_equal(iq_gini(c(0, 0, 0, 1), c(1, 1, 10, 1))$gini_corrected, 1)
+  expect_warning(g <- iq_gini(c(-2, 1), c(1, 3), negatives = "keep", ci = TRUE, R = 100),
+                 "No interval")
+  expect_identical(g$ci_lower, NA_real_)
+})
+
+test_that("intervals warn when the highest incomes have the largest weights", {
+  y <- sort(rlnorm(200, 10, 0.8))
+  steep <- 1 + y / median(y)
+  expect_warning(iq_gini(y, steep, ci = TRUE, R = 100), "highest incomes have large weights")
+  expect_warning(iq_theil(y, steep, index = "L", ci = TRUE, R = 100), "highest incomes")
+  expect_warning(iq_compare(y, steep, ci = TRUE, R = 100), "highest incomes")
+  # The same weights on the lowest incomes do no harm, nor do they to a percentile
+  expect_no_warning(iq_gini(y, rev(steep), ci = TRUE, R = 100))
+  expect_no_warning(iq_gini(y, ci = TRUE, R = 100))
+  expect_no_warning(iq_percentile_ratio(y, steep, ci = TRUE, R = 100))
+})
+
+test_that("the interval of a percentile ratio warns when few people are beyond it", {
+  y <- rlnorm(200, 10, 0.8)
+  expect_warning(iq_percentile_ratio(y, upper = 99, lower = 50, ci = TRUE, R = 100),
+                 "2 people above P99")
+  expect_warning(iq_percentile_ratio(y, upper = 50, lower = 1, ci = TRUE, R = 100),
+                 "2 people below P1")
+  expect_no_warning(iq_percentile_ratio(y, upper = 98, lower = 2, ci = TRUE, R = 100))
+  # A 99% interval needs more
+  expect_warning(iq_percentile_ratio(y, upper = 98, ci = TRUE, R = 199, level = 0.99),
+                 "needs about 5")
+  # Two rows with most of the weight of the top tenth
+  uneven <- rep(1, 200)
+  uneven[rank(-y) %in% 5:6] <- 50
+  expect_warning(expect_warning(iq_percentile_ratio(y, uneven, ci = TRUE, R = 100), "above P90"),
+                 "30 people")
+})
+
+test_that("the Atkinson interval warns above an epsilon of 2", {
+  y <- rlnorm(300, 10, 0.8)
+  expect_no_warning(iq_atkinson(y, epsilon = 2, ci = TRUE, R = 100))
+  expect_warning(iq_atkinson(y, epsilon = 2.5, ci = TRUE, R = 100), "far too narrow")
+})
+
+test_that("iq_compare() says which Gini its interval belongs to", {
+  set.seed(6)
+  r <- suppressWarnings(iq_compare(x, w, ci = TRUE, R = 100))
+  expect_equal(r$gini_corrected, iq_gini(x, w)$gini_corrected)
+  expect_message(print(r), "corrected for sample size")
+  expect_null(iq_compare(x, w)$gini_corrected)
+})

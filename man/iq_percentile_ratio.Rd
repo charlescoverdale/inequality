@@ -59,6 +59,10 @@ averaged (type 2 in \code{\link[stats:quantile]{stats::quantile()}}, whose defau
 
 If the lower percentile is zero or negative, the ratio has no meaning and the
 function returns \code{NA} with a warning.
+
+The interval cannot go past the highest or lowest income in the data, so it needs
+people beyond both percentiles: about 3 for a 95\% interval and 5 for a 99\% one. In
+a sample of 200 there are 2 above P99. The function warns when there are too few.
 }
 \examples{
 d <- iq_sample_data("income")

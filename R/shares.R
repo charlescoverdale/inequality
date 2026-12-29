@@ -11,8 +11,9 @@
 #'
 #' The top 1% of a small sample is a handful of people, and the very rich are
 #' often missing from it, so the share comes out too low and its interval too
-#' narrow. The function warns when a part stands for less than one person, and
-#' with `ci = TRUE` when the top part has fewer than about 10.
+#' narrow. The function warns when a part rests on less than one person, and with
+#' `ci = TRUE` when any part rests on fewer than about 10. Uneven weights count as
+#' fewer people.
 #'
 #' With `negatives = "keep"`, a part can have a negative share and others more
 #' than 100%. The function warns when values are negative. If total income is
@@ -50,6 +51,9 @@ iq_shares <- function(x, weights = NULL,
                       na.rm = FALSE,
                       ci = FALSE, R = 1000L, level = 0.95,
                       negatives = c("error", "keep")) {
+  # Running totals such as cumsum(rep(0.1, 10)) miss 1 by a rounding error
+  last <- length(breaks)
+  if (is.numeric(breaks) && last && isTRUE(abs(breaks[last] - 1) < 1e-9)) breaks[last] <- 1
   if (!is.numeric(breaks) || length(breaks) < 2L || anyNA(breaks) ||
       any(breaks <= 0) || any(diff(breaks) <= 0) || breaks[length(breaks)] != 1) {
     cli_abort(c("{.arg breaks} must be two or more increasing numbers above 0, ending with 1.",
@@ -70,7 +74,7 @@ iq_shares <- function(x, weights = NULL,
     stringsAsFactors = FALSE
   )
 
-  people <- shares$pop_share / sum(s$v)
+  people <- mapply(.people_in, from, breaks, MoreArgs = list(s = s))
   if (anyNA(shares$income_share)) {
     cli_warn("Total income is zero or below, so income shares are undefined. Returning {.val {NA}}.")
   } else {
@@ -84,11 +88,7 @@ iq_shares <- function(x, weights = NULL,
   }
 
   if (ci) {
-    if (people[length(people)] < 10 - 1e-6 && !anyNA(shares$income_share)) {
-      top <- shares$segment[nrow(shares)]
-      cli_warn(c("The interval for {.val {top}} is too narrow: it rests on about {round(people[length(people)], 1)} people.",
-                 "i" = "It needs about 10. Take a wider top part, or see {.code ?iq_intervals}."))
-    }
+    if (!anyNA(shares$income_share)) .warn_parts(shares$segment, people)
     i <- .intervals(d, parts, R, level,
                     least = if (any_negative) -Inf else 0,
                     most = if (any_negative) Inf else 1, needs = 200)
@@ -100,6 +100,17 @@ iq_shares <- function(x, weights = NULL,
                  level = if (ci) level else NULL,
                  has_negatives = any_negative),
             class = "iq_shares")
+}
+
+# In paper/coverage.R and in tests of other thin parts, the interval for a share
+# held the true value too rarely when the part had fewer than about 10 people. The
+# very top and the very bottom suffer most, and the middle least.
+.warn_parts <- function(segment, people, call = caller_env()) {
+  thin <- people < 10 - 1e-6
+  if (!any(thin)) return(invisible())
+  named <- paste0(segment[thin], " (", signif(people[thin], 2), ")")
+  cli_warn(c("{cli::qty(sum(thin))}{?The interval/Intervals} for {?this part/these parts} may be too narrow, because {?it rests/they rest} on few people: {named}.",
+             "i" = "Each needs about 10. Take wider parts, or see {.code ?iq_intervals}."), call = call)
 }
 
 # Segment names from the breaks, with as many decimals as it takes to tell

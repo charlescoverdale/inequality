@@ -4,20 +4,25 @@
 #   Rscript paper/coverage.R          simulate (an hour or more), write the tables
 #   Rscript paper/coverage.R tables   write the tables from the saved results
 #
+# `Rscript paper/coverage.R Lognormal` does only the designs for that population
+# and stops, so that two can run at the same time ("Heavy tail" is the other).
+#
 # Results are saved after each design in paper/tables/coverage-raw.csv. A second
 # run does only the designs that are not in that file, so delete it to start
-# again. The tables for the paper go to paper/rj_submit/tables/, and the one in
-# ?iq_intervals to paper/tables/coverage-help.txt, from where roxygen2 copies it.
+# again. The tables for the paper go to paper/rj_submit/tables/, and those in
+# ?iq_intervals to paper/tables/coverage-help.txt, from where roxygen2 copies them.
 #
 # Each interval uses 199 bootstrap samples, not the package's default of 1,000,
 # to save time. Davidson and Flachaire (2007) also use 199 in their simulations.
 #
 # To save time each sample goes through .intervals() once, with every measure in
 # it. The exported functions call the same code, and the tests check that they
-# give the same limits.
+# give the same limits. The study also counts the samples for which the exported
+# function would give a warning about its interval.
 
 suppressPackageStartupMessages(devtools::load_all(".", quiet = TRUE))
 only_tables <- "tables" %in% commandArgs(TRUE)
+one_population <- intersect(commandArgs(TRUE), c("Lognormal", "Heavy tail"))
 raw_file <- "paper/tables/coverage-raw.csv"
 draws <- 199
 
@@ -32,7 +37,7 @@ lorenz_values <- function(share_of_poorest) {
 other_values <- function(Q) {
   line <- Q(0.2)
   fgt <- function(a) integrate(function(u) (1 - Q(u) / line)^a, 0, 0.2, rel.tol = 1e-9)$value
-  c("P90/P10" = Q(0.9) / Q(0.1),
+  c("P90/P10" = Q(0.9) / Q(0.1), "P99/P50" = Q(0.99) / Q(0.5),
     "Poverty headcount" = 0.2, "Poverty gap" = fgt(1), "Poverty severity" = fgt(2))
 }
 
@@ -41,7 +46,8 @@ lognormal <- local({
   Q <- function(u) qlnorm(u, 0, s)
   list(name = "Lognormal", Q = Q, true = c(
     "Gini" = 2 * pnorm(s / sqrt(2)) - 1, "Theil T" = s^2 / 2, "Theil L" = s^2 / 2,
-    "Atkinson (0.5)" = 1 - exp(-s^2 / 4),
+    "Atkinson (0.5)" = 1 - exp(-s^2 / 4), "Atkinson (2)" = 1 - exp(-s^2),
+    "Atkinson (3)" = 1 - exp(-1.5 * s^2),
     "Hoover" = 2 * pnorm(s / 2) - 1,
     lorenz_values(function(p) pnorm(qnorm(p) - s)), other_values(Q)))
 })
@@ -51,25 +57,42 @@ heavy <- local({
   a <- 2.5
   Q <- function(u) (u / (1 - u))^(1 / a)
   L <- function(p) pbeta(p, 1 + 1 / a, 1 - 1 / a)
-  mean <- (pi / a) / sin(pi / a)
+  moment <- function(k) (pi * k / a) / sin(pi * k / a)
+  mean <- moment(1)
   below_mean <- mean^a / (1 + mean^a)
   list(name = "Heavy tail", Q = Q, true = c(
     "Gini" = 1 / a,
     "Theil T" = (digamma(1 + 1 / a) - digamma(1 - 1 / a)) / a - log(mean),
     "Theil L" = log(mean),
-    "Atkinson (0.5)" = 1 - (gamma(1 + 0.5 / a) * gamma(1 - 0.5 / a))^2 / mean,
+    "Atkinson (0.5)" = 1 - moment(0.5)^2 / mean,
+    "Atkinson (2)" = 1 - 1 / (moment(-1) * mean),
+    "Atkinson (3)" = 1 - 1 / (sqrt(moment(-2)) * mean),
     "Hoover" = below_mean - L(below_mean),
     lorenz_values(L), other_values(Q)))
 })
 
-# A sample of n. In the weighted design the chance of answering is between 0.2
-# and 1, rises with income, and the weight is one over that chance.
-draw_sample <- function(n, Q, weighted) {
-  if (!weighted) return(list(x = sort(Q(runif(n))), w = rep(1, n)))
+# How likely people are to answer, given their rank `u` in the population, from 0 to
+# 1, and a random number `z` for things that have nothing to do with income. The
+# weight is one over that chance.
+chances <- list(
+  none  = function(u, z, Q) rep(1, length(u)),
+  # Between 0.2 and 1, and higher for richer people, or lower
+  rises = function(u, z, Q) 0.2 + 0.4 * u + 0.4 * z,
+  falls = function(u, z, Q) 0.2 + 0.4 * (1 - u) + 0.4 * z,
+  # 1 in 2 at the median, 1 in 5 at four times the median
+  steep = function(u, z, Q) 1 / (1 + Q(u) / Q(0.5)),
+  # A third of people, whatever their income, are ten times harder to reach, so
+  # about 1 row in 20 stands for a third of the population
+  few   = function(u, z, Q) ifelse(z < 1 / 3, 0.1, 1)
+)
+
+# A sample of n people who answered
+draw_sample <- function(n, Q, weights) {
+  if (weights == "none") return(list(x = sort(Q(runif(n))), w = rep(1, n)))
   u <- chance <- numeric(0)
   while (length(u) < n) {
     try_u <- runif(4 * n)
-    p <- 0.2 + 0.4 * try_u + 0.4 * runif(4 * n)
+    p <- chances[[weights]](try_u, runif(4 * n), Q)
     answers <- runif(4 * n) < p
     u <- c(u, try_u[answers])
     chance <- c(chance, p[answers])
@@ -82,13 +105,39 @@ draw_sample <- function(n, Q, weighted) {
 
 measures <- function(line) list(
   "Gini" = .gini_corrected, "Theil T" = .entropy(1), "Theil L" = .entropy(0),
-  "Atkinson (0.5)" = .atkinson(0.5),
+  "Atkinson (0.5)" = .atkinson(0.5), "Atkinson (2)" = .atkinson(2),
+  "Atkinson (3)" = .atkinson(3),
   "Palma ratio" = .palma, "Hoover" = .hoover, "Bottom 50% share" = .share(0, 0.5),
   "P50-P90 share" = .share(0.5, 0.9), "P90-P99 share" = .share(0.9, 0.99),
   "Top 1% share" = .share(0.99, 1),
   "Poverty gap" = .fgt(line, 1), "Poverty severity" = .fgt(line, 2)
 )
-plain <- list("P90/P10" = .percentile_ratio(c(0.1, 0.9)))
+plain <- list("P90/P10" = .percentile_ratio(c(0.1, 0.9)),
+              "P99/P50" = .percentile_ratio(c(0.5, 0.99)))
+
+# Would the exported function warn about its interval? One answer for each measure
+warned <- function(d, line) {
+  s <- .sample(d$x, d$w)
+  warns <- function(...) {
+    tryCatch({
+      list(...)
+      FALSE
+    }, warning = function(w) TRUE)
+  }
+  small <- warns(.warn_few(s, 30))
+  middling <- warns(.warn_few(s, 200))
+  share <- function(from, to) middling || warns(.warn_parts("", .people_in(s, from, to)))
+  ratio <- function(probs) warns(.warn_few(s, 30, top = FALSE), .warn_beyond(s, probs, 0.95))
+  poor <- .people_in(s, 0, sum(s$p[s$x < line]))
+  poverty <- warns(.warn_few(s, 30, top = FALSE)) || poor < 10 - 1e-6
+  c("Gini" = small, "Theil T" = middling, "Theil L" = small, "Atkinson (0.5)" = middling,
+    "Atkinson (2)" = middling, "Atkinson (3)" = TRUE, "Palma ratio" = middling, "Hoover" = small,
+    "Bottom 50% share" = share(0, 0.5), "P50-P90 share" = share(0.5, 0.9),
+    "P90-P99 share" = share(0.9, 0.99), "Top 1% share" = share(0.99, 1),
+    "P90/P10" = ratio(c(0.1, 0.9)), "P99/P50" = ratio(c(0.5, 0.99)),
+    "Poverty headcount" = FALSE, "Poverty gap" = poverty, "Poverty severity" = poverty,
+    "Gini, percentile bootstrap" = FALSE)
+}
 
 # 1 if the interval holds the true value, 0 if not, or if there is no interval
 holds <- function(lower, upper, true) as.numeric(!is.na(lower) & lower <= true & true <= upper)
@@ -114,16 +163,19 @@ one_sample <- function(d, pop, wanted) {
   hit[wanted]
 }
 
-simulate <- function(pop, n, weighted, wanted, samples) {
+simulate <- function(pop, n, weights, wanted, samples) {
   start <- Sys.time()
   hits <- vapply(seq_len(samples), function(i) {
-    one_sample(draw_sample(n, pop$Q, weighted), pop, wanted)
-  }, numeric(length(wanted)))
-  hits <- matrix(hits, nrow = length(wanted))
-  message(pop$name, ", n = ", n, if (weighted) ", weighted", ": ",
+    d <- draw_sample(n, pop$Q, weights)
+    c(one_sample(d, pop, wanted), warned(d, pop$Q(0.2))[wanted])
+  }, numeric(2 * length(wanted)))
+  hits <- matrix(hits, nrow = 2 * length(wanted))
+  message(pop$name, ", n = ", n, ", weights: ", weights, ", ",
           round(difftime(Sys.time(), start, units = "secs")), " seconds")
-  data.frame(population = pop$name, n = n, weighted = weighted, measure = wanted,
-             samples = samples, held = rowSums(hits))
+  first <- seq_along(wanted)
+  data.frame(population = pop$name, n = n, weights = weights, measure = wanted,
+             samples = samples, held = rowSums(hits[first, , drop = FALSE]),
+             warned = rowSums(hits[-first, , drop = FALSE]))
 }
 
 # Davidson (2009), Table 2: coverage of 95% intervals for the Gini, n = 100
@@ -137,12 +189,17 @@ davidson <- list(
   list("Lognormal, sigma 1.5", function(u) qlnorm(u, 0, 1.5), 2 * pnorm(1.5 / sqrt(2)) - 1, 0.888)
 )
 
-designs <- expand.grid(population = c("Lognormal", "Heavy tail"), weighted = c(FALSE, TRUE),
-                       n = c(30, 50, 200, 1000), stringsAsFactors = FALSE)
-designs$measure <- "all"
-# How many people does the top 1% need?
-designs <- rbind(designs, data.frame(population = c("Lognormal", "Heavy tail"),
-                                     weighted = FALSE, n = 5000, measure = "Top 1% share"))
+sizes <- c(30, 50, 200, 1000)
+grid <- function(weights) {
+  expand.grid(population = c("Lognormal", "Heavy tail"), weights = weights, n = sizes,
+              measure = "all", stringsAsFactors = FALSE)
+}
+# The seed goes by the place in this list, so add new designs at the end
+designs <- rbind(grid(c("none", "rises")),
+                 # How many people does the top 1% need?
+                 data.frame(population = c("Lognormal", "Heavy tail"),
+                            weights = "none", n = 5000, measure = "Top 1% share"),
+                 grid(c("falls", "steep", "few")))
 all_measures <- c(names(lognormal$true), "Gini, percentile bootstrap")
 
 if (!only_tables) {
@@ -150,69 +207,86 @@ if (!only_tables) {
     set.seed(20261228)
     check <- lapply(davidson, function(k) {
       pop <- list(name = k[[1]], Q = k[[2]], true = c("Gini" = k[[3]]))
-      r <- simulate(pop, 100, FALSE, "Gini", 1000)
+      r <- simulate(pop, 100, "none", "Gini", 1000)
       data.frame(population = k[[1]], published = k[[4]], here = r$held / r$samples)
     })
     write.csv(do.call(rbind, check), "paper/tables/davidson-check.csv", row.names = FALSE)
   }
-  raw <- if (file.exists(raw_file)) read.csv(raw_file)
   for (i in seq_len(nrow(designs))) {
     d <- designs[i, ]
-    if (any(raw$population == d$population & raw$n == d$n & raw$weighted == d$weighted)) next
+    if (length(one_population) && d$population != one_population) next
+    raw <- if (file.exists(raw_file)) read.csv(raw_file)
+    if (any(raw$population == d$population & raw$n == d$n & raw$weights == d$weights)) next
     set.seed(20261228 + i)
-    raw <- rbind(raw, simulate(if (d$population == "Lognormal") lognormal else heavy, d$n,
-                               d$weighted, if (d$measure == "all") all_measures else d$measure, 1000))
-    write.csv(raw, raw_file, row.names = FALSE)
+    new <- simulate(if (d$population == "Lognormal") lognormal else heavy, d$n,
+                    d$weights, if (d$measure == "all") all_measures else d$measure, 1000)
+    write.table(new, raw_file, append = !is.null(raw), sep = ",", row.names = FALSE,
+                col.names = is.null(raw))
   }
+  if (length(one_population)) quit("no")
 }
 
 # ---- Tables --------------------------------------------------------------------
 
 raw <- read.csv(raw_file)
-stopifnot(nrow(raw) == 16 * length(all_measures) + 2, raw$samples == 1000)
+stopifnot(nrow(raw) == 40 * length(all_measures) + 2, raw$samples == 1000,
+          !anyDuplicated(raw[c("population", "n", "weights", "measure")]))
 raw$coverage <- 100 * raw$held / raw$samples
+raw$warned <- 100 * raw$warned / raw$samples
 dir.create("paper/rj_submit/tables", showWarnings = FALSE)
-main <- raw[c("measure", "population", "weighted", "n", "coverage")]
+main <- raw[c("measure", "population", "weights", "n", "coverage", "warned")]
 write.csv(main, "paper/rj_submit/tables/coverage.csv", row.names = FALSE)
 stopifnot(file.copy("paper/tables/davidson-check.csv", "paper/rj_submit/tables/davidson.csv",
                     overwrite = TRUE))
 
+# One number from the study
+at <- function(measure, population, n, weights = "none", what = "coverage") {
+  x <- main[[what]][main$measure == measure & main$population == population &
+                      main$n == n & main$weights == weights]
+  stopifnot(length(x) == 1)
+  x
+}
+say <- function(...) paste0(formatC(at(...), format = "f", digits = 0), "%")
+
 # The tables in ?iq_intervals
-sizes <- c(30, 50, 200, 1000)
+populations <- c("Lognormal", "Heavy tail")
+schemes <- c("rises", "falls", "steep", "few")
 shown <- setdiff(all_measures, "Gini, percentile bootstrap")
 line <- function(...) paste0("  ", paste(..., sep = " \\tab ", collapse = " \\tab "), " \\cr")
-help_table <- function(weighted) {
-  rows <- vapply(shown, function(m) {
-    x <- main[main$measure == m & main$weighted == weighted & main$n %in% sizes, ]
-    stopifnot(x$n == rep(sizes, each = 2))
-    cells <- c(x$coverage[x$population == "Lognormal"], x$coverage[x$population == "Heavy tail"])
-    line(c(m, formatC(cells, format = "f", digits = 0)))
-  }, character(1))
-  c("\\tabular{lrrrrrrrr}{",
-    line(c("", "Lognormal", "", "", "", "Heavy tail", "", "", "")),
-    line(c("People", sizes, sizes)), rows, "}")
+whole <- function(x) formatC(x, format = "f", digits = 0)
+help_table <- function(head, labels, cells) {
+  stopifnot(length(head[[1]]) == ncol(cells) + 1, length(labels) == nrow(cells))
+  rows <- vapply(seq_along(labels), function(i) line(c(labels[i], whole(cells[i, ]))), character(1))
+  c(paste0("\\tabular{l", strrep("r", ncol(cells)), "}{"), vapply(head, line, character(1)), rows, "}")
 }
+over <- function(across) c("", unlist(lapply(populations, function(p) c(p, rep("", length(across) - 1)))))
+each <- function(rows, across, f) {
+  t(vapply(rows, function(r) unlist(lapply(populations, function(p) {
+    vapply(across, function(a) f(r, p, a), numeric(1))
+  })), numeric(2 * length(across))))
+}
+no_weights <- help_table(list(over(sizes), c("People", sizes, sizes)), shown,
+                         each(shown, sizes, function(m, p, n) at(m, p, n)))
+with_weights <- help_table(list(over(schemes), c("Weights", schemes, schemes)), shown,
+                           each(shown, schemes, function(m, p, w) at(m, p, 200, w)))
+the_gini <- help_table(list(over(sizes), c("People", sizes, sizes)),
+                       c(rbind(schemes, paste0("(warned, ", schemes, ")"))),
+                       each(c(rbind(schemes, paste0("warned ", schemes))), sizes, function(w, p, n) {
+                         at("Gini", p, n, sub("warned ", "", w), if (grepl("warned", w)) "warned" else "coverage")
+                       }))
 
-at <- function(measure, population, n) {
-  x <- main$coverage[main$measure == measure & main$population == population &
-                       main$n == n & !main$weighted]
-  stopifnot(length(x) == 1)
-  paste0(formatC(x, format = "f", digits = 0), "%")
-}
-# The functions warn below these sizes (`needs` in R/). From there up the interval
-# should be right about 90% of the time, except where the help says otherwise.
-lowest <- 100
-needs <- c("Gini" = 30, "Theil L" = 30, "Hoover" = 30, "P90/P10" = 30,
-           "Poverty headcount" = 30, "Poverty gap" = 30, "Poverty severity" = 30,
-           "Palma ratio" = 200, "Atkinson (0.5)" = 200, "Bottom 50% share" = 200,
-           "P50-P90 share" = 200, "P90-P99 share" = 200)
-for (m in names(needs)) {
-  x <- main[main$measure == m & main$n >= needs[[m]], ]
-  # In weighted samples of 30 too few people are below the poverty line
-  if (grepl("gap|severity", m)) x <- x[!(x$weighted & x$n == 30), ]
-  lowest <- min(lowest, x$coverage)
-}
-stopifnot(lowest >= 88)
+# What the text below says, checked. Measures with a caution of their own are left out.
+cautioned <- c("Theil T", "Top 1% share", "P99/P50", "Atkinson (3)", "Gini, percentile bootstrap")
+quiet <- main[main$warned < 50 & !main$measure %in% cautioned, ]
+worst <- quiet$weights == "steep" & quiet$population == "Heavy tail"
+lowest <- function(rows) floor(min(quiet$coverage[rows]))
+stopifnot(
+  # "no better than with 30"
+  at("Atkinson (3)", "Heavy tail", 1000) < at("Atkinson (3)", "Heavy tail", 30) + 2,
+  # "always" at 200 people, "seldom" at 1,000
+  main$warned[main$measure == "Gini" & main$weights == "steep" & main$n == 200] > 99,
+  main$warned[main$measure == "Gini" & main$weights == "steep" & main$n == 1000] < 10
+)
 
 writeLines(c(
   "@section How often they were right:",
@@ -222,28 +296,58 @@ writeLines(c(
   "log-logistic with shape 2.5 and a Gini of 0.40, and very high incomes are more common",
   "in it. The poverty line is the 20th percentile. A sample that gave no interval counts",
   "as a miss.", "",
-  help_table(FALSE), "",
-  "With weights, in samples where the chance of answering rises with income and varies",
-  "from person to person, and the weight is one over that chance:", "",
-  help_table(TRUE), "",
+  no_weights, "",
+  "With weights it matters who answers the survey. This table is for 200 people. The",
+  "weight is one over the chance of answering, and there are four kinds of survey:",
+  "* **rises**: the chance rises with income, from between 0.2 and 0.6 for the poorest to",
+  "  between 0.6 and 1 for the richest",
+  "* **falls**: the same, but it falls with income",
+  "* **steep**: it falls fast, from 1 in 2 at the median to 1 in 5 at four times the median",
+  "* **few**: it has nothing to do with income, but a third of people are ten times harder",
+  "  to reach, so about 1 row in 20 stands for a third of the population", "",
+  with_weights, "",
+  "The Gini in the same surveys by sample size. The rows in brackets show in what percentage",
+  "of samples `iq_gini()` gave a warning:", "",
+  the_gini, "",
   paste0("The percentile bootstrap, which earlier versions used, held the true Gini ",
-         at("Gini, percentile bootstrap", "Lognormal", 30), " of the time with 30 people and ",
-         at("Gini, percentile bootstrap", "Lognormal", 200), " with 200, in the lognormal population."),
+         say("Gini, percentile bootstrap", "Lognormal", 30), " of the time with 30 people and ",
+         say("Gini, percentile bootstrap", "Lognormal", 200), " with 200, in the lognormal population without weights."),
   "", "@section When to be careful:",
+  paste0("* **Surveys that rich people are less likely to answer.** A few rows with large weights ",
+         "then stand for the top, and most intervals are too narrow. With 200 people and a chance ",
+         "that falls fast (\"steep\"), the interval for the Gini was right ",
+         say("Gini", "Lognormal", 200, "steep"), " (lognormal) and ", say("Gini", "Heavy tail", 200, "steep"),
+         " (heavy tail) of the time, and with 1,000 people ", say("Gini", "Lognormal", 1000, "steep"), " and ",
+         say("Gini", "Heavy tail", 1000, "steep"), ". The functions warn when the highest incomes have large ",
+         "weights and the sample is small for that. Here they always did with 200 people, and ",
+         "seldom with 1,000, although the heavy tail still needed it. The rule was found by trial."),
   paste0("* **Theil T**, and any generalised entropy index with a higher alpha, when the top ",
-         "incomes have a heavy tail. With 1,000 people the interval was still right only ",
-         at("Theil T", "Heavy tail", 1000), " of the time."),
-  paste0("* **The share of a small group at the top.** The top 1% of 200 people is 2 people, and ",
-         "the interval was right ", at("Top 1% share", "Lognormal", 200), " (lognormal) and ",
-         at("Top 1% share", "Heavy tail", 200), " (heavy tail) of the time. With 1,000 people, and ",
-         "so 10 at the top, it was ", at("Top 1% share", "Lognormal", 1000), " and ",
-         at("Top 1% share", "Heavy tail", 1000), ", and with 5,000 it was ",
-         at("Top 1% share", "Lognormal", 5000), " and ", at("Top 1% share", "Heavy tail", 5000),
-         ". `iq_shares()` warns below about 10."),
+         "incomes have a heavy tail. With 1,000 people and no weights the interval was still right only ",
+         say("Theil T", "Heavy tail", 1000), " of the time. There is no warning for this in samples of 200 or more."),
+  paste0("* **The share of a small group at the top or bottom.** The top 1% of 200 people is 2 people, and ",
+         "the interval was right ", say("Top 1% share", "Lognormal", 200), " (lognormal) and ",
+         say("Top 1% share", "Heavy tail", 200), " (heavy tail) of the time. With 1,000 people, and ",
+         "so 10 at the top, it was ", say("Top 1% share", "Lognormal", 1000), " and ",
+         say("Top 1% share", "Heavy tail", 1000), ", and with 5,000 it was ",
+         say("Top 1% share", "Lognormal", 5000), " and ", say("Top 1% share", "Heavy tail", 5000),
+         ". `iq_shares()` warns when a part has fewer than about 10."),
+  paste0("* **Percentile ratios far from the middle.** With 50 people there is hardly anyone above P99, and ",
+         "the interval for P99/P50 was right ", say("P99/P50", "Lognormal", 50), " and ",
+         say("P99/P50", "Heavy tail", 50), " of the time. `iq_percentile_ratio()` warns when fewer than ",
+         "3 people are beyond a percentile, or more for a level above 95%."),
+  paste0("* **The Atkinson index with `epsilon` above 2.** It rests on the very lowest incomes. For ",
+         "Atkinson (3) and the heavy tail, which has many incomes near zero, the interval was right ",
+         say("Atkinson (3)", "Heavy tail", 1000), " of the time with 1,000 people, no better than with 30. ",
+         "`iq_atkinson()` always warns above 2."),
   "* **Poverty** when fewer than about 10 people in the sample are below the line.", "",
-  "The functions warn below 30 people for the Gini, Theil L, the Hoover index, percentile",
-  "ratios and poverty, and below 200 for everything else. From there up, and apart from the",
-  sprintf("cases above, every interval was right at least %d%% of the time. Uneven weights count", floor(lowest)),
+  "The functions also warn below 30 people for the Gini, Theil L, the Hoover index, percentile",
+  "ratios and poverty, and below 200 for everything else. Uneven weights count",
   "as fewer people: the number is the sum of the weights, squared, over the sum of the",
-  "squared weights."
+  "squared weights.", "",
+  "Leave out Theil T, P99/P50, the top 1% and Atkinson (3). Then, wherever fewer than half of the",
+  sprintf("samples gave a warning, the intervals were right at least %d%% of the time without weights",
+          lowest(quiet$weights == "none")),
+  sprintf("and %d%% with them, except in the \"steep\" survey with the heavy tail, where it was %d%%.",
+          lowest(quiet$weights != "none" & !worst), lowest(worst)),
+  "No warning is not a promise: nothing in a sample shows that it holds no rich people."
 ), "paper/tables/coverage-help.txt")

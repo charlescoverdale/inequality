@@ -12,6 +12,13 @@
 #' set the index to 1 whatever everyone else has, so the function stops. Negative
 #' incomes are not accepted.
 #'
+#' At a high `epsilon` the index rests on a few of the lowest incomes, and most
+#' samples hold too few of them. The value from a sample is then usually too low and
+#' its interval too narrow, even with thousands of people. How high is too high
+#' depends on how common very low incomes are. In tests with a lognormal and a
+#' log-logistic population it went wrong somewhere between 2 and 4, and with
+#' `ci = TRUE` the function warns above 2. See [iq_intervals].
+#'
 #' @param x Numeric vector of incomes, one for each person or household. Zeros
 #'   are allowed when `epsilon` is below 1.
 #' @param epsilon Aversion to inequality, a number above 0. Default `0.5`.
@@ -56,6 +63,7 @@ iq_atkinson <- function(x, weights = NULL, epsilon = 0.5, na.rm = FALSE,
   measure <- .atkinson(epsilon)
   s <- .sample(d$x, d$w)
   value <- .warn_undefined(measure(s)$value)
+  if (ci && !is.na(value)) .warn_epsilon(epsilon)
   mean_income <- sum(s$p * s$x)
 
   structure(
@@ -64,6 +72,14 @@ iq_atkinson <- function(x, weights = NULL, epsilon = 0.5, na.rm = FALSE,
       .ci_fields(ci, d, list(measure), R, level, needs = 200)),
     class = "iq_atkinson"
   )
+}
+
+# Above 2 the index can rest on so few of the lowest incomes that its standard
+# error has no stable value, however large the sample
+.warn_epsilon <- function(epsilon, call = caller_env()) {
+  if (epsilon <= 2) return(invisible())
+  cli_warn(c("With {.arg epsilon} above 2 this interval can be far too narrow, even in a large sample: the index rests on a few of the lowest incomes.",
+             "i" = "See {.code ?iq_intervals}."), call = call)
 }
 
 #' @export

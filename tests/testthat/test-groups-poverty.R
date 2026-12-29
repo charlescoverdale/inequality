@@ -82,3 +82,12 @@ test_that("a poverty line that makes no sense stops", {
   }
   expect_error(iq_poverty(x), "line")
 })
+
+test_that("poor people with uneven weights count as fewer", {
+  y <- 1:200
+  w <- rep(1, 200)
+  w[1:2] <- 60
+  expect_warning(expect_warning(iq_poverty(y, line = 20, weights = w, ci = TRUE, R = 100),
+                                "worth 2.6"), "30 people")
+  expect_no_warning(iq_poverty(y, line = 20, ci = TRUE, R = 100))
+})
