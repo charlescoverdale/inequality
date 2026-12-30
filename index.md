@@ -245,7 +245,9 @@ shortfall, as a share of the line and counting everyone else as zero, is
   80%. When rich people are less likely to answer, a few rows stand for
   the top and intervals are too narrow. The package warns when it can
   see a problem like that, but it cannot see that a sample holds no rich
-  people.
+  people. With a top as heavy as that of US incomes or of wealth, the
+  interval for the Gini was right 80 to 85% of the time, and there is no
+  warning.
   [`?iq_intervals`](https://charlescoverdale.github.io/inequality/reference/iq_intervals.md)
   has the full tables
 - **Zeros** are accepted wherever the measure is defined. Theil L and

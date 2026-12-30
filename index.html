@@ -293,7 +293,7 @@
 <li>
 <strong>Intervals.</strong> Add <code>ci = TRUE</code>. The Lorenz curve and the group split have none. The bootstrap is random, so call <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> first if you need the same limits again</li>
 <li>
-<strong>How far to trust them.</strong> In samples of 200 lognormal incomes, 95% intervals held the true Gini 93% of the time and the true top 1% share 80%. When rich people are less likely to answer, a few rows stand for the top and intervals are too narrow. The package warns when it can see a problem like that, but it cannot see that a sample holds no rich people. <code><a href="reference/iq_intervals.html">?iq_intervals</a></code> has the full tables</li>
+<strong>How far to trust them.</strong> In samples of 200 lognormal incomes, 95% intervals held the true Gini 93% of the time and the true top 1% share 80%. When rich people are less likely to answer, a few rows stand for the top and intervals are too narrow. The package warns when it can see a problem like that, but it cannot see that a sample holds no rich people. With a top as heavy as that of US incomes or of wealth, the interval for the Gini was right 80 to 85% of the time, and there is no warning. <code><a href="reference/iq_intervals.html">?iq_intervals</a></code> has the full tables</li>
 <li>
 <strong>Zeros</strong> are accepted wherever the measure is defined. Theil L and the Atkinson index at 1 or more need every income to be above zero</li>
 <li>
