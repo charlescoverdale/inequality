@@ -201,6 +201,11 @@
 #' weights is this package's own, and so is the use of weights in the bootstrap. The
 #' tables below test them.
 #'
+#' In a small sample the standard error of the Gini is therefore a little larger with
+#' weights that are almost equal than with none: by 8 to 10 per cent on average with 30
+#' people, 2 with 200 and less than 1 with 1,000. With ten people and one very high
+#' income it can double.
+#'
 #' @eval readLines("paper/tables/coverage-help.txt")
 #'
 #' @references
