@@ -65,6 +65,18 @@ These faults are in version 0.2.2:
   [`?iq_intervals`](https://charlescoverdale.github.io/inequality/reference/iq_intervals.md)
   explains the method and shows how often each interval was right.
 
+- **The standard error of a weighted Gini was too small when rich people
+  had large weights.** It used Davidson’s term for equal weights. It now
+  follows the change in the Gini with each weight, as in Langel and
+  Tille (2013). In samples of 50 where few rich people answer, a 95%
+  interval held the true value 69 to 74% of the time and now does so 76
+  to 82%. Where the weights have nothing to do with income it does
+  slightly worse in small samples: 84 to 85% with 30 people, against 88
+  to 89, and 86% with 50, against 87 to 88. Without weights nothing
+  changes. The tables in
+  [`?iq_intervals`](https://charlescoverdale.github.io/inequality/reference/iq_intervals.md)
+  and the paper are new.
+
 - [`iq_gini()`](https://charlescoverdale.github.io/inequality/reference/iq_gini.md)
   also returns `gini_corrected`, the Gini corrected for the size of the
   sample. `gini` has not changed. With weights the correction leaves out

@@ -73,7 +73,9 @@ An object of class `"iq_gini"`, a list with:
 
 - se:
 
-  Standard error, from equation 19 of Davidson (2009).
+  Standard error, from equation 19 of Davidson (2009). With unequal
+  weights, from the change in the Gini with each weight: see
+  [iq_intervals](https://charlescoverdale.github.io/inequality/reference/iq_intervals.md).
 
 - ci_lower, ci_upper, level:
 
@@ -125,7 +127,7 @@ iq_gini(d$income, weights = d$weight, ci = TRUE)
 #> • Gini: 0.4237
 #> • Corrected for sample size: 0.4242
 #> • Observations: 1000
-#> • 95% interval: [0.4023, 0.4602]
+#> • 95% interval: [0.4024, 0.4602]
 
 # Wealth can be negative
 wealth <- c(-5000, -1000, 0, 5000, 20000, 80000, 250000)

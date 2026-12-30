@@ -13,14 +13,14 @@ the 1.96 of a textbook interval, so the interval can be longer on one
 side, as it should be when a few incomes are very high.
 
 The standard errors come from each person's influence on the measure.
-For the Gini that is Davidson's equation 19, and the interval is built
-around the corrected Gini. For the other measures it is the same step
-with their own formulas. Davidson and Flachaire (2007) tested this
-bootstrap for the Theil index and for poverty severity. For poverty it
-worked well. For Theil it did better than the other standard methods,
-but was still not accurate when the top incomes had a heavy tail, even
-in very large samples. A bootstrap with a model of the top of the
-distribution did better there. This package does not have that one.
+For the Gini without weights that is Davidson's equation 19, and the
+interval is built around the corrected Gini. For the other measures it
+is the same step with their own formulas. Davidson and Flachaire (2007)
+tested this bootstrap for the Theil index and for poverty severity. For
+poverty it worked well. For Theil it did better than the other standard
+methods, but was still not accurate when the top incomes had a heavy
+tail, even in very large samples. A bootstrap with a model of the top of
+the distribution did better there. This package does not have that one.
 
 There are two exceptions. Percentile ratios use the plain percentile
 bootstrap. The poverty headcount uses Wilson's interval for a
@@ -42,9 +42,17 @@ With weights, the correction to the Gini leaves out the pairs in which a
 person is compared with themselves. It divides the Gini by 1 - S, where
 S is the sum of p^2 x / m over all rows, p is a row's share of the total
 weight, x its income and m the mean income. With equal weights that is
-Davidson's n / (n - 1). The step to unequal weights is this package's
-own, and so is the use of weights in the bootstrap. The tables below
-test both.
+Davidson's n / (n - 1). The influence of a row is then how fast the
+corrected Gini changes with its weight, the usual way to get the
+variance of a weighted Gini (Langel and Tille, 2013). The correction for
+unequal weights is this package's own, and so is the use of weights in
+the bootstrap. The tables below test them.
+
+In a small sample the standard error of the Gini is therefore a little
+larger with weights that are almost equal than with none: by 8 to 10 per
+cent on average with 30 people, 2 with 200 and less than 1 with 1,000.
+With ten people and one very high income it can be several times larger,
+or far smaller.
 
 ## How often they were right
 
@@ -98,7 +106,7 @@ four kinds of survey:
 |-------------------|-----------|-------|-------|-----|------------|-------|-------|-----|
 |                   | Lognormal |       |       |     | Heavy tail |       |       |     |
 | Weights           | rises     | falls | steep | few | rises      | falls | steep | few |
-| Gini              | 94        | 95    | 89    | 92  | 94         | 91    | 83    | 89  |
+| Gini              | 94        | 95    | 89    | 92  | 94         | 91    | 83    | 90  |
 | Theil T           | 92        | 90    | 82    | 90  | 86         | 81    | 69    | 82  |
 | Theil L           | 94        | 94    | 87    | 92  | 94         | 89    | 80    | 88  |
 | Atkinson (0.5)    | 94        | 93    | 85    | 92  | 91         | 85    | 75    | 86  |
@@ -125,13 +133,13 @@ gave a warning:
 |-----------------|-----------|-----|-----|------|------------|-----|-----|------|
 |                 | Lognormal |     |     |      | Heavy tail |     |     |      |
 | People          | 30        | 50  | 200 | 1000 | 30         | 50  | 200 | 1000 |
-| rises           | 93        | 95  | 94  | 95   | 92         | 93  | 94  | 94   |
+| rises           | 92        | 95  | 94  | 95   | 92         | 93  | 94  | 94   |
 | (warned, rises) | 100       | 0   | 0   | 0    | 100        | 0   | 0   | 0    |
-| falls           | 84        | 89  | 95  | 93   | 82         | 86  | 91  | 92   |
+| falls           | 88        | 90  | 95  | 93   | 87         | 88  | 91  | 92   |
 | (warned, falls) | 100       | 79  | 16  | 0    | 100        | 77  | 16  | 0    |
-| steep           | 71        | 74  | 89  | 92   | 67         | 69  | 83  | 85   |
+| steep           | 79        | 82  | 89  | 92   | 75         | 76  | 83  | 85   |
 | (warned, steep) | 100       | 100 | 100 | 4    | 100        | 100 | 100 | 7    |
-| few             | 89        | 88  | 92  | 93   | 88         | 87  | 89  | 90   |
+| few             | 85        | 86  | 92  | 94   | 84         | 86  | 90  | 90   |
 | (warned, few)   | 78        | 92  | 28  | 0    | 78         | 90  | 29  | 0    |
 
 The percentile bootstrap, which earlier versions used, held the true
@@ -212,3 +220,8 @@ Davidson, R. and Flachaire, E. (2007). "Asymptotic and bootstrap
 inference for inequality and poverty measures." *Journal of
 Econometrics*, 141(1), 141-166.
 [doi:10.1016/j.jeconom.2007.01.009](https://doi.org/10.1016/j.jeconom.2007.01.009)
+
+Langel, M. and Tille, Y. (2013). "Variance estimation of the Gini index:
+revisiting a result several times published." *Journal of the Royal
+Statistical Society: Series A*, 176(2), 521-540.
+[doi:10.1111/j.1467-985X.2012.01048.x](https://doi.org/10.1111/j.1467-985X.2012.01048.x)

@@ -88,7 +88,7 @@ iq_gini(d$income, weights = d$weight, ci = TRUE)
 #> * Gini: 0.477
 #> * Corrected for sample size: 0.4776
 #> * Observations: 1000
-#> * 95% interval: [0.4395, 0.5514]
+#> * 95% interval: [0.4396, 0.5513]
 ```
 
 The Gini runs from 0, where everyone has the same, towards 1, where one

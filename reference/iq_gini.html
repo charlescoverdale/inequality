@@ -108,7 +108,8 @@ allows them.</p></dd>
 <dd><p>Number of rows used.</p></dd>
 
 <dt>se</dt>
-<dd><p>Standard error, from equation 19 of Davidson (2009).</p></dd>
+<dd><p>Standard error, from equation 19 of Davidson (2009). With unequal
+weights, from the change in the Gini with each weight: see <a href="iq_intervals.html">iq_intervals</a>.</p></dd>
 
 <dt>ci_lower, ci_upper, level</dt>
 <dd><p>The interval and its confidence level.</p></dd>
@@ -155,7 +156,7 @@ Econometrics</em>, 150(1), 30-40. <a href="https://doi.org/10.1016/j.jeconom.200
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Gini: <span style="color: #0000BB;">0.4237</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Corrected for sample size: <span style="color: #0000BB;">0.4242</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Observations: <span style="color: #0000BB;">1000</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> 95% interval: [0.4023, 0.4602]</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> 95% interval: [0.4024, 0.4602]</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Wealth can be negative</span></span></span>
 <span class="r-in"><span><span class="va">wealth</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">5000</span>, <span class="op">-</span><span class="fl">1000</span>, <span class="fl">0</span>, <span class="fl">5000</span>, <span class="fl">20000</span>, <span class="fl">80000</span>, <span class="fl">250000</span><span class="op">)</span></span></span>
