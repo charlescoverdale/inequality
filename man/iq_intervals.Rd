@@ -17,8 +17,8 @@ interval, so the interval can be longer on one side, as it should be when a few
 incomes are very high.
 
 The standard errors come from each person's influence on the measure. For the
-Gini that is Davidson's equation 19, and the interval is built around the
-corrected Gini. For the other measures it is the same step with their own
+Gini without weights that is Davidson's equation 19, and the interval is built
+around the corrected Gini. For the other measures it is the same step with their own
 formulas. Davidson and Flachaire (2007) tested this bootstrap for the Theil index
 and for poverty severity. For poverty it worked well. For Theil it did better than
 the other standard methods, but was still not accurate when the top incomes had a
@@ -43,9 +43,11 @@ does that.
 With weights, the correction to the Gini leaves out the pairs in which a person
 is compared with themselves. It divides the Gini by 1 - S, where S is the sum of
 p^2 x / m over all rows, p is a row's share of the total weight, x its income and m
-the mean income. With equal weights that is Davidson's n / (n - 1). The step to
-unequal weights is this package's own, and so is the use of weights in the bootstrap.
-The tables below test both.
+the mean income. With equal weights that is Davidson's n / (n - 1). The influence of a
+row is then how fast the corrected Gini changes with its weight, the usual way to get
+the variance of a weighted Gini (Langel and Tille, 2013). The correction for unequal
+weights is this package's own, and so is the use of weights in the bootstrap. The
+tables below test them.
 }
 
 \section{How often they were right}{
@@ -93,7 +95,7 @@ to reach, so about 1 row in 20 stands for a third of the population
 \tabular{lrrrrrrrr}{
 \tab Lognormal \tab  \tab  \tab  \tab Heavy tail \tab  \tab  \tab  \cr
 Weights \tab rises \tab falls \tab steep \tab few \tab rises \tab falls \tab steep \tab few \cr
-Gini \tab 94 \tab 95 \tab 89 \tab 92 \tab 94 \tab 91 \tab 83 \tab 89 \cr
+Gini \tab 94 \tab 95 \tab 89 \tab 92 \tab 94 \tab 91 \tab 83 \tab 90 \cr
 Theil T \tab 92 \tab 90 \tab 82 \tab 90 \tab 86 \tab 81 \tab 69 \tab 82 \cr
 Theil L \tab 94 \tab 94 \tab 87 \tab 92 \tab 94 \tab 89 \tab 80 \tab 88 \cr
 Atkinson (0.5) \tab 94 \tab 93 \tab 85 \tab 92 \tab 91 \tab 85 \tab 75 \tab 86 \cr
@@ -118,13 +120,13 @@ of samples \code{iq_gini()} gave a warning:
 \tabular{lrrrrrrrr}{
 \tab Lognormal \tab  \tab  \tab  \tab Heavy tail \tab  \tab  \tab  \cr
 People \tab 30 \tab 50 \tab 200 \tab 1000 \tab 30 \tab 50 \tab 200 \tab 1000 \cr
-rises \tab 93 \tab 95 \tab 94 \tab 95 \tab 92 \tab 93 \tab 94 \tab 94 \cr
+rises \tab 92 \tab 95 \tab 94 \tab 95 \tab 92 \tab 93 \tab 94 \tab 94 \cr
 (warned, rises) \tab 100 \tab 0 \tab 0 \tab 0 \tab 100 \tab 0 \tab 0 \tab 0 \cr
-falls \tab 84 \tab 89 \tab 95 \tab 93 \tab 82 \tab 86 \tab 91 \tab 92 \cr
+falls \tab 88 \tab 90 \tab 95 \tab 93 \tab 87 \tab 88 \tab 91 \tab 92 \cr
 (warned, falls) \tab 100 \tab 79 \tab 16 \tab 0 \tab 100 \tab 77 \tab 16 \tab 0 \cr
-steep \tab 71 \tab 74 \tab 89 \tab 92 \tab 67 \tab 69 \tab 83 \tab 85 \cr
+steep \tab 79 \tab 82 \tab 89 \tab 92 \tab 75 \tab 76 \tab 83 \tab 85 \cr
 (warned, steep) \tab 100 \tab 100 \tab 100 \tab 4 \tab 100 \tab 100 \tab 100 \tab 7 \cr
-few \tab 89 \tab 88 \tab 92 \tab 93 \tab 88 \tab 87 \tab 89 \tab 90 \cr
+few \tab 85 \tab 86 \tab 92 \tab 94 \tab 84 \tab 86 \tab 90 \tab 90 \cr
 (warned, few) \tab 78 \tab 92 \tab 28 \tab 0 \tab 78 \tab 90 \tab 29 \tab 0 \cr
 }
 
@@ -161,4 +163,8 @@ Econometrics}, 150(1), 30-40. \doi{10.1016/j.jeconom.2008.11.004}
 Davidson, R. and Flachaire, E. (2007). "Asymptotic and bootstrap inference for
 inequality and poverty measures." \emph{Journal of Econometrics}, 141(1), 141-166.
 \doi{10.1016/j.jeconom.2007.01.009}
+
+Langel, M. and Tille, Y. (2013). "Variance estimation of the Gini index:
+revisiting a result several times published." \emph{Journal of the Royal Statistical
+Society: Series A}, 176(2), 521-540. \doi{10.1111/j.1467-985X.2012.01048.x}
 }

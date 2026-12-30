@@ -145,7 +145,7 @@
 "Poverty severity","Heavy tail","none",1000,95.3,0
 "Gini, percentile bootstrap","Heavy tail","none",1000,90.1,0
 "Top 1% share","Heavy tail","none",5000,91.1,0
-"Gini","Lognormal","rises",30,92.8,100
+"Gini","Lognormal","rises",30,92.3,100
 "Theil T","Lognormal","rises",30,91.3,100
 "Theil L","Lognormal","rises",30,93.6,100
 "Atkinson (0.5)","Lognormal","rises",30,92.5,100
@@ -163,7 +163,7 @@
 "Poverty gap","Lognormal","rises",30,82.3,100
 "Poverty severity","Lognormal","rises",30,81.4,100
 "Gini, percentile bootstrap","Lognormal","rises",30,80.9,0
-"Gini","Lognormal","rises",50,95.2,0
+"Gini","Lognormal","rises",50,94.9,0
 "Theil T","Lognormal","rises",50,92.3,100
 "Theil L","Lognormal","rises",50,94.1,0
 "Atkinson (0.5)","Lognormal","rises",50,94.2,100
@@ -181,7 +181,7 @@
 "Poverty gap","Lognormal","rises",50,96.1,91.4
 "Poverty severity","Lognormal","rises",50,94.7,91.4
 "Gini, percentile bootstrap","Lognormal","rises",50,85.9,0
-"Gini","Lognormal","rises",200,94.1,0
+"Gini","Lognormal","rises",200,94,0
 "Theil T","Lognormal","rises",200,92,100
 "Theil L","Lognormal","rises",200,94.5,0
 "Atkinson (0.5)","Lognormal","rises",200,93.7,100
@@ -217,7 +217,7 @@
 "Poverty gap","Lognormal","rises",1000,94.8,0
 "Poverty severity","Lognormal","rises",1000,95.5,0
 "Gini, percentile bootstrap","Lognormal","rises",1000,93.9,0
-"Gini","Heavy tail","rises",30,91.5,100
+"Gini","Heavy tail","rises",30,92,100
 "Theil T","Heavy tail","rises",30,81.8,100
 "Theil L","Heavy tail","rises",30,90.8,100
 "Atkinson (0.5)","Heavy tail","rises",30,88,100
@@ -253,7 +253,7 @@
 "Poverty gap","Heavy tail","rises",50,96.8,91.1
 "Poverty severity","Heavy tail","rises",50,95.4,91.1
 "Gini, percentile bootstrap","Heavy tail","rises",50,80.9,0
-"Gini","Heavy tail","rises",200,94.3,0
+"Gini","Heavy tail","rises",200,94.4,0
 "Theil T","Heavy tail","rises",200,85.9,100
 "Theil L","Heavy tail","rises",200,93.7,0
 "Atkinson (0.5)","Heavy tail","rises",200,91.3,100
@@ -289,7 +289,7 @@
 "Poverty gap","Heavy tail","rises",1000,96.4,0
 "Poverty severity","Heavy tail","rises",1000,95.8,0
 "Gini, percentile bootstrap","Heavy tail","rises",1000,93,0
-"Gini","Lognormal","falls",30,84,100
+"Gini","Lognormal","falls",30,88.5,100
 "Theil T","Lognormal","falls",30,81.8,100
 "Theil L","Lognormal","falls",30,89.9,100
 "Atkinson (0.5)","Lognormal","falls",30,87.2,100
@@ -307,7 +307,7 @@
 "Poverty gap","Lognormal","falls",30,97.3,100
 "Poverty severity","Lognormal","falls",30,96.1,100
 "Gini, percentile bootstrap","Lognormal","falls",30,70.7,0
-"Gini","Lognormal","falls",50,88.9,78.6
+"Gini","Lognormal","falls",50,90.4,78.6
 "Theil T","Lognormal","falls",50,84.4,100
 "Theil L","Lognormal","falls",50,90.4,78.6
 "Atkinson (0.5)","Lognormal","falls",50,88.2,100
@@ -361,7 +361,7 @@
 "Poverty gap","Lognormal","falls",1000,95.1,0
 "Poverty severity","Lognormal","falls",1000,95.5,0
 "Gini, percentile bootstrap","Lognormal","falls",1000,91.7,0
-"Gini","Heavy tail","falls",30,82.2,100
+"Gini","Heavy tail","falls",30,86.9,100
 "Theil T","Heavy tail","falls",30,69.5,100
 "Theil L","Heavy tail","falls",30,87.9,100
 "Atkinson (0.5)","Heavy tail","falls",30,79.9,100
@@ -379,7 +379,7 @@
 "Poverty gap","Heavy tail","falls",30,97.7,100
 "Poverty severity","Heavy tail","falls",30,96.4,100
 "Gini, percentile bootstrap","Heavy tail","falls",30,61.1,0
-"Gini","Heavy tail","falls",50,86.5,76.9
+"Gini","Heavy tail","falls",50,88.4,76.9
 "Theil T","Heavy tail","falls",50,75.5,100
 "Theil L","Heavy tail","falls",50,88.1,76.9
 "Atkinson (0.5)","Heavy tail","falls",50,83.3,100
@@ -397,7 +397,7 @@
 "Poverty gap","Heavy tail","falls",50,96.9,25.5
 "Poverty severity","Heavy tail","falls",50,95.8,25.5
 "Gini, percentile bootstrap","Heavy tail","falls",50,69.2,0
-"Gini","Heavy tail","falls",200,90.8,16.4
+"Gini","Heavy tail","falls",200,90.6,16.4
 "Theil T","Heavy tail","falls",200,80.8,100
 "Theil L","Heavy tail","falls",200,89.3,16.4
 "Atkinson (0.5)","Heavy tail","falls",200,85.4,100
@@ -433,7 +433,7 @@
 "Poverty gap","Heavy tail","falls",1000,94.9,0
 "Poverty severity","Heavy tail","falls",1000,94.9,0
 "Gini, percentile bootstrap","Heavy tail","falls",1000,88.8,0
-"Gini","Lognormal","steep",30,70.7,100
+"Gini","Lognormal","steep",30,79.3,100
 "Theil T","Lognormal","steep",30,67.4,100
 "Theil L","Lognormal","steep",30,81.1,100
 "Atkinson (0.5)","Lognormal","steep",30,74.9,100
@@ -451,7 +451,7 @@
 "Poverty gap","Lognormal","steep",30,98.1,100
 "Poverty severity","Lognormal","steep",30,97.3,100
 "Gini, percentile bootstrap","Lognormal","steep",30,52.3,0
-"Gini","Lognormal","steep",50,74,100
+"Gini","Lognormal","steep",50,81.7,100
 "Theil T","Lognormal","steep",50,68.1,100
 "Theil L","Lognormal","steep",50,82.6,100
 "Atkinson (0.5)","Lognormal","steep",50,76.1,100
@@ -469,7 +469,7 @@
 "Poverty gap","Lognormal","steep",50,96,8.9
 "Poverty severity","Lognormal","steep",50,96.4,8.9
 "Gini, percentile bootstrap","Lognormal","steep",50,58.6,0
-"Gini","Lognormal","steep",200,88.6,100
+"Gini","Lognormal","steep",200,89,100
 "Theil T","Lognormal","steep",200,81.5,100
 "Theil L","Lognormal","steep",200,87.4,100
 "Atkinson (0.5)","Lognormal","steep",200,85.3,100
@@ -505,7 +505,7 @@
 "Poverty gap","Lognormal","steep",1000,95.1,0
 "Poverty severity","Lognormal","steep",1000,95.3,0
 "Gini, percentile bootstrap","Lognormal","steep",1000,86.8,0
-"Gini","Heavy tail","steep",30,66.7,100
+"Gini","Heavy tail","steep",30,74.7,100
 "Theil T","Heavy tail","steep",30,53.2,100
 "Theil L","Heavy tail","steep",30,78,100
 "Atkinson (0.5)","Heavy tail","steep",30,64.6,100
@@ -523,7 +523,7 @@
 "Poverty gap","Heavy tail","steep",30,97.2,100
 "Poverty severity","Heavy tail","steep",30,96.6,100
 "Gini, percentile bootstrap","Heavy tail","steep",30,44.8,0
-"Gini","Heavy tail","steep",50,68.8,100
+"Gini","Heavy tail","steep",50,76.2,100
 "Theil T","Heavy tail","steep",50,57.1,100
 "Theil L","Heavy tail","steep",50,76.6,100
 "Atkinson (0.5)","Heavy tail","steep",50,67.2,100
@@ -541,7 +541,7 @@
 "Poverty gap","Heavy tail","steep",50,97.2,12.3
 "Poverty severity","Heavy tail","steep",50,96.7,12.3
 "Gini, percentile bootstrap","Heavy tail","steep",50,50.4,0
-"Gini","Heavy tail","steep",200,83,100
+"Gini","Heavy tail","steep",200,83.1,100
 "Theil T","Heavy tail","steep",200,68.7,100
 "Theil L","Heavy tail","steep",200,79.8,100
 "Atkinson (0.5)","Heavy tail","steep",200,74.8,100
@@ -577,7 +577,7 @@
 "Poverty gap","Heavy tail","steep",1000,95.1,0
 "Poverty severity","Heavy tail","steep",1000,95.3,0
 "Gini, percentile bootstrap","Heavy tail","steep",1000,76.3,0
-"Gini","Lognormal","few",30,89.4,77.6
+"Gini","Lognormal","few",30,85,77.6
 "Theil T","Lognormal","few",30,84.6,100
 "Theil L","Lognormal","few",30,87.6,77.6
 "Atkinson (0.5)","Lognormal","few",30,87.2,100
@@ -595,7 +595,7 @@
 "Poverty gap","Lognormal","few",30,93,98.7
 "Poverty severity","Lognormal","few",30,92.9,98.7
 "Gini, percentile bootstrap","Lognormal","few",30,75.3,0
-"Gini","Lognormal","few",50,87.9,92
+"Gini","Lognormal","few",50,85.8,92
 "Theil T","Lognormal","few",50,83.7,100
 "Theil L","Lognormal","few",50,86.7,92
 "Atkinson (0.5)","Lognormal","few",50,84.2,100
@@ -613,7 +613,7 @@
 "Poverty gap","Lognormal","few",50,96.9,95.4
 "Poverty severity","Lognormal","few",50,97.6,95.4
 "Gini, percentile bootstrap","Lognormal","few",50,76.6,0
-"Gini","Lognormal","few",200,92.1,28.2
+"Gini","Lognormal","few",200,92.3,28.2
 "Theil T","Lognormal","few",200,90.3,100
 "Theil L","Lognormal","few",200,92.3,28.2
 "Atkinson (0.5)","Lognormal","few",200,91.7,100
@@ -631,7 +631,7 @@
 "Poverty gap","Lognormal","few",200,89.3,1.4
 "Poverty severity","Lognormal","few",200,90.4,1.4
 "Gini, percentile bootstrap","Lognormal","few",200,87.6,0
-"Gini","Lognormal","few",1000,93.4,0
+"Gini","Lognormal","few",1000,93.7,0
 "Theil T","Lognormal","few",1000,92.1,0
 "Theil L","Lognormal","few",1000,93.6,0
 "Atkinson (0.5)","Lognormal","few",1000,92.9,0
@@ -649,7 +649,7 @@
 "Poverty gap","Lognormal","few",1000,93.9,0
 "Poverty severity","Lognormal","few",1000,92.8,0
 "Gini, percentile bootstrap","Lognormal","few",1000,92.5,0
-"Gini","Heavy tail","few",30,88.2,78
+"Gini","Heavy tail","few",30,84,78
 "Theil T","Heavy tail","few",30,73.8,100
 "Theil L","Heavy tail","few",30,84.2,78
 "Atkinson (0.5)","Heavy tail","few",30,81,100
@@ -667,7 +667,7 @@
 "Poverty gap","Heavy tail","few",30,92.9,98.5
 "Poverty severity","Heavy tail","few",30,92,98.5
 "Gini, percentile bootstrap","Heavy tail","few",30,67,0
-"Gini","Heavy tail","few",50,87,89.9
+"Gini","Heavy tail","few",50,86,89.9
 "Theil T","Heavy tail","few",50,74.6,100
 "Theil L","Heavy tail","few",50,85.1,89.9
 "Atkinson (0.5)","Heavy tail","few",50,79.5,100
@@ -685,7 +685,7 @@
 "Poverty gap","Heavy tail","few",50,95.9,94.1
 "Poverty severity","Heavy tail","few",50,95.9,94.1
 "Gini, percentile bootstrap","Heavy tail","few",50,71.4,0
-"Gini","Heavy tail","few",200,88.8,28.6
+"Gini","Heavy tail","few",200,90,28.6
 "Theil T","Heavy tail","few",200,81.6,100
 "Theil L","Heavy tail","few",200,88.2,28.6
 "Atkinson (0.5)","Heavy tail","few",200,85.8,100
@@ -703,7 +703,7 @@
 "Poverty gap","Heavy tail","few",200,90.5,1.2
 "Poverty severity","Heavy tail","few",200,92.5,1.2
 "Gini, percentile bootstrap","Heavy tail","few",200,82.2,0
-"Gini","Heavy tail","few",1000,90.2,0
+"Gini","Heavy tail","few",1000,90.3,0
 "Theil T","Heavy tail","few",1000,83.4,0
 "Theil L","Heavy tail","few",1000,90.7,0
 "Atkinson (0.5)","Heavy tail","few",1000,88.6,0

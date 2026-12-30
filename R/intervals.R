@@ -171,8 +171,8 @@
 #' incomes are very high.
 #'
 #' The standard errors come from each person's influence on the measure. For the
-#' Gini that is Davidson's equation 19, and the interval is built around the
-#' corrected Gini. For the other measures it is the same step with their own
+#' Gini without weights that is Davidson's equation 19, and the interval is built
+#' around the corrected Gini. For the other measures it is the same step with their own
 #' formulas. Davidson and Flachaire (2007) tested this bootstrap for the Theil index
 #' and for poverty severity. For poverty it worked well. For Theil it did better than
 #' the other standard methods, but was still not accurate when the top incomes had a
@@ -195,9 +195,11 @@
 #' With weights, the correction to the Gini leaves out the pairs in which a person
 #' is compared with themselves. It divides the Gini by 1 - S, where S is the sum of
 #' p^2 x / m over all rows, p is a row's share of the total weight, x its income and m
-#' the mean income. With equal weights that is Davidson's n / (n - 1). The step to
-#' unequal weights is this package's own, and so is the use of weights in the bootstrap.
-#' The tables below test both.
+#' the mean income. With equal weights that is Davidson's n / (n - 1). The influence of a
+#' row is then how fast the corrected Gini changes with its weight, the usual way to get
+#' the variance of a weighted Gini (Langel and Tille, 2013). The correction for unequal
+#' weights is this package's own, and so is the use of weights in the bootstrap. The
+#' tables below test them.
 #'
 #' @eval readLines("paper/tables/coverage-help.txt")
 #'
@@ -208,6 +210,10 @@
 #' Davidson, R. and Flachaire, E. (2007). "Asymptotic and bootstrap inference for
 #' inequality and poverty measures." *Journal of Econometrics*, 141(1), 141-166.
 #' \doi{10.1016/j.jeconom.2007.01.009}
+#'
+#' Langel, M. and Tille, Y. (2013). "Variance estimation of the Gini index:
+#' revisiting a result several times published." *Journal of the Royal Statistical
+#' Society: Series A*, 176(2), 521-540. \doi{10.1111/j.1467-985X.2012.01048.x}
 #'
 #' @name iq_intervals
 #' @aliases iq_intervals

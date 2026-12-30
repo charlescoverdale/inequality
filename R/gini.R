@@ -36,7 +36,8 @@
 #'   \item{gini}{The Gini coefficient, or `NA` if it is undefined.}
 #'   \item{gini_corrected}{The Gini corrected for the size of the sample.}
 #'   \item{n}{Number of rows used.}
-#'   \item{se}{Standard error, from equation 19 of Davidson (2009).}
+#'   \item{se}{Standard error, from equation 19 of Davidson (2009). With unequal
+#'     weights, from the change in the Gini with each weight: see [iq_intervals].}
 #'   \item{ci_lower, ci_upper, level}{The interval and its confidence level.}
 #'   \item{has_negatives}{`TRUE` if `x` has negative values.}
 #' }

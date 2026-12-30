@@ -1,4 +1,4 @@
-\begin{thebibliography}{15}
+\begin{thebibliography}{16}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -63,6 +63,12 @@ B.~M. Hill.
 \newblock A simple general approach to inference about the tail of a distribution.
 \newblock \emph{The Annals of Statistics}, 3\penalty0 (5):\penalty0 1163--1174, 1975.
 \newblock \doi{10.1214/aos/1176343247}.
+
+\bibitem[Langel and Till{\'e}(2013)]{langel2013variance}
+M.~Langel and Y.~Till{\'e}.
+\newblock Variance estimation of the {Gini} index: Revisiting a result several times published.
+\newblock \emph{Journal of the Royal Statistical Society: Series A (Statistics in Society)}, 176\penalty0 (2):\penalty0 521--540, 2013.
+\newblock \doi{10.1111/j.1467-985X.2012.01048.x}.
 
 \bibitem[Lorenz(1905)]{lorenz1905methods}
 M.~O. Lorenz.

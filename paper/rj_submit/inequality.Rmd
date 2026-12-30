@@ -255,9 +255,11 @@ $$
 If each weight is one over the chance of answering, and people answer independently, the
 expected values of the two sums are in the ratio of the true Gini. With equal weights the
 correction is $n / (n - 1)$ again, and for incomes of zero or more the result is never above
-1. The bootstrap draws rows with equal probability and keeps their
-weights, so that the variation in the weights counts too. This extension is the package's own and
-not Davidson's, so it is tested separately below.
+1. The standard error then uses the derivative of $\tilde G$ with respect to each weight, the
+usual way to get the variance of a weighted Gini [@langel2013variance]. The bootstrap draws rows
+with equal probability and keeps their
+weights, so that the variation in the weights counts too. The correction and the bootstrap with
+weights are the package's own and not Davidson's, so they are tested separately below.
 
 ## How often the intervals are right
 

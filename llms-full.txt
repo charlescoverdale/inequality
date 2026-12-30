@@ -201,7 +201,7 @@ An object of class `"iq_gini"`, a list with:
 - `gini`: The Gini coefficient, or `NA` if it is undefined.
 - `gini_corrected`: The Gini corrected for the size of the sample.
 - `n`: Number of rows used.
-- `se`: Standard error, from equation 19 of Davidson (2009).
+- `se`: Standard error, from equation 19 of Davidson (2009). With unequal weights, from the change in the Gini with each weight: see iq_intervals.
 - `ci_lower, ci_upper, level`: The interval and its confidence level.
 - `has_negatives`: `TRUE` if `x` has negative values.
 

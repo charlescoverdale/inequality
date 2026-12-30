@@ -66,7 +66,13 @@
 # cannot pass 1. With negative incomes the sum below the line can be zero or less,
 # and then there is no answer.
 #
-# The terms are Davidson's equation (18), and .se() then gives equation (19).
+# With equal weights the terms are Davidson's equation (18), and .se() then gives
+# equation (19). With unequal weights each term is the derivative of the line above
+# by the weight of that row, which is how the variance of a weighted index is usually
+# worked out (Langel and Tille 2013). The two differ by terms of the size of p_i. His
+# has -x_i / n where the derivative has 2 * Gini * p_i * x_i, and that matters when a
+# rich person has a large weight. In simulations of 30 people the standard error with
+# his term is 7% smaller on average with equal weights, and 2% smaller with 200.
 .gini_corrected <- function(s) {
   if (!s$positive) return(.undefined)
   px <- s$p * s$x
@@ -76,7 +82,9 @@
   below <- cumsum(s$p) - s$p
   income_below <- cumsum(px) - px
   gini <- max(2 * sum(px * (below + s$p / 2)) / mu - 1, 0) / others
-  terms <- -(gini + 1) * s$x + 2 * (s$x * below - income_below) - s$x * s$own
+  terms <- -(gini + 1) * s$x + 2 * (s$x * below - income_below)
+  equal <- max(s$own) - min(s$own) <= 1e-9 * max(s$own)
+  terms <- if (equal) terms - s$x * s$own else (terms + 2 * gini * s$x * s$own) / others
   list(value = gini, terms = terms / mu)
 }
 

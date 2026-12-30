@@ -56,6 +56,13 @@ These faults are in version 0.2.2:
   which works for them as long as a few people lie beyond each percentile.
   `?iq_intervals` explains the method and shows how often each interval was right.
 
+* **The standard error of a weighted Gini was too small when rich people had large
+  weights.** It used Davidson's term for equal weights. It now follows the change in
+  the Gini with each weight, as in Langel and Tille (2013). In samples of 50 where few
+  rich people answer, a 95% interval held the true value 69 to 74% of the time and now
+  does so 76 to 82%. Without weights nothing changes. The tables in `?iq_intervals`
+  and the paper are new.
+
 * `iq_gini()` also returns `gini_corrected`, the Gini corrected for the size of the
   sample. `gini` has not changed. With weights the correction leaves out each person's
   pair with themselves, so for incomes of zero or more it cannot pass 1. `iq_compare()`

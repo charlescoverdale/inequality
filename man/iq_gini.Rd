@@ -40,7 +40,8 @@ An object of class \code{"iq_gini"}, a list with:
 \item{gini}{The Gini coefficient, or \code{NA} if it is undefined.}
 \item{gini_corrected}{The Gini corrected for the size of the sample.}
 \item{n}{Number of rows used.}
-\item{se}{Standard error, from equation 19 of Davidson (2009).}
+\item{se}{Standard error, from equation 19 of Davidson (2009). With unequal
+weights, from the change in the Gini with each weight: see \link{iq_intervals}.}
 \item{ci_lower, ci_upper, level}{The interval and its confidence level.}
 \item{has_negatives}{\code{TRUE} if \code{x} has negative values.}
 }

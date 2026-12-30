@@ -153,6 +153,7 @@ margin-left: 2em;
   <meta name="citation_reference" content="citation_title=Distribution-free statistical inference with Lorenz curves and income shares;citation_volume=50;citation_doi=10.2307/2297772;citation_author=Charles M. Beach;citation_author=Russell Davidson" />
   <meta name="citation_reference" content="citation_title=Probable inference, the law of succession, and statistical inference;citation_volume=22;citation_doi=10.1080/01621459.1927.10502953;citation_author=Edwin B. Wilson" />
   <meta name="citation_reference" content="citation_title=A simple general approach to inference about the tail of a distribution;citation_volume=3;citation_doi=10.1214/aos/1176343247;citation_author=Bruce M. Hill" />
+  <meta name="citation_reference" content="citation_title=Variance estimation of the Gini index: Revisiting a result several times published;citation_volume=176;citation_doi=10.1111/j.1467-985X.2012.01048.x;citation_author=Matti Langel;citation_author=Yves Tillé" />
   <!--radix_placeholder_rmarkdown_metadata-->
 
   <script type="text/json" id="radix-rmarkdown-metadata">
@@ -2738,9 +2739,11 @@ with themselves, where the gap is always zero. The correction leaves out those p
 <p>If each weight is one over the chance of answering, and people answer independently, the
 expected values of the two sums are in the ratio of the true Gini. With equal weights the
 correction is <span class="math inline">\(n / (n - 1)\)</span> again, and for incomes of zero or more the result is never above
-1. The bootstrap draws rows with equal probability and keeps their
-weights, so that the variation in the weights counts too. This extension is the package’s own and
-not Davidson’s, so it is tested separately below.</p>
+1. The standard error then uses the derivative of <span class="math inline">\(\tilde G\)</span> with respect to each weight, the
+usual way to get the variance of a weighted Gini <span class="citation" data-cites="langel2013variance">(<a href="#ref-langel2013variance" role="doc-biblioref">Langel and Tillé 2013</a>)</span>. The bootstrap draws rows
+with equal probability and keeps their
+weights, so that the variation in the weights counts too. The correction and the bootstrap with
+weights are the package’s own and not Davidson’s, so they are tested separately below.</p>
 <h3 data-number="5.2" id="how-often-the-intervals-are-right"><span class="header-section-number">5.2</span> How often the intervals are right</h3>
 <div class="layout-chunk" data-layout="l-body">
 
@@ -2814,8 +2817,8 @@ to reach, so about 1 row in 20 stands for a third of the population.</li>
 <p>Where rich people answer more often, the intervals do about as well as without weights. Where they
 answer less often, a few rows with large weights stand for the top, and most intervals are too narrow.
 In the steep survey of 200 people the interval for the Gini holds the true value
-88.6 per cent of the time (lognormal) or
-83.0 per cent (heavy tail). Table <a href="#tab:giniweights"><strong>??</strong></a>
+89.0 per cent of the time (lognormal) or
+83.1 per cent (heavy tail). Table <a href="#tab:giniweights"><strong>??</strong></a>
 gives the Gini at other sizes. The package warns in every sample of up to 200 from the steep survey and in few of 1,000,
 where the heavy tail still leaves the interval short, at
 85.4 per cent. Few people with
@@ -3016,6 +3019,9 @@ C. Gini. <em>Variabilità e mutabilità: Contributo allo studio delle distribuzi
 </div>
 <div id="ref-hill1975simple" class="csl-entry" role="listitem">
 B. M. Hill. A simple general approach to inference about the tail of a distribution. <em>The Annals of Statistics</em>, 3(5): 1163–1174, 1975. DOI <a href="https://doi.org/10.1214/aos/1176343247">10.1214/aos/1176343247</a>.
+</div>
+<div id="ref-langel2013variance" class="csl-entry" role="listitem">
+M. Langel and Y. Tillé. Variance estimation of the <span>Gini</span> index: Revisiting a result several times published. <em>Journal of the Royal Statistical Society: Series A (Statistics in Society)</em>, 176(2): 521–540, 2013. DOI <a href="https://doi.org/10.1111/j.1467-985X.2012.01048.x">10.1111/j.1467-985X.2012.01048.x</a>.
 </div>
 <div id="ref-lorenz1905methods" class="csl-entry" role="listitem">
 M. O. Lorenz. Methods of measuring the concentration of wealth. <em>Publications of the American Statistical Association</em>, 9(70): 209–219, 1905. DOI <a href="https://doi.org/10.2307/2276207">10.2307/2276207</a>.
