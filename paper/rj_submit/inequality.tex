@@ -317,9 +317,10 @@ these two populations. In a log-logistic population with shape 1.5, whose varian
 it holds the true value 80.4 per cent of the time with
 200 people, 84.9 per cent with 1,000 and
 84.0 per cent with 5,000, and the package gives no
-warning. Income rarely has a top as heavy as that, but wealth does: \citet{vermeulen2014fat} puts the
-index of its Pareto tail at 1.51 in the United States and 1.37 in Germany (Table 8, above two
-million, with the rich list). For wealth, the interval is too narrow whatever the size of the sample.
+warning. Real data have tops as heavy as that. \citet{diamond2011case} put the index of the Pareto tail of
+incomes on US tax returns at about 1.5 in 2005, and \citet{vermeulen2014fat} puts that of wealth at 1.51 in
+the United States and 1.37 in Germany (Table 8, above two million, with the rich list). For such
+data the interval was too narrow at every size I tried.
 
 With weights, it matters who answers the survey. Table \ref{tab:weighted} uses samples of 200
 people and four kinds of survey. The weight is always one over the chance of answering.
@@ -414,7 +415,7 @@ held the true value at least 88 per cent of the time without
 weights and 87 per cent with them, except in the steep survey
 with the heavy tail, where it was 80 per cent. That is still less than 95, so an interval
 from a small sample is best read as a little too narrow. The floor does not hold for a top as heavy as
-that of wealth, where the Gini did worse than this and gave no warning.
+that of wealth or of US incomes, where the Gini did worse than this and gave no warning.
 
 The rule for large weights at the top was found by trial, in designs like these, and has no theory behind it.
 A missing warning is no promise either: nothing in a sample shows that it holds no rich people.
@@ -547,7 +548,7 @@ follows R's random number stream: call \code{set.seed()} first to get the same l
 \item
   \textbf{Small samples and heavy tails.} Table \ref{tab:coverage} shows where intervals fall
   short. The package warns in most of these cases, but not for Theil T with a heavy tail. Nor does
-  it warn for the Gini where the top is as heavy as it is for wealth: there a nominal 95 per cent
+  it warn for the Gini where the top is as heavy as that of wealth or of US incomes: there a nominal 95 per cent
   interval held the true value 80 to 85 per cent of the time.
 \item
   \textbf{Surveys that few rich people answer.} A few rows with large weights then stand for the top, and
@@ -563,7 +564,7 @@ follows R's random number stream: call \code{set.seed()} first to get the same l
 \section*{Changes since earlier versions}\label{changes-since-earlier-versions}
 \addcontentsline{toc}{section}{Changes since earlier versions}
 
-This version, of 30 December 2026, replaces those of 5 and 26 December, three of 29 December and an earlier one of 30 December.
+This version, of 30 December 2026, replaces those of 5, 26 and 29 December and an earlier one of 30 December.
 Since the first two, the package has been cut from 18 functions to
 11, and its intervals have changed.
 
@@ -594,8 +595,8 @@ Since the first two, the package has been cut from 18 functions to
   No earlier version said that the interval for the Atkinson index can already fail at
   \(\varepsilon = 2\).
 \item
-  No earlier version said that the interval for the Gini fails where the top is as heavy as it is for
-  wealth. The results were in the package's help, and the paper gave 88 per cent as a floor.
+  No earlier version said that the interval for the Gini fails where the top is as heavy as that of
+  wealth or of US incomes. The results were in the package's help, and the paper gave 88 per cent as a floor.
 \item
   The first version of 29 December tested weights in one case, where richer people answer
   more often, and said that weights make little difference. In the opposite case they

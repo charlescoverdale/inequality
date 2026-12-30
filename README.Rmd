@@ -225,7 +225,7 @@ About `r fmt(100 * p$headcount, 1)`% of people are below a line of 20,000. Witho
 
 - **Getting at the numbers.** Each function returns a list. `iq_gini(x)$gini` is the number itself, and `iq_compare(x)$table` a data frame
 - **Intervals.** Add `ci = TRUE`. The Lorenz curve and the group split have none. The bootstrap is random, so call `set.seed()` first if you need the same limits again
-- **How far to trust them.** In samples of 200 lognormal incomes, 95% intervals held the true Gini `r held("Gini", 200)`% of the time and the true top 1% share `r held("Top 1% share", 200)`%. When rich people are less likely to answer, a few rows stand for the top and intervals are too narrow. The package warns when it can see a problem like that, but it cannot see that a sample holds no rich people. `?iq_intervals` has the full tables
+- **How far to trust them.** In samples of 200 lognormal incomes, 95% intervals held the true Gini `r held("Gini", 200)`% of the time and the true top 1% share `r held("Top 1% share", 200)`%. When rich people are less likely to answer, a few rows stand for the top and intervals are too narrow. The package warns when it can see a problem like that, but it cannot see that a sample holds no rich people. With a top as heavy as that of US incomes or of wealth, the interval for the Gini was right 80 to 85% of the time, and there is no warning. `?iq_intervals` has the full tables
 - **Zeros** are accepted wherever the measure is defined. Theil L and the Atkinson index at 1 or more need every income to be above zero
 - **Negative values,** such as net debts, stop with an error unless you set `negatives = "keep"`
 - **Missing values** stop with an error unless you set `na.rm = TRUE`

@@ -155,6 +155,7 @@ margin-left: 2em;
   <meta name="citation_reference" content="citation_title=A simple general approach to inference about the tail of a distribution;citation_volume=3;citation_doi=10.1214/aos/1176343247;citation_author=Bruce M. Hill" />
   <meta name="citation_reference" content="citation_title=Variance estimation of the Gini index: Revisiting a result several times published;citation_volume=176;citation_doi=10.1111/j.1467-985X.2012.01048.x;citation_author=Matti Langel;citation_author=Yves Tillé" />
   <meta name="citation_reference" content="citation_title=How fat is the top tail of the wealth distribution?;citation_publisher=European Central Bank;citation_number=1692;citation_author=Philip Vermeulen" />
+  <meta name="citation_reference" content="citation_title=The case for a progressive tax: From basic research to policy recommendations;citation_volume=25;citation_doi=10.1257/jep.25.4.165;citation_author=Peter Diamond;citation_author=Emmanuel Saez" />
   <!--radix_placeholder_rmarkdown_metadata-->
 
   <script type="text/json" id="radix-rmarkdown-metadata">
@@ -2804,9 +2805,10 @@ these two populations. In a log-logistic population with shape 1.5, whose varian
 it holds the true value 80.4 per cent of the time with
 200 people, 84.9 per cent with 1,000 and
 84.0 per cent with 5,000, and the package gives no
-warning. Income rarely has a top as heavy as that, but wealth does: <span class="citation" data-cites="vermeulen2014fat">Vermeulen (<a href="#ref-vermeulen2014fat" role="doc-biblioref">2014</a>)</span> puts the
-index of its Pareto tail at 1.51 in the United States and 1.37 in Germany (Table 8, above two
-million, with the rich list). For wealth, the interval is too narrow whatever the size of the sample.</p>
+warning. Real data have tops as heavy as that. <span class="citation" data-cites="diamond2011case">Diamond and Saez (<a href="#ref-diamond2011case" role="doc-biblioref">2011</a>)</span> put the index of the Pareto tail of
+incomes on US tax returns at about 1.5 in 2005, and <span class="citation" data-cites="vermeulen2014fat">Vermeulen (<a href="#ref-vermeulen2014fat" role="doc-biblioref">2014</a>)</span> puts that of wealth at 1.51 in
+the United States and 1.37 in Germany (Table 8, above two million, with the rich list). For such
+data the interval was too narrow at every size I tried.</p>
 <p>With weights, it matters who answers the survey. Table <a href="#tab:weighted"><strong>??</strong></a> uses samples of 200
 people and four kinds of survey. The weight is always one over the chance of answering.</p>
 <ul>
@@ -2845,7 +2847,7 @@ held the true value at least 88 per cent of the time without
 weights and 87 per cent with them, except in the steep survey
 with the heavy tail, where it was 80 per cent. That is still less than 95, so an interval
 from a small sample is best read as a little too narrow. The floor does not hold for a top as heavy as
-that of wealth, where the Gini did worse than this and gave no warning.</p>
+that of wealth or of US incomes, where the Gini did worse than this and gave no warning.</p>
 <p>The rule for large weights at the top was found by trial, in designs like these, and has no theory behind it.
 A missing warning is no promise either: nothing in a sample shows that it holds no rich people.</p>
 <h3 data-number="5.3" id="how-wide-they-are"><span class="header-section-number">5.3</span> How wide they are</h3>
@@ -2953,7 +2955,7 @@ follows R’s random number stream: call first to get the same limits again.</p>
 usually too narrow for surveys that have them. <a href="https://cran.r-project.org/package=convey">convey</a> handles those designs.</li>
 <li><strong>Small samples and heavy tails.</strong> Table <a href="#tab:coverage"><strong>??</strong></a> shows where intervals fall
 short. The package warns in most of these cases, but not for Theil T with a heavy tail. Nor does
-it warn for the Gini where the top is as heavy as it is for wealth: there a nominal 95 per cent
+it warn for the Gini where the top is as heavy as that of wealth or of US incomes: there a nominal 95 per cent
 interval held the true value 80 to 85 per cent of the time.</li>
 <li><strong>Surveys that few rich people answer.</strong> A few rows with large weights then stand for the top, and
 intervals are too narrow (Tables <a href="#tab:weighted"><strong>??</strong></a> and <a href="#tab:giniweights"><strong>??</strong></a>). The package warns
@@ -2963,7 +2965,7 @@ capped at the top. No interval allows for that, and the package does not correct
 <li><strong>Group decomposition</strong> has no intervals.</li>
 </ol>
 <h2 class="unnumbered" id="changes-since-earlier-versions">Changes since earlier versions</h2>
-<p>This version, of 30 December 2026, replaces those of 5 and 26 December, three of 29 December and an earlier one of 30 December.
+<p>This version, of 30 December 2026, replaces those of 5, 26 and 29 December and an earlier one of 30 December.
 Since the first two, the package has been cut from 18 functions to
 11, and its intervals have changed.</p>
 <ul>
@@ -2984,8 +2986,8 @@ weights, all nine are the same as in the version of 26 December.</li>
 study reverses at a high <span class="math inline">\(\varepsilon\)</span>. That was wrong: only the samples do so.</li>
 <li>No earlier version said that the interval for the Atkinson index can already fail at
 <span class="math inline">\(\varepsilon = 2\)</span>.</li>
-<li>No earlier version said that the interval for the Gini fails where the top is as heavy as it is for
-wealth. The results were in the package’s help, and the paper gave 88 per cent as a floor.</li>
+<li>No earlier version said that the interval for the Gini fails where the top is as heavy as that of
+wealth or of US incomes. The results were in the package’s help, and the paper gave 88 per cent as a floor.</li>
 <li>The first version of 29 December tested weights in one case, where richer people answer
 more often, and said that weights make little difference. In the opposite case they
 matter much more, as Table <a href="#tab:weighted"><strong>??</strong></a> shows.</li>
@@ -3027,6 +3029,9 @@ R. Davidson. Reliable inference for the <span>G</span>ini index. <em>Journal of 
 </div>
 <div id="ref-davidson2007asymptotic" class="csl-entry" role="listitem">
 R. Davidson and E. Flachaire. Asymptotic and bootstrap inference for inequality and poverty measures. <em>Journal of Econometrics</em>, 141(1): 141–166, 2007. DOI <a href="https://doi.org/10.1016/j.jeconom.2007.01.009">10.1016/j.jeconom.2007.01.009</a>.
+</div>
+<div id="ref-diamond2011case" class="csl-entry" role="listitem">
+P. Diamond and E. Saez. The case for a progressive tax: From basic research to policy recommendations. <em>Journal of Economic Perspectives</em>, 25(4): 165–190, 2011. DOI <a href="https://doi.org/10.1257/jep.25.4.165">10.1257/jep.25.4.165</a>.
 </div>
 <div id="ref-foster1984class" class="csl-entry" role="listitem">
 J. Foster, J. Greer and E. Thorbecke. A class of decomposable poverty measures. <em>Econometrica</em>, 52(3): 761–766, 1984. DOI <a href="https://doi.org/10.2307/1913475">10.2307/1913475</a>.
