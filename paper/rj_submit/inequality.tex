@@ -551,7 +551,7 @@ follows R's random number stream: call \code{set.seed()} first to get the same l
 \section*{Changes since earlier versions}\label{changes-since-earlier-versions}
 \addcontentsline{toc}{section}{Changes since earlier versions}
 
-This version replaces those of 5 and 26 December 2026 and two earlier ones of 29 December.
+This version, of 30 December 2026, replaces those of 5 and 26 December and three of 29 December.
 Since the first two, the package has been cut from 18 functions to
 11, and its intervals have changed.
 
@@ -585,6 +585,13 @@ Since the first two, the package has been cut from 18 functions to
   The first version of 29 December tested weights in one case, where richer people answer
   more often, and said that weights make little difference. In the opposite case they
   matter much more, as Table \ref{tab:weighted} shows.
+\item
+  The versions of 29 December took the standard error of a weighted Gini from the formula for
+  equal weights. It was too small when rich people had large weights: in the steep survey with
+  50 people the intervals held the true Gini 74.0 (lognormal) and 68.8 (heavy tail) per cent of
+  the time, against 81.7 and 76.2 now. Where the weights have nothing to do with income they
+  held it more often than now: 89.4 and 88.2 per cent with 30 people, against 85.0 and
+  84.0. The figures for the Gini in Tables \ref{tab:weighted} and \ref{tab:giniweights} are new.
 \item
   The version of 5 December said that the lognormal's Lorenz curve in the case study lies
   above the mixture's everywhere. It does not, although it was right that the order does not
