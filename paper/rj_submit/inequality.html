@@ -154,6 +154,7 @@ margin-left: 2em;
   <meta name="citation_reference" content="citation_title=Probable inference, the law of succession, and statistical inference;citation_volume=22;citation_doi=10.1080/01621459.1927.10502953;citation_author=Edwin B. Wilson" />
   <meta name="citation_reference" content="citation_title=A simple general approach to inference about the tail of a distribution;citation_volume=3;citation_doi=10.1214/aos/1176343247;citation_author=Bruce M. Hill" />
   <meta name="citation_reference" content="citation_title=Variance estimation of the Gini index: Revisiting a result several times published;citation_volume=176;citation_doi=10.1111/j.1467-985X.2012.01048.x;citation_author=Matti Langel;citation_author=Yves Tillé" />
+  <meta name="citation_reference" content="citation_title=How fat is the top tail of the wealth distribution?;citation_publisher=European Central Bank;citation_number=1692;citation_author=Philip Vermeulen" />
   <!--radix_placeholder_rmarkdown_metadata-->
 
   <script type="text/json" id="radix-rmarkdown-metadata">
@@ -2768,7 +2769,7 @@ the population. The script is in the package’s repository.</p>
 94.1 per cent of the time, and with 200
 93.0 per cent. The percentile bootstrap manages
 83.8 and
-90.9 per cent in the same samples. Three
+90.9 per cent in the same samples. Four
 results need care.</p>
 <p>First, Theil T is the least reliable of the indices in , because very high
 incomes move it most. With the heavy tail its interval holds the true value
@@ -2785,8 +2786,8 @@ with 5,000 they are 94.4 and
 smaller samples: 66.4 per cent with 50 lognormal incomes.</p>
 <p>Third, the Atkinson index with a high <span class="math inline">\(\varepsilon\)</span> rests on the lowest incomes. With the
 log-logistic population and <span class="math inline">\(\varepsilon = 3\)</span> the interval holds the true value
-71.8 per cent of the time with 1,000 people, no better
-than with 30. How high is too high depends on how common very low incomes are. The standard error
+71.8 per cent of the time with 1,000 people, less often
+than with 30 (80.0). How high is too high depends on how common very low incomes are. The standard error
 needs the mean of <span class="math inline">\(x^{2 - 2\varepsilon}\)</span>. If the share of people with less than <span class="math inline">\(x\)</span> goes as <span class="math inline">\(x^k\)</span>
 near zero, that mean exists only when <span class="math inline">\(\varepsilon &lt; 1 + k/2\)</span>. The log-logistic population has
 <span class="math inline">\(k = 2.5\)</span>, so its limit is 2.25. In Dagum populations with <span class="math inline">\(k = 1.6\)</span> and <span class="math inline">\(k = 1.2\)</span>, where
@@ -2798,6 +2799,14 @@ time with 1,000 people, and 87.8 and
 68.3 per cent with 5,000. At <span class="math inline">\(\varepsilon = 1.5\)</span> it holds
 93.1 and
 93.7 per cent of the time with 1,000.</p>
+<p>Fourth, the interval for the Gini fails too when very high incomes are more common than in
+these two populations. In a log-logistic population with shape 1.5, whose variance is infinite,
+it holds the true value 80.4 per cent of the time with
+200 people, 84.9 per cent with 1,000 and
+84.0 per cent with 5,000, and the package gives no
+warning. Income rarely has a top as heavy as that, but wealth does: <span class="citation" data-cites="vermeulen2014fat">Vermeulen (<a href="#ref-vermeulen2014fat" role="doc-biblioref">2014</a>)</span> puts the
+index of its Pareto tail at 1.51 in the United States and 1.37 in Germany (Table 8, above two
+million, with the rich list). For wealth, the interval is too narrow whatever the size of the sample.</p>
 <p>With weights, it matters who answers the survey. Table <a href="#tab:weighted"><strong>??</strong></a> uses samples of 200
 people and four kinds of survey. The weight is always one over the chance of answering.</p>
 <ul>
@@ -2831,11 +2840,12 @@ when the highest incomes have large weights and the sample is small for that, wh
 (for a 95 per cent interval), when <span class="math inline">\(\varepsilon\)</span> is above 2, and when fewer than about 10 people are in a part of the
 income shares or below the poverty line. For an <span class="math inline">\(\varepsilon\)</span> between 1 and 2 they estimate <span class="math inline">\(k\)</span>
 from the lowest tenth of incomes, as in <span class="citation" data-cites="hill1975simple">Hill (<a href="#ref-hill1975simple" role="doc-biblioref">1975</a>)</span>, and warn when it is below <span class="math inline">\(2\varepsilon - 2\)</span>. Leave out Theil T, P99/P50, the top 1 per cent and
-<span class="math inline">\(\varepsilon = 3\)</span>. Then, wherever fewer than half of the samples gave a warning, the intervals
+<span class="math inline">\(\varepsilon = 3\)</span>. Then, in the two populations of these tables, wherever fewer than half of the samples gave a warning, the intervals
 held the true value at least 88 per cent of the time without
 weights and 87 per cent with them, except in the steep survey
 with the heavy tail, where it was 80 per cent. That is still less than 95, so an interval
-from a small sample is best read as a little too narrow.</p>
+from a small sample is best read as a little too narrow. The floor does not hold for a top as heavy as
+that of wealth, where the Gini did worse than this and gave no warning.</p>
 <p>The rule for large weights at the top was found by trial, in designs like these, and has no theory behind it.
 A missing warning is no promise either: nothing in a sample shows that it holds no rich people.</p>
 <h3 data-number="5.3" id="how-wide-they-are"><span class="header-section-number">5.3</span> How wide they are</h3>
@@ -2942,7 +2952,9 @@ follows R’s random number stream: call first to get the same limits again.</p>
 <li><strong>Survey design.</strong> Intervals allow for weights but not for clusters or strata, so they are
 usually too narrow for surveys that have them. <a href="https://cran.r-project.org/package=convey">convey</a> handles those designs.</li>
 <li><strong>Small samples and heavy tails.</strong> Table <a href="#tab:coverage"><strong>??</strong></a> shows where intervals fall
-short. The package warns in most of these cases, but not for Theil T with a heavy tail.</li>
+short. The package warns in most of these cases, but not for Theil T with a heavy tail. Nor does
+it warn for the Gini where the top is as heavy as it is for wealth: there a nominal 95 per cent
+interval held the true value 80 to 85 per cent of the time.</li>
 <li><strong>Surveys that few rich people answer.</strong> A few rows with large weights then stand for the top, and
 intervals are too narrow (Tables <a href="#tab:weighted"><strong>??</strong></a> and <a href="#tab:giniweights"><strong>??</strong></a>). The package warns
 when the highest incomes have large weights, but the interval is no better for it.</li>
@@ -2951,7 +2963,7 @@ capped at the top. No interval allows for that, and the package does not correct
 <li><strong>Group decomposition</strong> has no intervals.</li>
 </ol>
 <h2 class="unnumbered" id="changes-since-earlier-versions">Changes since earlier versions</h2>
-<p>This version, of 30 December 2026, replaces those of 5 and 26 December and three of 29 December.
+<p>This version, of 30 December 2026, replaces those of 5 and 26 December, three of 29 December and an earlier one of 30 December.
 Since the first two, the package has been cut from 18 functions to
 11, and its intervals have changed.</p>
 <ul>
@@ -2972,6 +2984,8 @@ weights, all nine are the same as in the version of 26 December.</li>
 study reverses at a high <span class="math inline">\(\varepsilon\)</span>. That was wrong: only the samples do so.</li>
 <li>No earlier version said that the interval for the Atkinson index can already fail at
 <span class="math inline">\(\varepsilon = 2\)</span>.</li>
+<li>No earlier version said that the interval for the Gini fails where the top is as heavy as it is for
+wealth. The results were in the package’s help, and the paper gave 88 per cent as a floor.</li>
 <li>The first version of 29 December tested weights in one case, where richer people answer
 more often, and said that weights make little difference. In the opposite case they
 matter much more, as Table <a href="#tab:weighted"><strong>??</strong></a> shows.</li>
@@ -3040,6 +3054,9 @@ A. F. Shorrocks. The class of additively decomposable inequality measures. <em>E
 </div>
 <div id="ref-theil1967information" class="csl-entry" role="listitem">
 H. Theil. <em>Economics and information theory.</em> Amsterdam: North-Holland, 1967.
+</div>
+<div id="ref-vermeulen2014fat" class="csl-entry" role="listitem">
+P. Vermeulen. How fat is the top tail of the wealth distribution? 1692. European Central Bank. 2014. URL <a href="https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp1692.pdf">https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp1692.pdf</a>.
 </div>
 <div id="ref-wilson1927probable" class="csl-entry" role="listitem">
 E. B. Wilson. Probable inference, the law of succession, and statistical inference. <em>Journal of the American Statistical Association</em>, 22(158): 209–212, 1927. DOI <a href="https://doi.org/10.1080/01621459.1927.10502953">10.1080/01621459.1927.10502953</a>.

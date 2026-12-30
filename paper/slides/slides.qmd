@@ -347,6 +347,7 @@ rests on a handful of very low incomes, and a sample holds too few. 90 seconds.
 
 - **Survey design**: intervals allow for weights but not for clusters or strata; use `convey`
 - **Small samples and heavy tails**: some intervals still fall short, and the paper says where
+- **Wealth**: with a top that heavy, the 95% interval for the Gini held 80 to 85% of the time, and there is no warning
 - **Surveys that few rich people answer**: a few rows then stand for the top, and intervals are too narrow
 - **Missing rich people**: no correction for top-coding, or for people who do not answer surveys
 - **National accounts**: no reconciliation of survey incomes with national totals

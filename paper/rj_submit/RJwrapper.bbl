@@ -1,4 +1,4 @@
-\begin{thebibliography}{16}
+\begin{thebibliography}{17}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -92,6 +92,12 @@ A.~F. Shorrocks.
 H.~Theil.
 \newblock \emph{Economics and Information Theory}.
 \newblock North-Holland, Amsterdam, 1967.
+
+\bibitem[Vermeulen(2014)]{vermeulen2014fat}
+P.~Vermeulen.
+\newblock How fat is the top tail of the wealth distribution?
+\newblock Working Paper 1692, European Central Bank, July 2014.
+\newblock URL \url{https://www.ecb.europa.eu/pub/pdf/scpwps/ecbwp1692.pdf}.
 
 \bibitem[Wilson(1927)]{wilson1927probable}
 E.~B. Wilson.
